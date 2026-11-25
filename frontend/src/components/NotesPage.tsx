@@ -4,6 +4,7 @@ import OutputPanel from './OutputPanel';
 import InputPanel from './InputPanel';
 import ErrorCoach from './ErrorCoach';
 import Markdown from './Markdown';
+import { formatCode } from '../utils/formatCode';
 import { createMyNote, deleteMyNote, getMyNote, listMyNotes, runCode, saveMyNote } from '../services/api';
 import { LANGS, starterFor, type QLang } from '../utils/languages';
 import { MAX_TAGS, MAX_TAG_LEN, addTags, tagCounts } from '../utils/noteTags';
@@ -137,6 +138,11 @@ export default function NotesPage({ lang, theme, onRunStatus, target, onOpenLink
     if (items[0]) { const n = await getMyNote(items[0].id); if (n) show(n); }
   };
   const togglePin = () => { setPinned((p) => !p); setTimeout(() => void saveRef.current(), 0); }; // the list should reorder right away
+  useEffect(() => { // Ctrl/Cmd + S saves now
+    const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); void saveRef.current(); } };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, []);
   const openLinked = async () => {
     if (!link) return;
     await saveRef.current();
@@ -253,10 +259,14 @@ export default function NotesPage({ lang, theme, onRunStatus, target, onOpenLink
               </div>
             </div>
             <div className="side notes-side">
-              <div className="actions">
-                <button className="primary" onClick={() => void run()} disabled={running}>{running ? 'Running…' : '▶ Run'}</button>
-                <button onClick={() => setResult(null)}>Clear output</button>
-                <button onClick={() => { if (window.confirm(`Reset the code to the empty ${L.name} template?`)) setCode(starterFor(lang)); }}>↺ Template</button>
+              <div className="actions split">
+                <div className="act-main"><button className="primary" onClick={() => void run()} disabled={running}>{running ? 'Running…' : '▶ Run'}</button></div>
+                <div className="act-tools">
+                  <button onClick={() => setCode(formatCode(code, lang))} title="Tidy indentation and spacing (Shift+Alt+F)">Format</button>
+                  <span className="act-sep" aria-hidden="true" />
+                  <button onClick={() => setResult(null)}>Clear output</button>
+                  <button onClick={() => { if (window.confirm(`Reset the code to the empty ${L.name} template?`)) setCode(starterFor(lang)); }}>Reset template</button>
+                </div>
               </div>
               <div className="ptabs">
                 <button className={`tab ${tab === 'input' ? 'on' : ''}`} onClick={() => setTab('input')}>{stdin.trim() ? 'Input •' : 'Input'}</button>

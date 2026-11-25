@@ -17,8 +17,12 @@ function apiFetch(input: string, init: RequestInit = {}): Promise<Response> {
   if (model) h.set('x-ai-model', model);
   return fetch(input, { ...init, headers: h });
 }
-export async function getHealth(): Promise<{ publicMode: boolean; persistent: boolean }> {
-  try { const d = await (await fetch('/api/health')).json(); return { publicMode: Boolean(d.publicMode), persistent: d.persistent !== false }; } catch { return { publicMode: false, persistent: true }; }
+export async function getHealth(): Promise<{ publicMode: boolean; persistent: boolean; canQuit: boolean }> {
+  try { const d = await (await fetch('/api/health')).json(); return { publicMode: Boolean(d.publicMode), persistent: d.persistent !== false, canQuit: d.canQuit === true }; } catch { return { publicMode: false, persistent: true, canQuit: false }; }
+}
+// Stops ByteRush's background server (only when a launcher started it).
+export async function quitApp(): Promise<boolean> {
+  try { return (await fetch('/api/app/quit', { method: 'POST', headers: { 'x-byterush': 'quit' } })).ok; } catch { return false; }
 }
 
 const OFFLINE = "Can't reach the backend. Is it running on port 3001?";
@@ -202,3 +206,16 @@ export async function saveMyNote(id: string, f: MyNoteFields): Promise<{ ok: tru
   return r.ok ? { ok: true, note: r.data.note as MyNote } : r;
 }
 export async function deleteMyNote(id: string): Promise<boolean> { return (await req('DELETE', `/api/notes/${id}`)).ok; }
+
+// ---- Translate code between languages (one AI request) ----
+export async function translateCode(code: string, from: string, to: string): Promise<{ ok: true; code: string; notes: string[] } | Fail> {
+  const r = await req('POST', '/api/translate', { code, from, to });
+  return r.ok ? { ok: true, code: String(r.data.code ?? ''), notes: (r.data.notes as string[]) ?? [] } : r;
+}
+
+// ---- Is a newer version on GitHub? (desktop app only) ----
+export interface UpdateInfo { supported: boolean; current?: string; latest?: string; newer?: boolean; url?: string; publishedAt?: string }
+export async function checkUpdate(force: boolean): Promise<{ ok: true; info: UpdateInfo } | Fail> {
+  const r = await req('GET', `/api/update${force ? '?force=1' : ''}`);
+  return r.ok ? { ok: true, info: r.data as unknown as UpdateInfo } : r;
+}

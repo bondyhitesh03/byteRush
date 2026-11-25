@@ -23,4 +23,7 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 node launcher/launch.mjs
 STATUS=$?
-if [ $STATUS -ne 0 ]; then echo; read -r -p "Press Enter to close"; fi
+if [ $STATUS -ne 0 ]; then echo; read -r -p "Press Enter to close"; exit $STATUS; fi
+# ByteRush now runs in the background, so this window isn't needed: close it.
+(sleep 2; osascript -e 'tell application "Terminal" to close (every window whose name contains "Start ByteRush")' >/dev/null 2>&1) &
+exit 0

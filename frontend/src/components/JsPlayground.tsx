@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import CodeEditor from './CodeEditor';
+import SuggestToggle from './SuggestToggle';
+import TranslateButton from './TranslateButton';
+import { formatCode } from '../utils/formatCode';
+import type { QLang } from '../utils/languages';
 import InputPanel from './InputPanel';
 import ConsolePanel from './ConsolePanel';
 import { runJs, type ConsoleEntry, type JsResult } from '../utils/jsRunner';
@@ -13,10 +17,15 @@ const STARTER = `// Write your code here
 const read = (): string => { try { return localStorage.getItem(LS) ?? STARTER; } catch { return STARTER; } };
 const NO_ERRORS: { line: number; message: string }[] = [];
 
-export default function JsPlayground({ theme, onRunStatus }: { theme: 'dark' | 'light'; onRunStatus: (status: string, code?: string) => void }) {
+interface Props {
+  theme: 'dark' | 'light'; onRunStatus: (status: string, code?: string) => void; onLive?: (code: string, stdin: string) => void;
+  onOpenTranslated: (to: QLang, code: string, stdin: string) => void; onOpenSettings: () => void;
+}
+export default function JsPlayground({ theme, onRunStatus, onLive, onOpenTranslated, onOpenSettings }: Props) {
   const [code, setCode] = useState(read);
   const [stdin, setStdin] = useState(() => { try { return localStorage.getItem('algocoach-stdin-js') ?? ''; } catch { return ''; } });
   useEffect(() => { try { localStorage.setItem('algocoach-stdin-js', stdin); } catch { /* storage unavailable */ } }, [stdin]);
+  useEffect(() => { onLive?.(code, stdin); }, [code, stdin]); // eslint-disable-line react-hooks/exhaustive-deps
   const [tab, setTab] = useState<'input' | 'console'>('console');
   const [result, setResult] = useState<JsResult | null>(null);
   const [running, setRunning] = useState(false);
@@ -43,11 +52,19 @@ export default function JsPlayground({ theme, onRunStatus }: { theme: 'dark' | '
     <main>
       <section className="editor"><CodeEditor language="javascript" theme={theme} value={code} onChange={setCode} onRun={run} errors={markers} /></section>
       <section className="side">
-        <div className="actions">
-          <button className="primary" onClick={run} disabled={running}>{running ? 'Running…' : '▶ Run'}</button>
-          <button onClick={() => setResult(null)}>Clear console</button>
-          <button onClick={() => downloadViaLink('script.js', code, 'text/javascript')} title="Download your code as script.js">⬇ script.js</button>
-          <button onClick={() => { if (window.confirm('Clear the editor?')) { setCode(''); setResult(null); } }}>Clear</button>
+        <div className="actions split">
+          <div className="act-main">
+            <button className="primary" onClick={run} disabled={running}>{running ? 'Running…' : '▶ Run'}</button>
+          </div>
+          <div className="act-tools">
+            <button onClick={() => setCode(formatCode(code, 'js'))} title="Tidy indentation and spacing (Shift+Alt+F)">Format</button>
+            <TranslateButton lang="js" code={code} stdin={stdin} onOpen={onOpenTranslated} onOpenSettings={onOpenSettings} />
+            <button onClick={() => downloadViaLink('script.js', code, 'text/javascript')} title="Download your code as script.js">Download</button>
+            <span className="act-sep" aria-hidden="true" />
+            <button onClick={() => setResult(null)}>Clear output</button>
+            <button onClick={() => { setCode(STARTER); setResult(null); }} title="Go back to the starting template (Undo brings your code back)">Clear</button>
+            <SuggestToggle />
+          </div>
         </div>
         <div className="ptabs">
           <button className={`tab ${tab === 'input' ? 'on' : ''}`} onClick={() => setTab('input')}>{stdin.trim() ? 'Input •' : 'Input'}</button>

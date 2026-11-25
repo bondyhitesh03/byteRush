@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import CodeEditor from './CodeEditor';
+import SuggestToggle from './SuggestToggle';
 import ConsolePanel from './ConsolePanel';
 import { buildPreview, CSS_STARTER, HTML_STARTER, JS_STARTER, withAssetLinks } from '../utils/web';
 import { downloadViaLink, saveFile } from '../utils/download';
@@ -161,6 +162,7 @@ export default function WebPlayground({ theme }: { theme: 'dark' | 'light' }) {
           {current && <button onClick={onSaveCopy}>Save as copy</button>}
           <button onClick={() => setShowList((s) => !s)} aria-expanded={showList}>📁 My pages ({pages.length})</button>
           <button onClick={newPage}>＋ New</button>
+          <SuggestToggle />
         </div>
         <div className="web-toolbar sub">
           <button onClick={() => void download('html')} title="Save index.html (Chrome lets you pick the Desktop)">⬇ index.html</button>

@@ -20,9 +20,18 @@ import ProgressChip from './components/ProgressChip';
 import Toasts from './components/Toasts';
 import InputPanel from './components/InputPanel';
 import Watermark from './components/Watermark';
+import SuggestToggle from './components/SuggestToggle';
+import PlaygroundQuestion, { type PgQuestion } from './components/PlaygroundQuestion';
+import TranslateButton from './components/TranslateButton';
+import FocusTimer from './components/FocusTimer';
+import ShortcutsPanel from './components/ShortcutsPanel';
+import { UpdateBanner } from './components/Updates';
+import { formatCode } from './utils/formatCode';
+import { PREF, usePref } from './utils/prefs';
+import type { Toast } from './hooks/useProgress';
 import { useProgress } from './hooks/useProgress';
 import { useTheme } from './hooks/useTheme';
-import { analyzeCode, createMyNote, deleteEntry, findSimilar, getEntry, getHealth, getNote as getNotebookNote, listHistory, listLinkedNotes, readQuestionImage, runCode, setApiLanguage, solveQuestion, traceCode } from './services/api';
+import { analyzeCode, createMyNote, deleteEntry, findSimilar, getEntry, getHealth, getNote as getNotebookNote, listHistory, listLinkedNotes, readQuestionImage, runCode, setApiLanguage, solveQuestion, traceCode, updateNote } from './services/api';
 import { LangContext } from './utils/LangContext';
 import { starterFor, type QLang } from './utils/languages';
 import type { NoteLink } from './types/notes';
@@ -57,6 +66,25 @@ export default function App() {
   const [nbTarget, setNbTarget] = useState<{ id: string; n: number } | undefined>(); // the notebook page to open
   const targetSeq = useRef(0);
   const [pgNonce, setPgNonce] = useState(0); // bumps to reload a playground with code opened from a solution
+  const [pgQ, setPgQ] = useState<PgQuestion | null>(null); // a notebook question being practised in the Playground
+  const live = useRef({ code: '', stdin: '' }); // what the Python / C / C++ / JS playground currently holds
+  const [focusOn] = usePref(PREF.focusOn, false);
+  const [showKeys, setShowKeys] = useState(false);
+  const [myToasts, setMyToasts] = useState<Toast[]>([]); // focus-timer messages
+  const toast = (text: string) => { const id = Date.now() + Math.random(); setMyToasts((t) => [...t, { id, text, tone: 'goal' }]); setTimeout(() => setMyToasts((t) => t.filter((x) => x.id !== id)), 6000); };
+  const resolvedRef = useRef(resolved); resolvedRef.current = resolved;
+  // Shortcuts that work anywhere: ? (this list), Alt+1..6 (tabs), Alt+L (light / dark).
+  useEffect(() => {
+    const order: View[] = ['playground', 'solver', 'notebook', 'notes', 'progress', 'settings'];
+    const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || Boolean(t.closest('.monaco-editor')));
+    const k = (e: KeyboardEvent) => {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && /^Digit[1-6]$/.test(e.code)) { e.preventDefault(); const v = order[Number(e.code.slice(5)) - 1]; if (v === 'notes') setNotesTarget(undefined); setView(v); return; }
+      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyL') { e.preventDefault(); setTheme(resolvedRef.current === 'dark' ? 'light' : 'dark'); return; }
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target)) { e.preventDefault(); setShowKeys(true); }
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [code, setCode] = useState(STARTER);
   const [stdin, setStdin] = useState('');
   const [result, setResult] = useState<RunResult | null>(null);
@@ -103,7 +131,7 @@ export default function App() {
   const firstLang = useRef(true);
   useEffect(() => {
     if (firstLang.current) { firstLang.current = false; return; }
-    setEntry(null); setQText(''); setErr(''); setErrCode(''); setPractice(null); setPhoto('');
+    setEntry(null); setQText(''); setErr(''); setErrCode(''); setPractice(null); setPhoto(''); setPgQ(null);
     setView((v) => (v === 'practice' ? 'solver' : v));
   }, [qlang]);
 
@@ -221,6 +249,42 @@ export default function App() {
     return null;
   };
 
+  // Put code (and input) into the Playground of the current language and show it.
+  const loadPlayground = (c: string, i = '') => {
+    if (qlang === 'java') { setCode(c); setStdin(i); setResult(null); setPanel('output'); }
+    else { // the other playgrounds read their code and input from storage when they open
+      try { localStorage.setItem(qlang === 'js' ? 'algocoach-js-code' : `algocoach-code-${qlang}`, c); localStorage.setItem(`algocoach-stdin-${qlang}`, i); } catch { /* storage unavailable */ }
+      live.current = { code: c, stdin: i };
+      setPgNonce((n) => n + 1);
+    }
+    if (lang === 'web') setLang('java');
+    setView('playground');
+  };
+  // Notebook question -> Playground, with the question shown above the editor.
+  const openInPlayground = (q: PgQuestion, c: string, i: string) => { setPgQ(q); loadPlayground(c, i); };
+  const savePgToNotebook = async (): Promise<string | null> => {
+    if (!pgQ) return null;
+    const cur = qlang === 'java' ? { code, stdin } : live.current;
+    if (!cur.code.trim()) return 'The editor is empty.';
+    const r = await updateNote(pgQ.noteId, pgQ.question, cur.code, cur.stdin);
+    if (!r.ok) return r.message.includes('ot found') ? 'That page is no longer in your notebook.' : r.message;
+    setNbTarget({ id: pgQ.noteId, n: ++targetSeq.current }); // the notebook shows the saved code
+    return null;
+  };
+  // A translation opens in the Playground of its language.
+  const openTranslated = (to: QLang, c: string, i: string) => {
+    setPgQ(null);
+    if (to === 'java') { setCode(c); setStdin(i); setResult(null); setPanel('output'); }
+    else {
+      try { localStorage.setItem(to === 'js' ? 'algocoach-js-code' : `algocoach-code-${to}`, c); localStorage.setItem(`algocoach-stdin-${to}`, i); } catch { /* storage unavailable */ }
+      live.current = { code: c, stdin: i };
+      setPgNonce((n) => n + 1);
+    }
+    setLang(to); setView('playground');
+  };
+  const openNote = (id: string) => { setNotesTarget({ id, n: ++targetSeq.current }); setView('notes'); };
+  const onLive = (c: string, i: string) => { live.current = { code: c, stdin: i }; };
+
   const tab = (v: View, label: string) => <button className={`tab ${view === v ? 'on' : ''}`} onClick={() => { if (v === 'notes') setNotesTarget(undefined); setView(v); }}>{label}</button>;
   const ptab = (v: Panel, label: string) => <button className={`tab ${panel === v ? 'on' : ''}`} onClick={() => setPanel(v)}>{label}</button>;
   const highlightLine = view === 'playground' && panel === 'trace' && trace && traceFor === traceKey ? trace.steps[Math.min(tStep, trace.steps.length - 1)]?.line ?? null : null;
@@ -231,11 +295,14 @@ export default function App() {
         <div className="brand"><span className="logo-wrap"><Logo /><span className="logo">ByteRush</span></span><span className="tag">Learn. Code. Debug. Level Up.</span></div>
         <nav>{tab('playground', 'Playground')}{tab('solver', 'Questions')}{tab('notebook', 'Notebook')}{tab('notes', 'Notes')}{practice && tab('practice', 'Practice')}{tab('progress', 'Progress')}{tab('settings', 'Settings')}</nav>
         <div className="right">
+          {focusOn && <FocusTimer onToast={toast} />}
           <ProgressChip streak={streak} streakState={streakState} level={level} dayXp={dayXp} quests={quests} onClick={() => setView('progress')} />
+          <button className="iconbtn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={() => setShowKeys(true)}>⌨️</button>
           <button className="iconbtn" aria-label="Toggle light and dark mode" title="Toggle theme" onClick={() => setTheme(resolved === 'dark' ? 'light' : 'dark')}>{resolved === 'dark' ? '☀️' : '🌙'}</button>
           <LanguageMenu value={lang} onChange={(l) => { setLang(l); setView('playground'); }} />
         </div>
       </header>
+      <UpdateBanner />
       {publicMode && !getKey() && view !== 'settings' && (
         <div className="keybar">👋 Add your own free Gemini key to unlock the AI features. Running Java works without it.
           <button className="primary" onClick={() => setView('settings')}>Add my key</button></div>
@@ -248,18 +315,28 @@ export default function App() {
         <div className="keybar">ℹ️ Questions, Notebook and Practice need a programming language. Choose Java, Python, C, C++ or JavaScript from the menu.
           <button onClick={() => setLang('java')}>Switch to Java</button></div>
       )}
+      {view === 'playground' && pgQ && lang !== 'web' && <PlaygroundQuestion key={pgQ.noteId} q={pgQ} onSave={savePgToNotebook}
+        onBack={() => { setNbTarget({ id: pgQ.noteId, n: ++targetSeq.current }); setView('notebook'); }} onClose={() => setPgQ(null)} />}
       {view === 'playground' && lang === 'web' && <WebPlayground theme={resolved} />}
-      {view === 'playground' && lang === 'js' && <JsPlayground key={`js-${pgNonce}`} theme={resolved} onRunStatus={runStatus} />}
-      {view === 'playground' && (lang === 'python' || lang === 'c' || lang === 'cpp') && <CodePlayground key={`${lang}-${pgNonce}`} lang={lang} theme={resolved} onRunStatus={runStatus} />}
+      {view === 'playground' && lang === 'js' && <JsPlayground key={`js-${pgNonce}`} theme={resolved} onRunStatus={runStatus} onLive={onLive} onOpenTranslated={openTranslated} onOpenSettings={() => setView('settings')} />}
+      {view === 'playground' && (lang === 'python' || lang === 'c' || lang === 'cpp') && <CodePlayground key={`${lang}-${pgNonce}`} lang={lang} theme={resolved} onRunStatus={runStatus} onLive={onLive} onOpenTranslated={openTranslated} onOpenSettings={() => setView('settings')} />}
       {view === 'playground' && lang === 'java' && (
         <main>
           <section className="editor"><CodeEditor highlightLine={highlightLine} theme={resolved} value={code} onChange={setCode} onRun={run} errors={result?.status === 'compile_error' ? result.errors ?? [] : []} /></section>
           <section className="side">
-            <div className="actions">
-              <button className="primary" onClick={run} disabled={running}>{running ? 'Running…' : '▶ Run'}</button>
-              <button onClick={analyze} disabled={analyzing} title="One AI request">{analyzing ? 'Analyzing…' : '✨ Analyze'}</button>
-              <button onClick={visualize} disabled={tracing} title="One AI request">{tracing ? 'Tracing…' : '👣 Visualize'}</button>
-              <button onClick={() => { setCode(''); setResult(null); }}>Clear</button>
+            <div className="actions split">
+              <div className="act-main">
+                <button className="primary" onClick={run} disabled={running}>{running ? 'Running…' : '▶ Run'}</button>
+                <button onClick={analyze} disabled={analyzing} title="One AI request">{analyzing ? 'Analyzing…' : '✨ Analyze'}</button>
+                <button onClick={visualize} disabled={tracing} title="One AI request">{tracing ? 'Tracing…' : '👣 Visualize'}</button>
+              </div>
+              <div className="act-tools">
+                <button onClick={() => setCode(formatCode(code, 'java'))} title="Tidy indentation and spacing (Shift+Alt+F)">Format</button>
+                <TranslateButton lang="java" code={code} stdin={stdin} onOpen={openTranslated} onOpenSettings={() => setView('settings')} />
+                <span className="act-sep" aria-hidden="true" />
+                <button onClick={() => { setCode(STARTER); setResult(null); }} title="Go back to the starting template (Undo brings your code back)">Clear</button>
+                <SuggestToggle />
+              </div>
             </div>
             <div className="ptabs">{ptab('input', stdin.trim() ? 'Input •' : 'Input')}{ptab('output', 'Output')}{ptab('analysis', 'Analysis')}{ptab('trace', 'Trace')}</div>
             {panel === 'input' && <InputPanel value={stdin} onChange={setStdin} onRun={run} />}
@@ -281,21 +358,14 @@ export default function App() {
           onPractice={() => { if (entry) { setPractice(entryToPractice(entry, qlang)); setView('practice'); } }}
           onPracticeRelated={(r) => { setPractice(relatedToPractice(r, qlang)); setView('practice'); }}
           onPrint={(w) => { if (entry) print(entryToPractice(entry, qlang), w); }}
-          onOpenPlayground={(c, i) => {
-            if (qlang === 'java') { setCode(c); setStdin(i ?? ''); setResult(null); setPanel('output'); }
-            else { // the other playgrounds read their code and input from storage when they open
-              try { localStorage.setItem(qlang === 'js' ? 'algocoach-js-code' : `algocoach-code-${qlang}`, c); localStorage.setItem(`algocoach-stdin-${qlang}`, i ?? ''); } catch { /* storage unavailable */ }
-              setPgNonce((n) => n + 1);
-            }
-            setView('playground');
-          }}
+          onOpenPlayground={(c, i) => { setPgQ(null); loadPlayground(c, i ?? ''); }}
           onOpenEntry={(id) => void openEntry(id)} onDeleteEntry={(id) => void removeEntry(id)} onNew={newQuestion}
           onOpenNotes={openNotesFor}
           onImage={(f) => void readImage(f)} reading={reading} photo={photo} onClearPhoto={() => setPhoto('')} autoSolve={autoSolve} onAutoSolve={setAutoSolve} />
       )}
       {/* Kept mounted (just hidden) so an unsaved notebook page survives switching tabs */}
       <div style={{ display: view === 'notebook' ? 'contents' : 'none' }}>
-        <NotebookPage key={qlang} lang={qlang} theme={resolved} onOpenSettings={() => setView('settings')} onRunStatus={runStatus} active={view === 'notebook'} target={nbTarget} onOpenNotes={openNotesFor}
+        <NotebookPage key={qlang} lang={qlang} theme={resolved} onOpenSettings={() => setView('settings')} onRunStatus={runStatus} active={view === 'notebook'} target={nbTarget} onOpenNotes={openNotesFor} onOpenNote={openNote} onOpenInPlayground={openInPlayground}
           onAnalyzed={(concepts) => record({ type: 'analyze', concepts, lang: qlang })} onPractice={(p) => { setPractice(p); setView('practice'); }} />
       </div>
       {view === 'notes' && <NotesPage key={qlang} lang={qlang} theme={resolved} onRunStatus={runStatus} target={notesTarget} onOpenLink={openLinked} />}
@@ -306,9 +376,10 @@ export default function App() {
           onPrint={(w) => print(practice, w)} onGetSolution={(st) => void ask('solve', st, false, true)} onBack={() => setView('solver')} />
       )}
       {view === 'progress' && <ProgressPage progress={progress} today={today} level={level} streak={streak} streakState={streakState} dayXp={dayXp} quests={quests} onPracticeSkill={practiceSkill} onStart={() => setView('solver')} onReset={reset} />}
-      {view === 'settings' && <SettingsPage theme={theme} onTheme={setTheme} onChanged={() => setKeyTick((t) => t + 1)} />}
+      {view === 'settings' && <SettingsPage theme={theme} onTheme={setTheme} onChanged={() => setKeyTick((t) => t + 1)} onShowShortcuts={() => setShowKeys(true)} />}
     </div>
-    <Toasts toasts={toasts} />
+    <Toasts toasts={[...toasts, ...myToasts]} />
+    {showKeys && <ShortcutsPanel onClose={() => setShowKeys(false)} />}
     <Watermark />
     <PrintSheet problem={printJob?.p ?? null} withSolution={printJob?.withSolution ?? false} />
   </LangContext.Provider>);

@@ -3,15 +3,18 @@ ByteRush  -  Learn. Code. Debug. Level Up.
 
 HOW TO START (no typing needed)
 
-  Mac:      double-click  "Start ByteRush.command"
-            (the first time, macOS may say it is from an unidentified developer:
-             right-click the file, choose Open, then click Open.)
+  Mac:      double-click  "ByteRush"  (ByteRush.app). Nothing else opens: ByteRush starts quietly
+            and your browser opens by itself. Tip: drag ByteRush.app to your Dock.
+            The very first time it opens a setup window once ("Start ByteRush.command")
+            to install what it needs. macOS may say it is from an unidentified developer:
+            right-click, choose Open, then click Open.
   Windows:  double-click  "Start ByteRush.bat"
             (if Windows SmartScreen appears: More info, then Run anyway.)
   Linux:    run  ./start-byterush.sh
 
-A window opens, ByteRush gets ready, and your browser opens by itself.
-Keep that window open while you use ByteRush. Close it to stop.
+ByteRush gets ready and your browser opens by itself. ByteRush then keeps running quietly in
+the background (no window to keep open), so it opens instantly next time.
+To stop it: Settings -> "Stop ByteRush" inside ByteRush.
 
 THE FIRST TIME takes about 2-3 minutes and needs internet. It may offer to install two
 free helpers if you don't have them yet:

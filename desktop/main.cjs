@@ -41,6 +41,7 @@ app.whenReady().then(async () => {
       dataDir: process.env.BYTERUSH_DATA || path.join(os.homedir(), 'ByteRush-Data'),
       nodeBinary: process.execPath,
       runAsNode: true,
+      version: app.getVersion(), // lets ByteRush check GitHub for a newer release
     });
     server.child.on('exit', (code) => {
       if (app.isQuitting) return;

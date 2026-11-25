@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ByteRush launcher: the only thing the "Start ByteRush" files run.
-// Checks Java, sets things up on the first run, starts ByteRush, and opens your browser.
+// Checks Java, sets things up on the first run, starts ByteRush in the background, and opens your browser.
+// The window can close afterwards: ByteRush keeps running until you stop it (Settings -> Stop ByteRush).
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -18,6 +19,37 @@ const IS_MAC = process.platform === 'darwin';
 const say = (m = '') => console.log(m);
 
 // ---------- helpers (exported so they can be tested) ----------
+// The files whose change means "restart the running server" (website + server code).
+export const RUN_FILES = ['frontend/src', 'frontend/index.html', 'frontend/public', 'frontend/package.json', 'backend/server.js', 'backend/routes', 'backend/services', 'backend/middleware', 'backend/package.json'];
+const pidFile = (dataDir) => path.join(dataDir, 'byterush.pid');
+const runStampFile = (dataDir) => path.join(dataDir, 'byterush.run');
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+
+// Starts the server detached from this window, logging to ByteRush-Data/byterush.log. Remembers its pid and which code it runs.
+export function startDetached({ entry, env, dataDir }) {
+  const logFd = fs.openSync(path.join(dataDir, 'byterush.log'), 'a');
+  const child = spawn(process.execPath, [entry], { cwd: path.dirname(entry), env: { ...env, BYTERUSH_LAUNCHER: '1' }, detached: true, windowsHide: true, stdio: ['ignore', logFd, logFd] });
+  child.unref();
+  fs.writeFileSync(pidFile(dataDir), String(child.pid));
+  fs.writeFileSync(runStampFile(dataDir), hashFiles(ROOT, RUN_FILES));
+  return child.pid;
+}
+
+// A server we started earlier that runs older code (ByteRush was updated since): stop it so the new version starts.
+// Returns true if it stopped one. A server we didn't start (no pid file) is left alone.
+export async function stopIfOutdated(dataDir, port) {
+  let pid = 0;
+  try { pid = Number(fs.readFileSync(pidFile(dataDir), 'utf8').trim()); } catch { return false; }
+  if (!pid || !alive(pid)) return false;
+  let ranStamp = '';
+  try { ranStamp = fs.readFileSync(runStampFile(dataDir), 'utf8'); } catch { /* older launcher: unknown, treat as outdated */ }
+  if (ranStamp && ranStamp === hashFiles(ROOT, RUN_FILES)) return false;
+  try { process.kill(pid); } catch { return false; }
+  for (let i = 0; i < 40 && (await healthCheck(port)); i++) await new Promise((r) => setTimeout(r, 150));
+  try { fs.rmSync(pidFile(dataDir)); } catch { /* already gone */ }
+  return true;
+}
+
 export function hashFiles(root, entries) {
   const h = crypto.createHash('sha256');
   const walk = (p) => {
@@ -210,7 +242,8 @@ async function main() {
   fs.mkdirSync(dataDir, { recursive: true });
 
   const running = await findRunning();
-  if (running) { const url = `http://localhost:${running}`; say(`ByteRush is already running: ${url}`); openBrowser(url); return; }
+  if (running && !(await stopIfOutdated(dataDir, running))) { const url = `http://localhost:${running}`; say(`ByteRush is already running: ${url}`); openBrowser(url); return; }
+  if (running) say('🔄 ByteRush was updated: restarting it with the new version.');
 
   const java = await ensureJava();
   await ensureOptionalTools(dataDir);
@@ -223,22 +256,15 @@ async function main() {
 
   const entry = process.env.BYTERUSH_SERVER || path.join(ROOT, 'backend', 'server.js');
   say('\n▸ Starting ByteRush…');
-  const child = spawn(process.execPath, [entry], { cwd: path.dirname(entry), env, stdio: ['ignore', 'pipe', 'pipe'] });
-  let tail = '';
-  const forward = (d) => { const t = d.toString(); tail = (tail + t).slice(-1500); process.stdout.write(t.split('\n').filter(Boolean).map((l) => `  │ ${l}`).join('\n') + '\n'); };
-  child.stdout.on('data', forward); child.stderr.on('data', forward);
-
-  let stopping = false;
-  const stop = () => { stopping = true; try { child.kill(); } catch { /* already gone */ } };
-  process.on('SIGINT', () => { stop(); process.exit(0); });
-  process.on('SIGTERM', () => { stop(); process.exit(0); });
-  process.on('exit', stop);
-  child.on('exit', async (code) => { if (!stopping) { say(`\n✗ ByteRush stopped unexpectedly (code ${code}).\n${tail}`); await pause(); process.exit(1); } });
-
-  if (!(await waitForServer(port))) { stop(); await fatal(`ByteRush did not start.\n${tail}`); }
+  startDetached({ entry, env, dataDir });
+  if (!(await waitForServer(port))) {
+    let tail = '';
+    try { tail = fs.readFileSync(path.join(dataDir, 'byterush.log'), 'utf8').slice(-1500); } catch { /* no log yet */ }
+    await fatal(`ByteRush did not start.\n${tail}`);
+  }
   const url = `http://localhost:${port}`;
-  say(`\n  ✅ ByteRush is running: ${url}`);
-  say('  Your browser should open by itself. Keep this window open while you use ByteRush; close it to stop.');
+  say(`\n  ✅ ByteRush is running in the background: ${url}`);
+  say('  This window can close: ByteRush keeps running. To stop it, open Settings in ByteRush and press "Stop ByteRush".');
   say(`  Your data is saved in: ${dataDir}\n`);
   openBrowser(url);
 }

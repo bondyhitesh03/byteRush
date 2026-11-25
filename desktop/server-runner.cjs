@@ -29,15 +29,15 @@ function healthy(port) {
   });
 }
 
-// opts: { serverDir, jdkDir, dataDir, nodeBinary, runAsNode }
-async function startServer({ serverDir, jdkDir, dataDir, nodeBinary = process.execPath, runAsNode = false, timeoutMs = 45000 }) {
+// opts: { serverDir, jdkDir, dataDir, nodeBinary, runAsNode, version }
+async function startServer({ serverDir, jdkDir, dataDir, nodeBinary = process.execPath, runAsNode = false, version = '', timeoutMs = 45000 }) {
   const entry = path.join(serverDir, 'backend', 'server.js');
   if (!fs.existsSync(entry)) throw new Error(`The ByteRush server is missing (${entry}). Please reinstall ByteRush.`);
   fs.mkdirSync(dataDir, { recursive: true });
   const port = await findFreePort();
   if (!port) throw new Error('No free port between 3101 and 3200. Close other programs and try again.');
 
-  const env = { ...process.env, PORT: String(port), HOST: '127.0.0.1', RUNNER: 'local', BYTERUSH_DATA: dataDir, BYTERUSH_DESKTOP: '1' };
+  const env = { ...process.env, PORT: String(port), HOST: '127.0.0.1', RUNNER: 'local', BYTERUSH_DATA: dataDir, BYTERUSH_DESKTOP: '1', BYTERUSH_VERSION: version };
   delete env.PUBLIC_MODE;
   if (runAsNode) env.ELECTRON_RUN_AS_NODE = '1';
   const extra = [];

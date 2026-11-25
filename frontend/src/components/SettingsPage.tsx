@@ -1,12 +1,28 @@
 import { useEffect, useState } from 'react';
 import type { Theme } from '../hooks/useTheme';
-import { getSettings, removeKey, saveKey, saveModel, testKey, type ActionResult, type AiSettings } from '../services/api';
+import SuggestToggle from './SuggestToggle';
+import { UpdateSettings } from './Updates';
+import { THEMES } from '../utils/themes';
+import { PREF, usePref } from '../utils/prefs';
+import { getHealth, quitApp, getSettings, removeKey, saveKey, saveModel, testKey, type ActionResult, type AiSettings } from '../services/api';
 import { clearKey, getKey, getModel, KEY_RE, MODEL_RE, setKey as storeKey, setModel as storeModel } from '../utils/clientStore';
 
 const KEY_URL = 'https://aistudio.google.com/app/apikey';
 const done = (ok: boolean, message: string): Promise<ActionResult> => Promise.resolve({ ok, message });
 
-export default function SettingsPage({ theme, onTheme, onChanged }: { theme: Theme; onTheme: (t: Theme) => void; onChanged?: () => void }) {
+export default function SettingsPage({ theme, onTheme, onChanged, onShowShortcuts }: { theme: Theme; onTheme: (t: Theme) => void; onChanged?: () => void; onShowShortcuts?: () => void }) {
+  const [canQuit, setCanQuit] = useState(false);
+  const [stopped, setStopped] = useState<'no' | 'stopping' | 'yes' | 'failed'>('no');
+  useEffect(() => { void getHealth().then((h) => setCanQuit(h.canQuit)); }, []);
+  const stop = async () => {
+    if (!window.confirm('Stop ByteRush? Your work is already saved. Open ByteRush again whenever you want to continue.')) return;
+    setStopped('stopping');
+    setStopped((await quitApp()) ? 'yes' : 'failed');
+  };
+  const [focusOn, setFocusOn] = usePref(PREF.focusOn, false);
+  const [focusMin, setFocusMin] = usePref(PREF.focusMinutes, 25);
+  const [breakMin, setBreakMin] = usePref(PREF.breakMinutes, 5);
+  const [focusSound, setFocusSound] = usePref(PREF.focusSound, true);
   const [s, setS] = useState<AiSettings | null>(null);
   const [key, setKey] = useState('');
   const [model, setModel] = useState('');
@@ -42,14 +58,56 @@ export default function SettingsPage({ theme, onTheme, onChanged }: { theme: The
     <div className="scroll"><div className="solver">
       <h2>⚙ Settings</h2>
       <div className="card">
-        <h3>🎨 Appearance</h3>
-        <p className="muted">Choose how ByteRush looks. “System” follows your device.</p>
-        <div className="seg" role="group" aria-label="Theme">
-          {(['dark', 'light', 'system'] as Theme[]).map((t) => (
-            <button key={t} className={theme === t ? 'on' : ''} onClick={() => onTheme(t)}>{t === 'dark' ? '🌙 Dark' : t === 'light' ? '☀️ Light' : '💻 System'}</button>
+        <h3>🎨 Theme</h3>
+        <p className="muted">Choose how ByteRush looks. The code editor changes with it.</p>
+        <div className="theme-grid" role="radiogroup" aria-label="Theme">
+          {THEMES.map((t) => (
+            <button key={t.id} role="radio" aria-checked={theme === t.id} className={`theme-card ${theme === t.id ? 'on' : ''}`} onClick={() => onTheme(t.id)}>
+              <span className="theme-swatch" style={{ background: t.swatch.bg }} aria-hidden="true">
+                <span style={{ background: t.swatch.surface }}><i style={{ background: t.swatch.accent }} /><i style={{ background: t.swatch.text, opacity: 0.7 }} /><i style={{ background: t.swatch.text, opacity: 0.35 }} /></span>
+              </span>
+              <b>{t.name}</b><small className="muted">{t.blurb}</small>
+            </button>
           ))}
+          <button role="radio" aria-checked={theme === 'system'} className={`theme-card ${theme === 'system' ? 'on' : ''}`} onClick={() => onTheme('system')}>
+            <span className="theme-swatch split" aria-hidden="true"><span /></span>
+            <b>System</b><small className="muted">Dark or Light, following your device.</small>
+          </button>
         </div>
       </div>
+      <div className="card">
+        <h3>🎯 Focus timer</h3>
+        <p className="muted">A Pomodoro timer in the top bar: focus, then take a short break. It chimes when time is up and counts your sessions for the day. <kbd>Alt</kbd> + <kbd>T</kbd> starts or pauses it.</p>
+        <label className="switchrow"><input type="checkbox" checked={focusOn} onChange={(e) => setFocusOn(e.target.checked)} /> Show the focus timer</label>
+        {focusOn && (
+          <div className="focus-settings">
+            <label>Focus <select value={focusMin} onChange={(e) => setFocusMin(Number(e.target.value))}>{[10, 15, 20, 25, 30, 40, 45, 50, 60, 90].map((m) => <option key={m} value={m}>{m} min</option>)}</select></label>
+            <label>Break <select value={breakMin} onChange={(e) => setBreakMin(Number(e.target.value))}>{[3, 5, 10, 15, 20].map((m) => <option key={m} value={m}>{m} min</option>)}</select></label>
+            <label className="switchrow"><input type="checkbox" checked={focusSound} onChange={(e) => setFocusSound(e.target.checked)} /> Chime when time is up</label>
+          </div>
+        )}
+      </div>
+      <div className="card">
+        <h3>💡 Smart suggestions</h3>
+        <p className="muted">Snippets (type <code>sout</code>, <code>fori</code>, <code>scanner</code>, <code>readlist</code>…), library functions and methods after a dot pop up while you type, in every code editor. Turn them off to practise from memory.</p>
+        <SuggestToggle />
+      </div>
+      <div className="card">
+        <h3>⌨️ Keyboard shortcuts</h3>
+        <p className="muted">Press <kbd>?</kbd> anywhere (outside the code editor) to see every shortcut.</p>
+        <button onClick={onShowShortcuts}>Show shortcuts</button>
+      </div>
+      <UpdateSettings />
+      {canQuit && (
+        <div className="card">
+          <h3>⏻ Running in the background</h3>
+          <p className="muted">ByteRush keeps running quietly after its window closes, so it opens instantly next time. It uses very little memory. Stop it when you're done for the day.</p>
+          {stopped === 'yes'
+            ? <p className="ok">ByteRush has stopped. You can close this tab. Open ByteRush.app (or Start ByteRush) to use it again.</p>
+            : <button onClick={() => void stop()} disabled={stopped === 'stopping'}>{stopped === 'stopping' ? 'Stopping…' : '⏻ Stop ByteRush'}</button>}
+          {stopped === 'failed' && <p className="err">Couldn't stop ByteRush. Try again, or restart your computer.</p>}
+        </div>
+      )}
       <div className="card">
         <h3>🔑 {pub ? 'Your own Gemini key' : 'API key (Google Gemini)'}</h3>
         <p>{hasKey ? <span className="ok">✓ A key is saved ({hint}{!pub && s?.source === 'env' ? ', from backend/.env' : pub ? ', in this browser' : ''})</span> : <span className="bad">No key saved yet.</span>}</p>

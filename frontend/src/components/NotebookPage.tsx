@@ -6,6 +6,10 @@ import TracePanel from './TracePanel';
 import ErrorCoach from './ErrorCoach';
 import SimilarList from './SimilarList';
 import NotesLinkButton from './NotesLinkButton';
+import NoteLinker from './NoteLinker';
+import { ImportPack, SharePack } from './QuestionPack';
+import { formatCode } from '../utils/formatCode';
+import type { PgQuestion } from './PlaygroundQuestion';
 import { useLinkedNotes } from '../hooks/useLinkedNotes';
 import type { NoteLink } from '../types/notes';
 import { analyzeNote, createFolder, createNote, deleteFolder, deleteNote, getNote, listNotes, renameFolder, runCode, setNoteMeta, similarNotes, traceCode, updateNote } from '../services/api';
@@ -22,14 +26,16 @@ interface Props {
   active: boolean; // this page is on screen (it stays mounted while hidden)
   target?: { id: string; n: number }; // open this saved page (when you come from a note)
   onOpenNotes: (link: NoteLink, seedBody: string) => Promise<string | null>;
+  onOpenNote: (id: string) => void; // open one note in Notes
+  onOpenInPlayground: (q: PgQuestion, code: string, stdin: string) => void; // practise this question in the Playground
 }
 
-export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus, onAnalyzed, onPractice, active, target, onOpenNotes }: Props) {
+export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus, onAnalyzed, onPractice, active, target, onOpenNotes, onOpenNote, onOpenInPlayground }: Props) {
   const STARTER = starterFor(lang);
   const [list, setList] = useState<NoteSummary[]>([]);
   const [folders, setFolders] = useState<Folder[]>([{ id: 'general', name: 'General', builtin: true }]);
   const [activeFolder, setActiveFolder] = useState('general'); // where new questions go
-  const [closed, setClosed] = useState<Record<string, boolean>>({}); // collapsed sections in the sidebar
+  const [closed, setClosed] = useState<Record<string, boolean>>({}); // sidebar sections you opened or closed (folders start closed, Starred starts open)
   const [folderId, setFolderId] = useState('general'); // folder of the page being edited
   const [starred, setStarred] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -69,6 +75,7 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
 
   const load = (n: Note | null) => {
     setFolderId(n?.folderId ?? activeFolder); setStarred(Boolean(n?.starred));
+    if (n) setClosed((c) => ({ ...c, [n.folderId]: false })); // show where this question lives
     setNote(n); setQuestion(n?.question ?? ''); setCode(n?.code ?? STARTER); setStdin(n?.stdin ?? '');
     setResult(null); setTab('output'); setMsg(''); setAErr(''); setSErr(''); setTrace(null); setTErr('');
   };
@@ -80,7 +87,9 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
   };
 
   useEffect(() => { if (target) void openNote(target.id); }, [target?.n]); // eslint-disable-line react-hooks/exhaustive-deps
-  const linked = useLinkedNotes('notebook', note?.id, active);
+  const [linkNonce, setLinkNonce] = useState(0);
+  const [packDialog, setPackDialog] = useState<'share' | 'import' | null>(null);
+  const linked = useLinkedNotes('notebook', note?.id, active, linkNonce);
 
   const save = async (): Promise<Note | null> => {
     if (question.trim().length < 3) { setMsg('Paste the question first.'); return null; }
@@ -90,6 +99,22 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
     if (!r.ok) { setMsg(r.message); return null; }
     setNote(r.note); setMsg('Saved ✓'); void refresh();
     return r.note;
+  };
+
+  // Ctrl/Cmd + S saves this page (while the Notebook is on screen).
+  const saveRef = useRef(save); saveRef.current = save;
+  useEffect(() => {
+    if (!active) return;
+    const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); void saveRef.current(); } };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [active]);
+
+  // Open this question in the Playground (saved first, so the Playground can save its code back to this page).
+  const toPlayground = async () => {
+    const saved = !note || dirty ? await save() : note;
+    if (!saved) return;
+    onOpenInPlayground({ noteId: saved.id, number: saved.number, title: saved.title, question: saved.question }, saved.code, saved.stdin);
   };
 
   const remove = async () => {
@@ -163,8 +188,9 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
     const r = await setNoteMeta(note.id, { folderId: id });
     if (r.ok) applyMeta(r.note); else setMsg(r.message);
   };
-  const isClosed = (id: string) => Boolean(closed[id]);
-  const toggleSection = (id: string) => setClosed((c) => ({ ...c, [id]: !c[id] }));
+  const startsClosed = (id: string) => id !== 'starred';
+  const isClosed = (id: string) => closed[id] ?? startsClosed(id);
+  const toggleSection = (id: string) => setClosed((c) => ({ ...c, [id]: !(c[id] ?? startsClosed(id)) }));
   const addFolder = async () => {
     const r = await createFolder(folderName);
     if (!r.ok) { setFErr(r.message); return; }
@@ -203,6 +229,10 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
     <div className="nb-layout">
       <aside className="nb-index">
         <div className="nb-ihead"><b>📒 Notebook</b><button onClick={newPage}>+ New</button></div>
+        <div className="nb-packbar">
+          <button onClick={() => setPackDialog('share')} disabled={!list.length} title="Save questions as a pack file to send to a friend">📤 Share pack</button>
+          <button onClick={() => setPackDialog('import')} title="Add questions from a pack file someone sent you">📥 Import pack</button>
+        </div>
 
         <div className="nb-fhead star">
           <button className="nb-fbtn" onClick={() => toggleSection('starred')} aria-expanded={!isClosed('starred')}>
@@ -250,6 +280,7 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
           <label className="nb-folderpick">📁 <select value={folderId} onChange={(e) => void changeFolder(e.target.value)} aria-label="Folder">
             {folders.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label>
           {note && <NotesLinkButton notes={linked} link={{ kind: 'notebook', id: note.id, title: `Q${note.number}: ${note.title}` }} seedBody={`## Question\n\n${note.question.trim().split('\n').map((l) => `> ${l}`).join('\n').slice(0, 1200)}\n\n## My notes\n\n`} onOpen={onOpenNotes} />}
+          {note && <NoteLinker link={{ kind: 'notebook', id: note.id, title: `Q${note.number}: ${note.title}` }} linked={linked} onChanged={() => setLinkNonce((n) => n + 1)} onOpenNote={onOpenNote} />}
         </div>
 
         <label className="nb-label" htmlFor="nb-q">📌 The question</label>
@@ -267,6 +298,8 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
         <div className="nb-toolbar">
           <button className="primary" onClick={() => void save()} disabled={saving}>{saving ? 'Saving…' : '💾 Save'}</button>
           <button onClick={() => void run()} disabled={running}>{running ? 'Running…' : '▶ Run'}</button>
+          <button onClick={() => setCode(formatCode(code, lang))} title="Tidy indentation and spacing (Shift+Alt+F)">🧹 Format</button>
+          <button onClick={() => void toPlayground()} disabled={saving} title="Open this question in the Playground to practise it with the full editor">🧪 Practice in Playground</button>
           <button onClick={() => void analyze(false)} disabled={busy !== null} title="One AI request">{busy === 'analyze' ? 'Analyzing…' : '✨ Analyze'}</button>
           <button onClick={() => void dryRun()} disabled={tracing} title="One AI request">{tracing ? 'Tracing…' : '👣 Dry run'}</button>
           <button onClick={() => void similar(false)} disabled={busy !== null} title="One AI request">{busy === 'similar' ? 'Finding…' : '🔎 Similar'}</button>
@@ -286,6 +319,9 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
             onFind={(force) => void similar(force)} onOpenSettings={onOpenSettings} onPractice={(r) => onPractice(relatedToPractice(r, lang))} onAdd={(r) => void addToNotebook(r)} />}
         </div>
       </div></div>
+      {packDialog === 'share' && <SharePack lang={lang} list={list} folders={folders} currentId={note?.id} onClose={() => setPackDialog(null)} />}
+      {packDialog === 'import' && <ImportPack lang={lang} folders={folders} onClose={() => setPackDialog(null)}
+        onImported={(fid) => { setActiveFolder(fid); setClosed((c) => ({ ...c, [fid]: false })); void refresh(); }} />}
     </div>
   );
 }

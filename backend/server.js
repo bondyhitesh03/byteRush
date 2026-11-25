@@ -13,6 +13,8 @@ import practiceRoute from './routes/practice.js';
 import tutorRoute from './routes/tutor.js';
 import notebookRoute from './routes/notebook.js';
 import notesRoute from './routes/notes.js';
+import translateRoute from './routes/translate.js';
+import updateRoute from './routes/update.js';
 import { aiConfig } from './services/ai/client.js';
 import { isPublicMode } from './services/publicMode.js';
 import { cleanupOld, isPersistent, storageDriver } from './services/storage.js';
@@ -38,12 +40,26 @@ app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/health', (_req, res) => res.json(isPublicMode()
   ? { ok: true, app: 'ByteRush', publicMode: true, persistent: isPersistent() }
-  : { ok: true, app: 'ByteRush', publicMode: false, persistent: true, ai: { provider: aiConfig().name, model: aiConfig().model, ready: aiConfig().ready } }));
+  : { ok: true, app: 'ByteRush', publicMode: false, persistent: true, canQuit: process.env.BYTERUSH_LAUNCHER === '1', ai: { provider: aiConfig().name, model: aiConfig().model, ready: aiConfig().ready } }));
+
+// POST /api/app/quit  stops the background server ("Stop ByteRush" in Settings). Only for a server a launcher started in the
+// background, and only from ByteRush's own page: the custom header can't be sent by other websites without a CORS check.
+if (process.env.BYTERUSH_LAUNCHER === '1' && !isPublicMode()) {
+  app.post('/api/app/quit', (req, res) => {
+    const origin = req.get('origin');
+    if (req.get('x-byterush') !== 'quit' || (origin && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) return res.status(403).json({ status: 'error', message: 'Not allowed.' });
+    res.json({ status: 'ok' });
+    setTimeout(() => {
+      try { if (process.env.BYTERUSH_DATA) fs.rmSync(path.join(process.env.BYTERUSH_DATA, 'byterush.pid'), { force: true }); } catch { /* fine */ }
+      process.exit(0);
+    }, 300);
+  });
+}
 
 if (isPublicMode()) {
   app.use('/api', rateLimit({ windowMs: 60_000, max: 300 }));
   // Code execution and AI calls are the expensive ones.
-  app.use(['/api/run', '/api/grade', '/api/question', '/api/analyze', '/api/coach', '/api/trace', '/api/compare', '/api/settings/test', '/api/notebook/:id/analyze', '/api/notebook/:id/similar'], rateLimit({ windowMs: 60_000, max: 20 }));
+  app.use(['/api/run', '/api/grade', '/api/question', '/api/analyze', '/api/translate', '/api/coach', '/api/trace', '/api/compare', '/api/settings/test', '/api/notebook/:id/analyze', '/api/notebook/:id/similar'], rateLimit({ windowMs: 60_000, max: 20 }));
   const cleanup = () => { void cleanupOld(30); };
   cleanup();
   setInterval(cleanup, 24 * 3600 * 1000).unref();
@@ -57,6 +73,8 @@ app.use('/api/history', historyRoute);
 app.use('/api/notebook', notebookRoute);
 app.use('/api/notes', notesRoute);
 app.use('/api/analyze', analyzeRoute);
+app.use('/api/translate', translateRoute);
+app.use('/api/update', updateRoute);
 app.use('/api', practiceRoute);
 app.use('/api', tutorRoute);
 
