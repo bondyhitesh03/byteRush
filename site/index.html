@@ -43,10 +43,12 @@
   <ol>
     <li><a href="#top" data-stack="top">main()</a></li>
     <li><a href="#playground" data-stack="playground">run()</a></li>
+    <li><a href="#suggest" data-stack="suggest">suggest()</a></li>
     <li><a href="#coach" data-stack="coach">debug()</a></li>
     <li><a href="#photo" data-stack="photo">read()</a></li>
     <li><a href="#grading" data-stack="grading">grade()</a></li>
     <li><a href="#notebook" data-stack="notebook">save()</a></li>
+    <li><a href="#tools" data-stack="tools">tools()</a></li>
     <li><a href="#progress" data-stack="progress">levelUp()</a></li>
     <li><a href="#offline" data-stack="offline">offline()</a></li>
     <li><a href="#ai" data-stack="ai">ai()</a></li>
@@ -129,6 +131,41 @@
       <li><b>Output</b><span>Results land beside your code the moment it finishes.</span></li>
       <li><b>Line markers</b><span>Compile errors point at the exact line that broke.</span></li>
       <li><b>Crash notes</b><span>Runtime errors are explained in plain language.</span></li>
+    </ul>
+    <a class="next mono" href="#suggest"><span class="dim">next</span> suggest()</a>
+  </section>
+
+  <!-- 1b. SMART SUGGESTIONS -->
+  <section class="chapter ch-suggest" id="suggest" data-scene="glyph:sout" data-scene-x="-6.2" data-scene-y="1.4" data-scene-scale="0.5">
+    <div class="ch-head ch-head-right">
+      <p class="prompt mono" data-type>$ byterush suggest --on</p>
+      <h2 data-split>Type sout. Get the whole&nbsp;line.</h2>
+      <p class="lede" data-reveal>Smart suggestions know Java, Python, C, C++ and JavaScript. Short snippets grow into full code, and typing a dot lists what that library can do. One switch turns them off when you want to practise from memory.</p>
+    </div>
+    <div class="suggest-split" data-scene="field">
+      <div class="stage" data-tilt>
+        <figure class="frame frame-video">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Smart suggestions</span></div>
+          <video class="feature-video" src="media/suggest.mp4" poster="media/suggest-poster.jpg" muted loop playsinline preload="metadata" aria-label="Recording: typing Math. shows max, min, abs and more; picking max; typing sou and pressing Enter writes System.out.println; the program prints max = 7; then suggestions are switched off and typing Math. shows nothing"></video>
+          <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
+        </figure>
+      </div>
+      <dl class="snips mono" aria-label="A few of the snippets ByteRush knows">
+        <div><dt>sout</dt><dd>System.out.println();</dd></div>
+        <div><dt>fori</dt><dd>for (int i = 0; i &lt; n; i++) { }</dd></div>
+        <div><dt>scanner</dt><dd>Scanner sc = new Scanner(System.in);</dd></div>
+        <div><dt>readlist</dt><dd>arr = list(map(int, input().split()))</dd></div>
+        <div><dt>fastio</dt><dd>ios::sync_with_stdio(false);</dd></div>
+        <div><dt>Math.</dt><dd>max · min · abs · pow · sqrt …</dd></div>
+        <div><dt>math.</dt><dd>pi · sqrt · floor · gcd · factorial …</dd></div>
+        <div><dt>#include &lt;</dt><dd>stdio.h · string.h · vector · algorithm …</dd></div>
+      </dl>
+    </div>
+    <ul class="facts" data-scene="field">
+      <li><b>Snippets</b><span>Loops, input reading and printing, written for you in each language.</span></li>
+      <li><b>After a dot</b><span>Math., Arrays., math., std:: and friends list their functions.</span></li>
+      <li><b>No AI needed</b><span>Built into the app, so it works offline and instantly.</span></li>
+      <li><b>One switch</b><span>Turn it off in the Playground or Settings. ByteRush remembers.</span></li>
     </ul>
     <a class="next mono" href="#coach"><span class="dim">next</span> debug()</a>
   </section>
@@ -264,6 +301,63 @@
       </div>
       <figure class="shot shot-float" data-zoom><img src="media/notes.webp" alt="A note titled Two pointers with Markdown preview, tags arrays and patterns, and a Java template that ran and printed 4 + 6 = 10" loading="lazy"></figure>
     </div>
+    <div class="nb-extras">
+      <figure class="shot" data-zoom><img src="media/nb-practice.webp" alt="A notebook question, Two Sum, opened in the Playground: the question is shown above the editor, the solution ran and printed 0 1, and it was saved back to Q1" loading="lazy">
+        <figcaption><b>Practise in the Playground.</b> Open any notebook question in the full Playground. The question stays on top, and one click saves your code back to the page.</figcaption></figure>
+      <figure class="shot" data-zoom><img src="media/nb-link.webp" alt="Linking a note to notebook question Q2: a list of your notes with tags, ready to pick" loading="lazy">
+        <figcaption><b>Link a note.</b> Tie any of your notes to a question, then open it from that page whenever you revisit it.</figcaption></figure>
+    </div>
+    <a class="next mono" href="#tools"><span class="dim">next</span> tools()</a>
+  </section>
+
+  <!-- 5b. TOOLS -->
+  <section class="chapter ch-tools" id="tools" data-scene="field">
+    <div class="ch-head">
+      <p class="prompt mono" data-type>$ byterush --tools</p>
+      <h2 data-split>The small things, done&nbsp;properly.</h2>
+      <p class="lede" data-reveal>A one-click formatter, a translator between languages, question packs to share with friends, calm themes, a focus timer and a shortcut for almost everything.</p>
+    </div>
+    <div class="tools">
+      <article class="tool tool-wide">
+        <div class="tool-copy"><h3>Format in one click</h3><p>Tidy indentation, spacing and braces in Java, Python, C, C++ and JavaScript, without changing what the code does. Press Format or Shift + Alt + F. Drag the handle.</p></div>
+        <div class="compare" data-compare>
+          <img src="media/format-after.webp" alt="The same Java program after Format: four-space indentation, spaces around operators, one statement per line" loading="lazy" class="compare-after">
+          <div class="compare-before"><img src="media/format-before.webp" alt="A messy Java program with no indentation and no spaces around operators" loading="lazy"></div>
+          <input type="range" min="0" max="100" value="62" aria-label="Compare the messy and the formatted program">
+          <div class="compare-handle" aria-hidden="true"><span class="mono">messy</span><i></i><span class="mono">formatted</span></div>
+        </div>
+      </article>
+      <article class="tool">
+        <figure class="shot" data-zoom><img src="media/translate-pick.webp" alt="The Translate dialog in the Java Playground: choose Python, C, C++ or JavaScript" loading="lazy"></figure>
+        <h3>Translate code</h3><p>Turn a program into Python, C, C++ or JavaScript with the same logic and the same input and output, then open it in that Playground. Uses your Gemini key.</p>
+      </article>
+      <article class="tool">
+        <figure class="shot" data-zoom><img src="media/pack-share.webp" alt="Share a question pack: a pack named Array basics with three questions from the Arrays folder selected" loading="lazy"></figure>
+        <h3>Question packs</h3><p>Pick questions or whole folders, save them as one file and send it to a friend. They see every question before importing it into their notebook.</p>
+      </article>
+      <article class="tool tool-wide">
+        <div class="tool-copy"><h3>Calm themes</h3><p>Dark and Light, plus Slate, Nord, Sage, Paper and Mist: soft colours for long sessions. The code editor changes with the theme.</p></div>
+        <div class="fan fan-small" data-fan>
+          <figure class="shot" data-zoom style="--i:0"><img src="media/theme-paper.webp" alt="ByteRush in the Paper theme: warm off-white, with a Java program that sorted an array" loading="lazy"></figure>
+          <figure class="shot" data-zoom style="--i:1"><img src="media/theme-nord.webp" alt="ByteRush in the Nord theme: cool blue-grey" loading="lazy"></figure>
+          <figure class="shot" data-zoom style="--i:2"><img src="media/theme-sage.webp" alt="ByteRush in the Sage theme: muted green-grey" loading="lazy"></figure>
+        </div>
+      </article>
+      <article class="tool">
+        <figure class="shot shot-strip"><img src="media/focus-header.webp" alt="The focus timer in the top bar, counting down from 25 minutes" loading="lazy"></figure>
+        <h3>Focus timer</h3><p>Turn it on in Settings: focus, then take a short break. It chimes when time is up and counts your sessions for the day.</p>
+      </article>
+      <article class="tool">
+        <figure class="shot" data-zoom><img src="media/shortcuts.webp" alt="The keyboard shortcuts panel: run, format, save, switch tabs, find, multi-cursor and more" loading="lazy"></figure>
+        <h3>Keyboard shortcuts</h3><p>Press <kbd>?</kbd> to see them all: run, format, save, switch tabs with Alt + 1 to 6, and the editor's own shortcuts.</p>
+      </article>
+    </div>
+    <ul class="facts">
+      <li><b>Update check</b><span>The app tells you when a new version is on GitHub. You can turn it off.</span></li>
+      <li><b>Clear</b><span>Puts back the starting template, and Undo brings your code back.</span></li>
+      <li><b>Remembers</b><span>Theme, timer and suggestions stay the way you left them.</span></li>
+      <li><b>Offline</b><span>Everything here works without internet, except Translate.</span></li>
+    </ul>
     <a class="next mono" href="#progress"><span class="dim">next</span> levelUp()</a>
   </section>
 
@@ -303,6 +397,7 @@
         <li>Open your notebook</li>
         <li>Read and write notes</li>
         <li>Track XP, streaks and skills</li>
+        <li>Smart suggestions and formatting</li>
         <li class="needs">AI features need internet and a free Gemini key</li>
       </ul>
     </div>
@@ -325,6 +420,7 @@
           <li>Error Coach explanations and hints</li>
           <li>Analyze, Visualize and Dry run</li>
           <li>Efficiency and code quality scores in Practice</li>
+          <li>Translating code into another language</li>
         </ul>
       </div>
       <div class="ai-col">
@@ -336,6 +432,7 @@
           <li>XP, streaks, skills and achievements</li>
           <li>Submitting to hidden tests, once a question has them</li>
           <li>HTML, CSS and JavaScript with live preview</li>
+          <li>Smart suggestions, Format, themes and the focus timer</li>
         </ul>
       </div>
       <ol class="ai-steps">
@@ -363,11 +460,12 @@
         </dl>
       </div>
       <div class="priv-col">
-        <h3><span class="dot dot-online"></span>Goes online, only when you use an AI feature</h3>
+        <h3><span class="dot dot-online"></span>Goes online: AI features, and one update check</h3>
         <dl>
           <div><dt>What is sent</dt><dd>The question text or photo, and the code and error message you ask about. For Practice scores, your code.</dd></div>
           <div><dt>Where it goes</dt><dd>Straight from ByteRush on your computer to Google's Gemini API, with your key. Google handles it under the <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API terms</a>.</dd></div>
           <div><dt>Photos</dt><dd>Sent to be read into text. ByteRush doesn't save them.</dd></div>
+          <div><dt>Update check</dt><dd>When the app starts, it asks GitHub for the latest version number. Nothing about you is sent, and you can turn it off in Settings.</dd></div>
           <div><dt>Nothing else</dt><dd>No account, no sign-up and no analytics in the app.</dd></div>
         </dl>
       </div>
@@ -462,6 +560,7 @@
       <div class="changelog">
         <h3>What's new</h3>
         <ol class="log" id="changelog">
+          <li><b>1.0.3</b><span>Smart suggestions (with an on/off switch), a code formatter, translating code between languages, question packs, practising notebook questions in the Playground, linking notes, five calm themes, a focus timer, a keyboard shortcuts panel and an update check.</span></li>
           <li><b>1.0.2</b><span>AI requests no longer stall when Google's main model is overloaded: a request that hangs is skipped after 45 seconds and ByteRush tries newer backup models. Removed backup models Google no longer offers to new users.</span></li>
           <li><b>1.0.1</b><span>The code editor is now built into the app, so it works fully offline. Before, it loaded from the internet.</span></li>
           <li><b>1.0.0</b><span>First desktop release for macOS (Apple Silicon and Intel) and Windows, in its own window, with Java built in.</span></li>
@@ -514,7 +613,7 @@
     </div>
     <div class="faq">
       <details><summary>Is ByteRush free?</summary><p>Yes. The app is free to download and use, with no account. The AI features use your own free Gemini key from Google, which has daily limits on Google's free tier.</p></details>
-      <details><summary>Does it work offline?</summary><p>Yes, for running code, the notebook, notes and your progress. Java is built in. Python, C and C++ use the tools installed on your computer (on a Mac, Apple's free developer tools). The AI features need internet.</p></details>
+      <details><summary>Does it work offline?</summary><p>Yes, for running code, smart suggestions, formatting, the notebook, notes and your progress. Java is built in. Python, C and C++ use the tools installed on your computer (on a Mac, Apple's free developer tools). The AI features need internet.</p></details>
       <details><summary>Why do I need a Gemini API key?</summary><p>The AI features (solutions, photo reading, the Error Coach, analysis and scores) are answered by Google's Gemini, and ByteRush doesn't run an AI server of its own. Each person uses their own free key. <a href="#ai">How to get one</a>.</p></details>
       <details><summary>Where is my code stored?</summary><p>On your computer. Questions, the notebook, notes and settings are files in the <code>ByteRush-Data</code> folder in your home folder. XP and streaks are in the app's own storage on your computer.</p></details>
       <details><summary>Does ByteRush upload my code?</summary><p>Not to run it: programs run on your computer. When you use an AI feature, the question, the code and the error you ask about are sent to Google's Gemini API with your key. <a href="#privacy">What's sent, and when</a>.</p></details>
@@ -522,7 +621,8 @@
       <details><summary>Does it support Windows and macOS?</summary><p>Yes: Windows 10 and 11 (64-bit), and macOS 12 Monterey or later on both Apple Silicon and Intel Macs.</p></details>
       <details><summary>How do I install ByteRush?</summary><p>Download the file for your computer above and follow the <a href="#install">install steps</a>. Because the app isn't signed yet, you confirm it once the first time.</p></details>
       <details><summary>How do I uninstall it?</summary><p>On a Mac, drag ByteRush from Applications to the Trash. On Windows, open Settings → Apps → Installed apps, find ByteRush and choose Uninstall. Your saved work stays in the <code>ByteRush-Data</code> folder in your home folder, and XP and streaks stay in the app's storage (<code>~/Library/Application Support/ByteRush</code> on a Mac, <code>%APPDATA%\ByteRush</code> on Windows). Delete those too if you want to remove everything.</p></details>
-      <details><summary>How often is it updated?</summary><p>There's no fixed schedule, and the app doesn't update itself. New versions appear on this page and on GitHub; download the new one and install it over the old one. Your work in <code>ByteRush-Data</code> is kept.</p></details>
+      <details><summary>How often is it updated?</summary><p>There's no fixed schedule. From version 1.0.3 the app checks GitHub when it starts and shows a banner when a new version is out (you can turn this off in Settings). It doesn't install anything by itself: download the new version from this page and install it over the old one. Your work in <code>ByteRush-Data</code> is kept.</p></details>
+      <details><summary>Does ByteRush autocomplete my code?</summary><p>Yes. Smart suggestions offer snippets such as <code>sout</code> and <code>fori</code>, and list a library's functions after a dot, in Java, Python, C, C++ and JavaScript. They're built into the app, so they work offline. Switch them off in the Playground or in Settings if you want to practise from memory.</p></details>
     </div>
   </section>
 

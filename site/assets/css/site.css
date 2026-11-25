@@ -533,3 +533,36 @@ html { overflow-x: clip; }
 .rel-facts, .changelog { background: rgba(6, 8, 18, .82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .changelog { padding: 22px 24px; border-radius: 12px; border: 1px solid var(--line); }
 .rel-facts > div:first-child { padding-left: 20px; }
+
+/* ---------- smart suggestions ---------- */
+.suggest-split { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, .9fr); gap: 4vw; align-items: center; }
+.snips { margin: 0; display: grid; border-top: 1px solid var(--line); }
+.snips div { display: grid; grid-template-columns: 11.5ch 1fr; gap: 14px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.snips dt { color: var(--ion); font-weight: 600; font-size: 14px; }
+.snips dd { margin: 0; color: var(--dust); font-size: 13px; overflow-wrap: anywhere; }
+.snips div:hover dd { color: var(--bone); }
+
+/* ---------- notebook extras ---------- */
+.nb-extras { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; margin-top: 14vh; }
+.nb-extras figcaption b { color: var(--bone); font-weight: 600; }
+
+/* ---------- tools ---------- */
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 9vh 4vw; }
+.tool { display: grid; align-content: start; gap: 12px; }
+.tool h3 { margin: 10px 0 0; font: 600 20px var(--display); color: var(--bone); letter-spacing: -.01em; }
+.tool p { margin: 0; color: var(--dust); max-width: 52ch; }
+.tool kbd { font: 600 12px var(--mono); padding: 1px 6px; border: 1px solid var(--line-2); border-radius: 5px; color: var(--bone); }
+.tool-wide { grid-column: 1 / -1; grid-template-columns: minmax(220px, .55fr) minmax(0, 1.45fr); gap: 4vw; align-items: center; }
+.tool-copy { display: grid; gap: 12px; align-content: center; }
+.tool-copy h3 { margin: 0; }
+.tool .compare { margin: 0; max-width: none; width: 100%; }
+.fan.fan-small { width: 100%; height: clamp(260px, 30vw, 470px); max-width: none; }
+.fan.fan-small .shot { width: 60%;
+  transform: translateX(-50%) translateX(calc((var(--i) - 1) * var(--p) * 30%)) rotate(calc((var(--i) - 1) * var(--p) * 4deg)) translateY(calc(var(--p) * (var(--i) - 1) * (var(--i) - 1) * 18px)); }
+.shot.shot-strip { background: #0f141c; display: grid; place-items: center; min-height: 160px; padding: 28px; }
+.shot.shot-strip img { max-width: 100%; border-radius: 8px; border: 1px solid var(--line); }
+
+@media (max-width: 900px) {
+  .suggest-split, .nb-extras, .tools, .tool-wide { grid-template-columns: 1fr; }
+  .tool-wide { gap: 18px; }
+}
