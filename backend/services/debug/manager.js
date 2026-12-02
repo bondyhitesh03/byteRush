@@ -392,6 +392,42 @@ export function command(s, op, args = {}) {
   return { error: 'Unknown command.' };
 }
 
+// Dry-run table: runs the program under the real debugger, stepping line by line (into functions too, so loops, conditions,
+// calls and recursion all show), and records the line, the function, the variables and new output at every step.
+const HIDDEN_SCOPES = new Set(['Globals', 'Static', 'Script']);
+export async function recordTrace({ owner, lang, code, files, entry, stdin = '', maxSteps = 150 }) {
+  const limit = Math.min(400, Math.max(10, Number(maxSteps) || 150));
+  const r = await startSession({ owner, lang, code, files, entry, stdin, breakpoints: {}, stopOnEntry: true });
+  if (!r.session) return r;
+  const s = r.session;
+  const sources = new Map((Array.isArray(files) ? files : [{ path: s.entry, content: code }]).map((f) => [f.path, String(f.content ?? '').split('\n')]));
+  const steps = []; let outSeen = 0; let truncated = false; let seen = -1; let v = -1;
+  const deadline = Date.now() + 30_000;
+  try {
+    while (Date.now() < deadline) {
+      await waitFor(s, v, 3000);
+      v = s.version;
+      if (s.status === 'paused' && s.version !== seen) {
+        seen = s.version;
+        const p = s.paused;
+        const scopes = p.scopes.filter((sc) => !HIDDEN_SCOPES.has(sc.name) || p.scopes.every((x) => HIDDEN_SCOPES.has(x.name)));
+        const vars = {};
+        for (const sc of scopes) for (const v of sc.vars) if (!(v.name in vars) && v.name !== 'this') vars[v.name] = v.value;
+        const out = s.output.slice(Math.max(0, outSeen - s.outputDropped)); outSeen = s.outputDropped + s.output.length;
+        if (steps.length) steps[steps.length - 1].output = out; // output printed by the previous step
+        const lines = sources.get(p.file) ?? sources.get(s.entry) ?? [];
+        steps.push({ n: steps.length + 1, file: p.file, line: p.line, code: (lines[p.line - 1] ?? '').trim().slice(0, 160), fn: p.frames[0]?.name ?? '', depth: p.frames.length, vars, output: '' });
+        if (steps.length >= limit) { truncated = true; break; }
+        s.setRunning(); v = s.version; s.send('stepIn');
+      } else if (s.status === 'exited' || s.status === 'error') break;
+    }
+    if (Date.now() >= deadline) truncated = true;
+    await new Promise((res) => setTimeout(res, 120));
+    if (steps.length) steps[steps.length - 1].output = s.output.slice(Math.max(0, outSeen - s.outputDropped));
+    return { trace: { steps, truncated, output: s.output, exitCode: s.exitCode, message: s.exception?.message || (s.status === 'error' ? s.message : '') } };
+  } finally { stopSession(s.id, owner); }
+}
+
 // Housekeeping: stop sessions nobody is watching.
 setInterval(() => {
   const now = Date.now();

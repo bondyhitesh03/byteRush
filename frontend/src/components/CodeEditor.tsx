@@ -8,6 +8,7 @@ import { defineEditorThemes, editorThemeFor } from '../utils/themes';
 import { formatCode } from '../utils/formatCode';
 import type { QLang } from '../utils/languages';
 import { PREF, usePref } from '../utils/prefs';
+import { registerInlineAi } from '../utils/inlineAi';
 
 // Shift+Alt+F ("Format Document") uses ByteRush's formatter for these languages (JavaScript, HTML and CSS have the editor's own).
 let formattersReady = false;
@@ -48,6 +49,7 @@ export default function CodeEditor({ language, highlightLine, theme, value, onCh
   const [wrap] = usePref(PREF.wordWrap, false);
   const [sticky] = usePref(PREF.stickyScroll, false);
   const [brackets] = usePref(PREF.bracketColors, true);
+  const [inlineAi] = usePref(PREF.inlineAi, false);
   const palette = usePalette();
   const runRef = useRef(onRun);
   runRef.current = onRun;
@@ -110,6 +112,7 @@ export default function CodeEditor({ language, highlightLine, theme, value, onCh
       onMount={(editor, monaco) => {
         ed.current = editor; mo.current = monaco;
         registerSmartSuggestions(monaco);
+        registerInlineAi(monaco);
         onEditor?.(editor, monaco);
         setReady((n) => n + 1);
         editor.onDidChangeModel(() => setReady((n) => n + 1));
@@ -136,7 +139,7 @@ export default function CodeEditor({ language, highlightLine, theme, value, onCh
       }}
       options={{ fontSize, minimap: { enabled: minimap }, scrollBeyondLastLine: false, padding: { top: 12 }, automaticLayout: true,
         wordWrap: wrap ? 'on' : 'off', stickyScroll: { enabled: sticky }, bracketPairColorization: { enabled: brackets }, guides: { bracketPairs: brackets ? 'active' : false, indentation: true },
-        matchBrackets: 'always', folding: true, glyphMargin: Boolean(onToggleBreakpoint), readOnly: Boolean(readOnly), showFoldingControls: 'mouseover', multiCursorModifier: 'alt', renderLineHighlight: 'all', smoothScrolling: true,
+        inlineSuggest: { enabled: inlineAi, mode: 'subword' }, matchBrackets: 'always', folding: true, glyphMargin: Boolean(onToggleBreakpoint), readOnly: Boolean(readOnly), showFoldingControls: 'mouseover', multiCursorModifier: 'alt', renderLineHighlight: 'all', smoothScrolling: true,
         // Smart suggestions on / off (the 💡 switch in the Playground and Settings)
         quickSuggestions: suggest ? { other: true, comments: false, strings: false } : false, suggestOnTriggerCharacters: suggest,
         wordBasedSuggestions: suggest ? 'currentDocument' : 'off', parameterHints: { enabled: suggest }, snippetSuggestions: suggest ? 'inline' : 'none',

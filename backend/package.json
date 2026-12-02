@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "node --watch server.js",
     "start": "node server.js",
-    "start:public": "PUBLIC_MODE=true TRUST_PROXY=1 node server.js"
+    "start:public": "PUBLIC_MODE=true TRUST_PROXY=1 node server.js",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs"
   },
   "dependencies": {
     "cors": "^2.8.5",

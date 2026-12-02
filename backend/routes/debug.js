@@ -1,6 +1,6 @@
 import { Router } from '../middleware/safeRouter.js';
 import { isPublicMode } from '../services/publicMode.js';
-import { command, debugSupport, getSession, startSession, stopSession, waitFor } from '../services/debug/manager.js';
+import { command, debugSupport, getSession, recordTrace, startSession, stopSession, waitFor } from '../services/debug/manager.js';
 
 // The debugger (desktop / local mode only: it runs programs on this computer and keeps them paused).
 //   GET    /api/debug/support                 which languages can be debugged here
@@ -24,6 +24,16 @@ router.post('/', async (req, res) => {
   if (r.compile) return res.json({ status: 'ok', compile: r.compile });
   if (r.error) return bad(res, r.error);
   res.json({ status: 'ok', state: r.session.state(0) });
+});
+
+// POST /api/debug/record { language, code | files+entry, stdin, maxSteps }  ->  a dry-run table recorded by the real debugger
+router.post('/record', async (req, res) => {
+  const b = req.body ?? {};
+  if (typeof b.code === 'string' && b.code.length > 50_000) return bad(res, 'Code is too long (50 KB max).', 413);
+  const r = await recordTrace({ owner: req.owner, lang: b.language, code: b.code, files: b.files, entry: b.entry, stdin: typeof b.stdin === 'string' ? b.stdin.slice(0, 20_000) : '', maxSteps: b.maxSteps });
+  if (r.compile) return res.json({ status: 'ok', compile: r.compile });
+  if (r.error) return bad(res, r.error);
+  res.json({ status: 'ok', trace: r.trace });
 });
 
 router.get('/:id', async (req, res) => {

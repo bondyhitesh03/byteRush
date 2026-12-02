@@ -30,6 +30,7 @@ export default function SettingsPage({ theme, onTheme, onChanged, onShowShortcut
   const [sticky, setSticky] = usePref(PREF.stickyScroll, false);
   const [brackets, setBrackets] = usePref(PREF.bracketColors, true);
   const [autoSave, setAutoSave] = usePref(PREF.autoSave, true);
+  const [inlineAi, setInlineAi] = usePref(PREF.inlineAi, false);
   const [runLimit, setRunLimit] = usePref(PREF.runLimit, 5);
   const [publicMode, setPublicMode] = useState(false);
   useEffect(() => { void getHealth().then((h) => setPublicMode(h.publicMode)); }, []);
@@ -113,6 +114,8 @@ export default function SettingsPage({ theme, onTheme, onChanged, onShowShortcut
         <label className="switchrow"><input type="checkbox" checked={sticky} onChange={(e) => setSticky(e.target.checked)} /> Sticky scroll (keep the current function or class header visible)</label>
         <label className="switchrow"><input type="checkbox" checked={brackets} onChange={(e) => setBrackets(e.target.checked)} /> Colour matching brackets</label>
         <label className="switchrow"><input type="checkbox" checked={autoSave} onChange={(e) => setAutoSave(e.target.checked)} /> Auto-save project files (otherwise save with <kbd>Ctrl/⌘</kbd> + <kbd>S</kbd>)</label>
+        <label className="switchrow"><input type="checkbox" checked={inlineAi} onChange={(e) => setInlineAi(e.target.checked)} /> ✨ Inline AI completion: when you pause typing at the end of a line, a grey suggestion appears. <kbd>Tab</kbd> accepts, <kbd>Esc</kbd> dismisses.</label>
+        {inlineAi && <p className="muted small">Needs internet and your Gemini key. Each pause is one small AI request (at most one every few seconds), so it uses your free daily limit faster. Turn it off to practise on your own.</p>}
       </div>
       <div className="card">
         <h3>▶ Running code</h3>

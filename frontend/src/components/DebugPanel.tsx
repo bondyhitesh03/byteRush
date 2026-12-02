@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Debugger, Program } from '../hooks/useDebugger';
-import { debugVars, type DebugVar } from '../services/api';
+import { debugVars, recordDryRun, type DebugVar, type DryStep } from '../services/api';
+import type { RunResult } from '../types/run';
 
 const LANG_NAMES: Record<string, string> = { python: 'Python', js: 'JavaScript', java: 'Java', c: 'C', cpp: 'C++' };
 const REASON: Record<string, string> = { breakpoint: 'at a breakpoint', step: 'after a step', pause: 'because you pressed Pause', entry: 'at the first line', exception: 'because the program crashed' };
@@ -29,7 +30,58 @@ function VarRow({ v, dbg, depth }: { v: DebugVar; dbg: Debugger; depth: number }
 
 // The Debug tab: start, pause, step over / into / out, stop; variables, call stack and the program's output.
 // Everything here comes from the real debugger of the language (no AI, no guessing).
-export default function DebugPanel({ dbg, lang, program, stdin, onOpenLocation }: { dbg: Debugger; lang: string; program: () => Program | null; stdin: string; onOpenLocation?: (file: string, line: number) => void }) {
+// 📋 Dry-run table: the real debugger steps through the program and records every line it runs, with the variables at that
+// moment, function calls (indented by depth, so recursion shows) and what was printed.
+function DryRun({ lang, program, stdin, onOpenLocation, onReveal }: { lang: string; program: () => Program | null; stdin: string; onOpenLocation?: (file: string, line: number) => void; onReveal?: (line: number) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [compile, setCompile] = useState<RunResult | null>(null);
+  const [res, setRes] = useState<{ steps: DryStep[]; truncated: boolean; message: string } | null>(null);
+  const [max, setMax] = useState(150);
+  const record = async () => {
+    const prog = program(); if (!prog) { setErr('The editor is empty - write some code first.'); return; }
+    setBusy(true); setErr(''); setCompile(null);
+    const r = await recordDryRun({ language: lang, ...prog, stdin, maxSteps: max });
+    setBusy(false);
+    if (!r.ok) { setErr(r.message); return; }
+    if (r.compile) { setCompile(r.compile); setRes(null); return; }
+    setRes({ steps: r.steps, truncated: r.truncated, message: r.message });
+  };
+  const cols: string[] = [];
+  for (const st of res?.steps ?? []) for (const k of Object.keys(st.vars)) if (!cols.includes(k) && cols.length < 8) cols.push(k);
+  const multiFile = new Set(res?.steps.map((s) => s.file)).size > 1;
+  return (
+    <div className="dry">
+      <div className="row" style={{ margin: '4px 0' }}>
+        <button onClick={() => void record()} disabled={busy} title="Run the program step by step with the debugger and record a table">{busy ? 'Recording…' : res ? '↻ Record again' : '📋 Dry-run table'}</button>
+        <label className="small muted">Steps <select value={max} onChange={(e) => setMax(Number(e.target.value))}>{[50, 150, 300, 400].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+      </div>
+      {err && <div className="err">{err}</div>}
+      {compile && <div className="err"><b>Your code couldn't compile yet.</b> {compile.errors?.slice(0, 2).map((e, i) => <div key={i}>Line {e.line}: {e.message}</div>)}</div>}
+      {res && <>
+        <p className="muted small">{res.steps.length} steps recorded by the real debugger{res.truncated ? ` (stopped at ${res.steps.length}; long loops are cut short)` : ''}. Changed values are highlighted. Click a row to see the line.</p>
+        {res.message && <div className="err small">{res.message}</div>}
+        <div className="dry-wrap"><table className="dry-table">
+          <thead><tr><th>#</th><th>Line</th><th>Code</th>{cols.map((c) => <th key={c}>{c}</th>)}<th>Output</th></tr></thead>
+          <tbody>{res.steps.map((s, i) => {
+            const prev = res.steps.slice(0, i).reverse().find((x) => x.fn === s.fn && x.depth === s.depth);
+            return (
+              <tr key={s.n} onClick={() => { onOpenLocation?.(s.file, s.line); setTimeout(() => onReveal?.(s.line), 60); }} tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') { onOpenLocation?.(s.file, s.line); onReveal?.(s.line); } }}>
+                <td className="muted">{s.n}</td>
+                <td>{multiFile ? `${s.file.split('/').pop()}:` : ''}{s.line}</td>
+                <td className="dry-code" style={{ paddingLeft: 6 + (s.depth - 1) * 12 }} title={`${s.fn}()`}><code>{s.code}</code></td>
+                {cols.map((c) => { const v = s.vars[c]; const changed = v !== undefined && prev?.vars[c] !== v; return <td key={c} className={changed ? 'dry-changed' : ''}>{v ?? ''}</td>; })}
+                <td className="dry-out">{s.output.replace(/\n$/, '')}</td>
+              </tr>
+            );
+          })}</tbody>
+        </table></div>
+      </>}
+    </div>
+  );
+}
+
+export default function DebugPanel({ dbg, lang, program, stdin, onOpenLocation, onReveal }: { dbg: Debugger; lang: string; program: () => Program | null; stdin: string; onOpenLocation?: (file: string, line: number) => void; onReveal?: (line: number) => void }) {
   const st = dbg.state;
   const supported = dbg.support ? Boolean(dbg.support[lang as keyof typeof dbg.support]) : true;
   const running = st?.status === 'running' || st?.status === 'starting';
@@ -113,6 +165,7 @@ export default function DebugPanel({ dbg, lang, program, stdin, onOpenLocation }
         <div className="label" style={{ marginTop: 10 }}>PROGRAM OUTPUT</div>
         <pre className="dbg-out">{dbg.output || <span className="muted">(nothing printed yet)</span>}</pre>
       </>}
+      {!dbg.active && <DryRun lang={lang} program={program} stdin={stdin} onOpenLocation={onOpenLocation} onReveal={onReveal} />}
       {!st && !dbg.compile && !dbg.error && (
         <div className="empty dbg-empty"><div className="big">🐞</div>
           <p>Watch your program run one line at a time: set breakpoints, then press <b>Debug</b>. You'll see every variable, the call stack and the output as it happens.</p>

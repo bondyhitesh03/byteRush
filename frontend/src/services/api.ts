@@ -345,3 +345,41 @@ export const debugCommand = async (id: string, op: string, extra: Record<string,
 export async function debugVars(id: string, ref: string): Promise<DebugVar[]> { const r = await req('GET', `/api/debug/${id}/vars?ref=${encodeURIComponent(ref)}`); return r.ok ? (r.data.vars as DebugVar[]) : []; }
 export async function debugScopes(id: string, frame: number): Promise<DebugScope[]> { const r = await req('GET', `/api/debug/${id}/scopes?frame=${frame}`); return r.ok ? (r.data.scopes as DebugScope[]) : []; }
 export const stopDebug = async (id: string) => req('DELETE', `/api/debug/${id}`);
+
+// ---- AI helpers on your code (one AI request each, your own key) ----
+export type AskMode = 'explain' | 'bugs' | 'optimize' | 'generate' | 'convert' | 'document' | 'tests' | 'question';
+export interface AskReply { answer: string; code: string; codeIsNewFile: boolean; suggestedFileName: string }
+export async function askAi(body: { mode: AskMode; code: string; selection?: string; question?: string; file?: string; files?: { path: string; content: string }[]; language: string; history?: { role: 'user' | 'assistant'; text: string }[] }, signal?: AbortSignal): Promise<({ ok: true } & AskReply) | Fail> {
+  try {
+    const res = await apiFetch('/api/ai/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
+    const d = await res.json();
+    return d.status === 'ok' ? { ok: true, answer: d.answer, code: d.code ?? '', codeIsNewFile: Boolean(d.codeIsNewFile), suggestedFileName: d.suggestedFileName ?? '' } : { ok: false, message: d.message ?? 'Something went wrong.', code: d.code };
+  } catch (e) { return { ok: false, message: e instanceof DOMException && e.name === 'AbortError' ? 'Cancelled.' : OFFLINE, code: 'network' }; }
+}
+export interface ReviewComment { line: number; endLine: number; severity: 'info' | 'warning'; category: string; message: string; suggestion: string }
+export async function reviewCode(code: string, language: string, file: string): Promise<{ ok: true; summary: string; comments: ReviewComment[] } | Fail> {
+  const r = await req('POST', '/api/ai/review', { code, language, file });
+  if (!r.ok) return r;
+  const rv = r.data.review as { summary: string; comments: ReviewComment[] };
+  return { ok: true, summary: rv.summary, comments: rv.comments };
+}
+export interface GenTest { category: 'normal' | 'edge' | 'boundary' | 'invalid' | 'stress'; name: string; input: string; expected: string; why: string }
+export async function generateTests(code: string, language: string, question = ''): Promise<{ ok: true; format: string; tests: GenTest[] } | Fail> {
+  const r = await req('POST', '/api/ai/tests', { code, language, question });
+  return r.ok ? { ok: true, format: String(r.data.format ?? ''), tests: r.data.tests as GenTest[] } : r;
+}
+export async function completeCode(prefix: string, suffix: string, language: string, signal?: AbortSignal): Promise<string> {
+  try {
+    const res = await apiFetch('/api/ai/complete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix, suffix, language }), signal });
+    const d = await res.json();
+    return d.status === 'ok' ? String(d.completion ?? '') : '';
+  } catch { return ''; }
+}
+export interface DryStep { n: number; file: string; line: number; code: string; fn: string; depth: number; vars: Record<string, string>; output: string }
+export async function recordDryRun(body: { language: string; code?: string; files?: { path: string; content: string }[]; entry?: string; stdin: string; maxSteps?: number }): Promise<{ ok: true; steps: DryStep[]; truncated: boolean; output: string; exitCode: number | null; message: string; compile?: RunResult } | Fail> {
+  const r = await req('POST', '/api/debug/record', body);
+  if (!r.ok) return r;
+  if (r.data.compile) return { ok: true, steps: [], truncated: false, output: '', exitCode: null, message: '', compile: r.data.compile as RunResult };
+  const t = r.data.trace as { steps: DryStep[]; truncated: boolean; output: string; exitCode: number | null; message: string };
+  return { ok: true, ...t };
+}

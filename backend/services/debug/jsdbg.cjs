@@ -52,8 +52,12 @@ if (isMainThread) {
     }
     bpIds.set(file, ids);
   }
+  const prevVal = (p) => (p.type === 'string' ? JSON.stringify(p.value) : p.value ?? p.type);
   const preview = (o) => {
     if (o.type === 'undefined') return 'undefined';
+    if (o.preview && o.subtype === 'array') return `[${o.preview.properties.filter((p) => /^\d+$/.test(p.name)).map(prevVal).join(', ')}${o.preview.overflow ? ', …' : ''}]`;
+    if (o.preview && o.type === 'object' && !o.subtype && (o.className === 'Object' || !o.className)) return `{${o.preview.properties.map((p) => `${p.name}: ${prevVal(p)}`).join(', ')}${o.preview.overflow ? ', …' : ''}}`;
+    if (o.preview && (o.subtype === 'map' || o.subtype === 'set')) return `${o.description}`;
     if (o.subtype === 'null') return 'null';
     if (o.type === 'string') return JSON.stringify(o.value.length > 160 ? o.value.slice(0, 160) + '…' : o.value);
     if ('value' in o && o.type !== 'object') return String(o.value);
@@ -65,7 +69,7 @@ if (isMainThread) {
     return { name, value: preview(o), type: o.subtype || o.type, ref };
   };
   async function props(objectId, own = true) {
-    const r = await post('Runtime.getProperties', { objectId, ownProperties: own, generatePreview: false });
+    const r = await post('Runtime.getProperties', { objectId, ownProperties: own, generatePreview: true });
     return r.result.filter((p) => p.value && p.enumerable !== false && !HIDE.has(p.name)).slice(0, 200).map((p) => describe(p.name, p.value));
   }
   async function scopes(i) {

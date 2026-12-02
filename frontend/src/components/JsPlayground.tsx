@@ -4,6 +4,10 @@ import CodeHistory, { useAutoCheckpoint } from './CodeHistory';
 import { useWorkspace } from '../hooks/useWorkspace';
 import { useHealth } from '../hooks/useHealth';
 import DebugPanel from './DebugPanel';
+import AiPanel from './AiPanel';
+import type { AiMarker } from './CodeEditor';
+import { useEditorRef } from '../hooks/useEditorRef';
+import { runCases } from '../services/api';
 import { useDebugger, useDebugEditor } from '../hooks/useDebugger';
 import { useRun } from '../hooks/useRun';
 import SuggestToggle from './SuggestToggle';
@@ -35,7 +39,7 @@ export default function JsPlayground({ theme, onRunStatus, onLive, onOpenTransla
   const [stdin, setStdin] = useState(() => { try { return localStorage.getItem('algocoach-stdin-js') ?? ''; } catch { return ''; } });
   useEffect(() => { try { localStorage.setItem('algocoach-stdin-js', stdin); } catch { /* storage unavailable */ } }, [stdin]);
   useEffect(() => { onLive?.(code, stdin); }, [code, stdin]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [tab, setTab] = useState<'input' | 'console' | 'debug'>('console');
+  const [tab, setTab] = useState<'input' | 'console' | 'debug' | 'ai'>('console');
   const [result, setResult] = useState<(JsResult & { limit?: number }) | null>(null);
   const [running, setRunning] = useState(false);
 
@@ -49,6 +53,9 @@ export default function JsPlayground({ theme, onRunStatus, onLive, onOpenTransla
   const dbg = useDebugger('js');
   const dbgEd = useDebugEditor(dbg, ws);
   const canDebug = health.loaded && !health.publicMode;
+  const edRef = useEditorRef();
+  const [aiMarks, setAiMarks] = useState<AiMarker[]>([]);
+  useEffect(() => { setAiMarks([]); }, [ws.editorKey]);
   const server = useRun(); // projects run on the computer's Node.js (they need require() between files)
   const run = async () => {
     if (running || server.running) return;
@@ -86,7 +93,7 @@ export default function JsPlayground({ theme, onRunStatus, onLive, onOpenTransla
 
   return (
     <main>
-      <WorkspaceEditor ws={ws} lang="js" theme={theme} playgroundCode={code} editorProps={{ onRun: run, errors: markers, ...(canDebug ? dbgEd.editorProps : {}) }} />
+      <WorkspaceEditor ws={ws} lang="js" theme={theme} playgroundCode={code} editorProps={{ onRun: run, errors: markers, aiMarkers: aiMarks, onEditor: edRef.onEditor, ...(canDebug ? dbgEd.editorProps : {}) }} />
       <section className="side">
         <div className="actions split">
           <div className="act-main">
@@ -108,8 +115,13 @@ export default function JsPlayground({ theme, onRunStatus, onLive, onOpenTransla
           <button className={`tab ${tab === 'input' ? 'on' : ''}`} onClick={() => setTab('input')}>{stdin.trim() ? 'Input •' : 'Input'}</button>
           <button className={`tab ${tab === 'console' ? 'on' : ''}`} onClick={() => setTab('console')}>Console</button>
           {canDebug && <button className={`tab ${tab === 'debug' ? 'on' : ''}`} onClick={() => setTab('debug')}>{dbg.active ? 'Debug •' : 'Debug'}</button>}
+          <button className={`tab ${tab === 'ai' ? 'on' : ''}`} onClick={() => setTab('ai')} title="Ask about your code, review, tests, complexity (your Gemini key)">✨ AI</button>
         </div>
-        {tab === 'debug' ? <DebugPanel dbg={dbg} lang="js" program={dbgEd.program} stdin={stdin} onOpenLocation={dbgEd.openLocation} />
+        {tab === 'debug' ? <DebugPanel dbg={dbg} lang="js" program={dbgEd.program} stdin={stdin} onOpenLocation={dbgEd.openLocation} onReveal={edRef.reveal} />
+          : tab === 'ai' ? <AiPanel lang="js" code={ws.code} file={ws.project ? ws.active : 'script.js'} files={ws.runFiles()?.files} stdin={stdin} theme={theme} monacoLang={ws.monacoLang} showComplexity
+              getSelection={edRef.getSelection} onApply={(c) => { checkpoint('ai'); ws.setCode(c); }} onNewFile={ws.project ? (n, c) => ws.createFile(n, c) : undefined}
+              onReveal={edRef.reveal} onMarkers={setAiMarks} onOpenSettings={onOpenSettings}
+              runInputs={(inputs) => { const f = ws.runFiles(); return runCases('js', f ? '' : ws.code, inputs, f ?? {}); }} />
           : tab === 'input'
           ? <InputPanel value={stdin} onChange={setStdin} onRun={run} title="INPUT FOR YOUR PROGRAM"
               hint={<>Read what you type here with <code>input()</code> (one line per call, or <code>null</code> when there are no more lines). <code>inputAll()</code> gives everything at once.</>} />

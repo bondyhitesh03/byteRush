@@ -19,6 +19,7 @@ import snapshotsRoute from './routes/snapshots.js';
 import projectsRoute from './routes/projects.js';
 import userdataRoute, { autoBackup } from './routes/userdata.js';
 import debugRoute from './routes/debug.js';
+import aiRoute from './routes/ai.js';
 import { aiConfig } from './services/ai/client.js';
 import { isPublicMode } from './services/publicMode.js';
 import { cleanupOld, isPersistent, storageDriver } from './services/storage.js';
@@ -76,7 +77,8 @@ if (process.env.BYTERUSH_LAUNCHER === '1' && !isPublicMode()) {
 if (isPublicMode()) {
   app.use('/api', rateLimit({ windowMs: 60_000, max: 300 }));
   // Code execution and AI calls are the expensive ones.
-  app.use(['/api/run', '/api/grade', '/api/question', '/api/analyze', '/api/translate', '/api/coach', '/api/trace', '/api/compare', '/api/settings/test', '/api/notebook/:id/analyze', '/api/notebook/:id/similar'], rateLimit({ windowMs: 60_000, max: 20 }));
+  app.use(['/api/run', '/api/grade', '/api/question', '/api/analyze', '/api/translate', '/api/coach', '/api/trace', '/api/compare', '/api/settings/test', '/api/notebook/:id/analyze', '/api/notebook/:id/similar', '/api/ai/ask', '/api/ai/review', '/api/ai/tests'], rateLimit({ windowMs: 60_000, max: 20 }));
+  app.use('/api/ai/complete', rateLimit({ windowMs: 60_000, max: 40 })); // inline completion asks more often, but is small
   const cleanup = () => { void cleanupOld(30); };
   cleanup();
   setInterval(cleanup, 24 * 3600 * 1000).unref();
@@ -96,6 +98,7 @@ app.use('/api/snapshots', snapshotsRoute);
 app.use('/api/projects', projectsRoute);
 app.use('/api/userdata', userdataRoute);
 app.use('/api/debug', debugRoute);
+app.use('/api/ai', aiRoute);
 app.use('/api', practiceRoute);
 app.use('/api', tutorRoute);
 

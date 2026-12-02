@@ -761,3 +761,47 @@ body.splitting iframe, body.splitting .monaco-editor { pointer-events: none; }
 .dbg-out { max-height: 200px; overflow: auto; margin: 0; }
 .dbg-empty { padding: 20px 10px; }
 @media (min-width: 1500px) { .dbg-cols { grid-template-columns: 3fr 2fr; } }
+
+/* ===== AI panel (Ask / Review / Tests / Complexity) ===== */
+.ai { display: flex; flex-direction: column; gap: 8px; }
+.ai-seg { align-self: flex-start; } .ai-seg button { padding: 6px 14px; min-height: 0; }
+.ai-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.ai-quick button, .ai-convert button { min-height: 30px; padding: 4px 10px; font-size: 13px; }
+.ai-convert { display: inline-flex; gap: 4px; align-items: center; }
+.ai-convert select, .ai-input select { background: var(--surface2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; font: inherit; font-size: 13px; }
+.ai-chat { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow: auto; padding-right: 2px; }
+.ai-empty { padding: 14px; }
+.ai-msg { border-radius: 12px; padding: 8px 12px; max-width: 100%; }
+.ai-msg.user { align-self: flex-end; background: var(--hint-bg); border: 1px solid var(--line); max-width: 88%; white-space: pre-wrap; }
+.ai-msg.user p { margin: 0; }
+.ai-msg.assistant { background: var(--surface2); border: 1px solid var(--line); }
+.ai-msg.assistant .md { font-size: 13.5px; }
+.ai-msg button { margin-top: 6px; }
+.ai-input textarea { margin: 4px 0; min-height: 56px; }
+.ai-foot { margin: 4px 0 0; }
+.ai-sq.info { text-decoration: underline wavy #3794ff; } .ai-sq.warn { text-decoration: underline wavy var(--warn); }
+.ai-comment { border-left: 3px solid #3794ff; background: var(--surface2); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
+.ai-comment.warning { border-left-color: var(--warn); }
+.ai-comment p { margin: 4px 0; } .ai-chead { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 12px; }
+.ai-test { border: 1px solid var(--line); border-radius: 10px; margin: 6px 0; overflow: hidden; }
+.ai-test.pass { border-color: color-mix(in srgb, var(--good) 55%, var(--line)); } .ai-test.fail, .ai-test.crash, .ai-test.timeout { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); }
+.ai-thead { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; background: var(--surface2); border: 0; border-radius: 0; min-height: 0; padding: 7px 10px; }
+.ai-thead:hover:not(:disabled) { transform: none; background: var(--hover); }
+.ai-tstat { margin-left: auto; font-size: 12px; } .ai-test.pass .ai-tstat { color: var(--good); } .ai-test.fail .ai-tstat, .ai-test.crash .ai-tstat, .ai-test.timeout .ai-tstat { color: var(--bad); }
+.ai-tbody { padding: 8px 10px; } .ai-tcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; } .ai-tcols pre { max-height: 160px; overflow: auto; margin: 0; }
+
+/* ===== Dry-run table ===== */
+.dry { border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 6px; }
+.dry select { background: var(--surface2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; font: inherit; }
+.dry-wrap { overflow: auto; max-height: 360px; border: 1px solid var(--line); border-radius: 10px; }
+.dry-table { border-collapse: collapse; width: 100%; font: 12px/1.45 ui-monospace, Menlo, monospace; }
+.dry-table th { position: sticky; top: 0; background: var(--surface2); text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); color: var(--muted); font-weight: 600; white-space: nowrap; }
+.dry-table td { padding: 3px 8px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.dry-table tr { cursor: pointer; } .dry-table tbody tr:hover, .dry-table tbody tr:focus-visible { background: var(--hover); }
+.dry-code code { background: none; padding: 0; } .dry-changed { color: var(--warn); font-weight: 600; } .dry-out { color: var(--good); }
+
+/* ===== Error Coach: kind and location ===== */
+.coach-kind { margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.coach-name { font: 600 13px ui-monospace, Menlo, monospace; }
+.coach-concept { flex-basis: 100%; margin: 2px 0 0; }
+.chip.chip-bad { color: var(--bad); }

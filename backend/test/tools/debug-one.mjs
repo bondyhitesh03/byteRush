@@ -1,5 +1,5 @@
 // Starts one debug session in-process (no HTTP) and prints every state change. Usage: node test/debug-one.mjs <lang>
-import { startSession, waitFor } from '../services/debug/manager.js';
+import { startSession, waitFor } from '../../services/debug/manager.js';
 const lang = process.argv[2] || 'java';
 const CODE = {
   java: ['Main.java', 7, 'import java.util.*;\npublic class Main {\n    static int total(int[] xs) {\n        int s = 0;\n        for (int x : xs) {\n            s += x;\n            s += 0;\n        }\n        return s;\n    }\n    public static void main(String[] a) {\n        Scanner sc = new Scanner(System.in);\n        int[] nums = new int[3];\n        for (int i = 0; i < 3; i++) nums[i] = sc.nextInt();\n        System.out.println("sum " + total(nums));\n    }\n}\n'],

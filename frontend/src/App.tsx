@@ -39,6 +39,10 @@ import CodeHistory, { useAutoCheckpoint } from './components/CodeHistory';
 import { useWorkspace } from './hooks/useWorkspace';
 import { useHealth } from './hooks/useHealth';
 import DebugPanel from './components/DebugPanel';
+import AiPanel from './components/AiPanel';
+import type { AiMarker } from './components/CodeEditor';
+import { useEditorRef } from './hooks/useEditorRef';
+import { runCases } from './services/api';
 import { useDebugger, useDebugEditor } from './hooks/useDebugger';
 import { LangContext } from './utils/LangContext';
 import { starterFor, type QLang } from './utils/languages';
@@ -58,7 +62,7 @@ const STARTER = `public class Main {
 }
 `;
 type View = 'playground' | 'solver' | 'notebook' | 'notes' | 'practice' | 'progress' | 'settings';
-type Panel = 'input' | 'output' | 'analysis' | 'trace' | 'debug';
+type Panel = 'input' | 'output' | 'analysis' | 'trace' | 'debug' | 'ai';
 
 export default function App() {
   const { theme, setTheme, resolved } = useTheme();
@@ -109,6 +113,9 @@ export default function App() {
   const jdbg = useDebugger('java');
   const jdbgEd = useDebugEditor(jdbg, ws);
   const canDebug = health.loaded && !health.publicMode;
+  const jEd = useEditorRef();
+  const [jAiMarks, setJAiMarks] = useState<AiMarker[]>([]);
+  useEffect(() => { setJAiMarks([]); }, [ws.editorKey]);
   const [panel, setPanel] = useState<Panel>('output');
 
   // Playground analysis (cached per exact code so re-analyzing the same code costs nothing)
@@ -345,7 +352,7 @@ export default function App() {
       {view === 'playground' && lang === 'java' && (
         <main>
           <WorkspaceEditor ws={ws} lang="java" theme={resolved} playgroundCode={code}
-            editorProps={{ highlightLine, onRun: run, errors: result?.status === 'compile_error' ? ws.errorsFor(result.errors) : [], ...(canDebug ? jdbgEd.editorProps : {}) }} />
+            editorProps={{ highlightLine, onRun: run, errors: result?.status === 'compile_error' ? ws.errorsFor(result.errors) : [], aiMarkers: jAiMarks, onEditor: jEd.onEditor, ...(canDebug ? jdbgEd.editorProps : {}) }} />
           <section className="side">
             <div className="actions split">
               <div className="act-main">
@@ -363,11 +370,15 @@ export default function App() {
                 <SuggestToggle />
               </div>
             </div>
-            <div className="ptabs">{ptab('input', stdin.trim() ? 'Input •' : 'Input')}{ptab('output', 'Output')}{ptab('analysis', 'Analysis')}{ptab('trace', 'Trace')}{canDebug && ptab('debug', jdbg.active ? 'Debug •' : 'Debug')}</div>
-            {panel === 'debug' && <DebugPanel dbg={jdbg} lang="java" program={jdbgEd.program} stdin={stdin} onOpenLocation={jdbgEd.openLocation} />}
+            <div className="ptabs">{ptab('input', stdin.trim() ? 'Input •' : 'Input')}{ptab('output', 'Output')}{ptab('analysis', 'Analysis')}{ptab('trace', 'Trace')}{canDebug && ptab('debug', jdbg.active ? 'Debug •' : 'Debug')}{ptab('ai', '✨ AI')}</div>
+            {panel === 'ai' && <AiPanel lang="java" code={jcode} file={ws.project ? ws.active : 'Main.java'} files={ws.runFiles()?.files} stdin={stdin} theme={resolved} monacoLang={ws.monacoLang}
+              getSelection={jEd.getSelection} onApply={(c) => { checkpoint('ai'); ws.setCode(c); }} onNewFile={ws.project ? (n, c) => ws.createFile(n, c) : undefined}
+              onReveal={jEd.reveal} onMarkers={setJAiMarks} onOpenSettings={() => setView('settings')}
+              runInputs={(inputs) => { const f = ws.runFiles(); return runCases('java', f ? '' : jcode, inputs, f ?? {}); }} />}
+            {panel === 'debug' && <DebugPanel dbg={jdbg} lang="java" program={jdbgEd.program} stdin={stdin} onOpenLocation={jdbgEd.openLocation} onReveal={jEd.reveal} />}
             {panel === 'input' && <InputPanel value={stdin} onChange={setStdin} onRun={run} />}
             {panel === 'output' && <OutputPanel result={result} running={running} dayXp={dayXp}
-              extra={result ? <ErrorCoach key={`${result.status}|${result.stderr}|${jcode.length}`} code={jcode} result={result} /> : null} />}
+              extra={result ? <ErrorCoach key={`${result.status}|${result.stderr}|${jcode.length}`} code={jcode} result={result} theme={resolved} onReveal={jEd.reveal} onApply={(c) => { checkpoint('ai'); ws.setCode(c); }} /> : null} />}
             {panel === 'analysis' && <AnalysisPanel analysis={analysis} loading={analyzing} error={aErr} errorCode={aErrCode} stale={Boolean(analysis) && analysisFor !== jcode}
               onAnalyze={analyze} onOpenSettings={() => setView('settings')} />}
             {panel === 'trace' && <TracePanel trace={trace} code={jcode} loading={tracing} error={tErr} errorCode={tErrCode} stale={Boolean(trace) && traceFor !== traceKey}

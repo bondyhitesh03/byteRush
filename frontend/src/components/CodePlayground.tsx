@@ -16,6 +16,10 @@ import CodeHistory, { useAutoCheckpoint } from './CodeHistory';
 import { useWorkspace } from '../hooks/useWorkspace';
 import { useHealth } from '../hooks/useHealth';
 import DebugPanel from './DebugPanel';
+import AiPanel from './AiPanel';
+import type { AiMarker } from './CodeEditor';
+import { useEditorRef } from '../hooks/useEditorRef';
+import { runCases } from '../services/api';
 import { useDebugger, useDebugEditor } from '../hooks/useDebugger';
 
 type Lang = 'c' | 'cpp' | 'python';
@@ -41,7 +45,7 @@ export default function CodePlayground({ lang, theme, onRunStatus, onLive, onOpe
   const [stdin, setStdin] = useState(() => { try { return localStorage.getItem(stdinKey) ?? ''; } catch { return ''; } });
   useEffect(() => { try { localStorage.setItem(stdinKey, stdin); } catch { /* storage unavailable */ } }, [stdin, stdinKey]);
   useEffect(() => { onLive?.(code, stdin); }, [code, stdin]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [tab, setTab] = useState<'input' | 'output' | 'debug'>('output');
+  const [tab, setTab] = useState<'input' | 'output' | 'debug' | 'ai'>('output');
   const [result, setResult] = useState<RunResult | null>(null);
   const { running, run: exec, stop } = useRun();
   const [showHistory, setShowHistory] = useState(false);
@@ -51,6 +55,9 @@ export default function CodePlayground({ lang, theme, onRunStatus, onLive, onOpe
   const dbg = useDebugger(lang);
   const dbgEd = useDebugEditor(dbg, ws);
   const canDebug = health.loaded && !health.publicMode;
+  const edRef = useEditorRef();
+  const [aiMarks, setAiMarks] = useState<AiMarker[]>([]);
+  useEffect(() => { setAiMarks([]); }, [ws.editorKey]); // review marks belong to one file
 
   useEffect(() => { const id = setTimeout(() => { try { localStorage.setItem(store, code); } catch { /* storage unavailable */ } }, 300); return () => clearTimeout(id); }, [code, store]);
 
@@ -70,7 +77,7 @@ export default function CodePlayground({ lang, theme, onRunStatus, onLive, onOpe
 
   return (
     <main>
-      <WorkspaceEditor ws={ws} lang={lang} theme={theme} playgroundCode={code} editorProps={{ onRun: run, errors: markers, ...(canDebug ? dbgEd.editorProps : {}) }} />
+      <WorkspaceEditor ws={ws} lang={lang} theme={theme} playgroundCode={code} editorProps={{ onRun: run, errors: markers, aiMarkers: aiMarks, onEditor: edRef.onEditor, ...(canDebug ? dbgEd.editorProps : {}) }} />
       <section className="side">
         <div className="actions split">
           <div className="act-main">
@@ -92,12 +99,17 @@ export default function CodePlayground({ lang, theme, onRunStatus, onLive, onOpe
           <button className={`tab ${tab === 'input' ? 'on' : ''}`} onClick={() => setTab('input')}>{stdin.trim() ? 'Input •' : 'Input'}</button>
           <button className={`tab ${tab === 'output' ? 'on' : ''}`} onClick={() => setTab('output')}>Output</button>
           {canDebug && <button className={`tab ${tab === 'debug' ? 'on' : ''}`} onClick={() => setTab('debug')}>{dbg.active ? 'Debug •' : 'Debug'}</button>}
+          <button className={`tab ${tab === 'ai' ? 'on' : ''}`} onClick={() => setTab('ai')} title="Ask about your code, review, tests, complexity (your Gemini key)">✨ AI</button>
         </div>
         {tab === 'input'
           ? <InputPanel value={stdin} onChange={setStdin} hint={spec.hint} onRun={run} />
-          : tab === 'debug' ? <DebugPanel dbg={dbg} lang={lang} program={dbgEd.program} stdin={stdin} onOpenLocation={dbgEd.openLocation} />
+          : tab === 'debug' ? <DebugPanel dbg={dbg} lang={lang} program={dbgEd.program} stdin={stdin} onOpenLocation={dbgEd.openLocation} onReveal={edRef.reveal} />
+          : tab === 'ai' ? <AiPanel lang={lang} code={ws.code} file={fileName} files={ws.runFiles()?.files} stdin={stdin} theme={theme} monacoLang={ws.monacoLang} showComplexity
+              getSelection={edRef.getSelection} onApply={(c) => { checkpoint('ai'); ws.setCode(c); }} onNewFile={ws.project ? (n, c) => ws.createFile(n, c) : undefined}
+              onReveal={edRef.reveal} onMarkers={setAiMarks} onOpenSettings={onOpenSettings}
+              runInputs={(inputs) => { const f = ws.runFiles(); return runCases(lang, f ? '' : ws.code, inputs, f ?? {}); }} />
           : <OutputPanel result={result} running={running}
-              extra={result ? <ErrorCoach key={`${result.status}|${result.stderr}|${ws.code.length}`} code={ws.code} result={result} language={lang} /> : null} />}
+              extra={result ? <ErrorCoach key={`${result.status}|${result.stderr}|${ws.code.length}`} code={ws.code} result={result} language={lang} theme={theme} onReveal={edRef.reveal} onApply={(c) => { checkpoint('ai'); ws.setCode(c); }} /> : null} />}
       </section>
       {showHistory && <CodeHistory storeKey={ws.editorKey} code={ws.code} language={ws.monacoLang} theme={theme} title={ws.project ? `${ws.project.name}/${ws.active}` : `${spec.name} playground`}
         onRestore={(c) => ws.setCode(c)} onClose={() => setShowHistory(false)} />}

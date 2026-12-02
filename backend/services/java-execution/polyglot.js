@@ -106,6 +106,8 @@ async function prepare(lang, source, opts, docker) {
   return { dir, compile: null, run: entryArgs, names };
 }
 const runLimit = (opts) => (opts?.timeoutMs > 0 ? opts.timeoutMs : RUN_TIMEOUT());
+// Error messages mention the throw-away folder (/private/var/folders/.../byterush-x1y2/main.py): show just "main.py".
+const tidy = (r, dir) => { if (r && typeof r.stderr === 'string') r.stderr = r.stderr.split(dir + path.sep).join('').split('/work/').join(''); return r; };
 const compileErrors = (lang, r, w) => (w.multi ? { status: 'compile_error', stderr: r.stderr, errors: parseCompilerErrors(r.stderr, false), timeMs: r.ms } : compileResult(lang, r, w.names));
 
 // ---------- local mode ----------
@@ -121,9 +123,9 @@ async function runLocal(lang, source, stdin, opts = {}) {
       if (c.spawnError) return unavailable(lang);
       if (c.cancelled) return cancelledResult(c);
       if (c.timedOut) return { status: 'timeout', phase: 'compile', stdout: '', stderr: 'Compilation timed out.', timeMs: c.ms };
-      if (c.code !== 0) return compileErrors(lang, c, w);
+      if (c.code !== 0) return compileErrors(lang, tidy(c, w.dir), w);
     }
-    return classify(lang, await localExec(w.run[0], w.run.slice(1), { cwd: w.dir, timeoutMs: runMs, stdin, limitMemory: L.limitMemory, signal }), runMs, w.names);
+    return classify(lang, tidy(await localExec(w.run[0], w.run.slice(1), { cwd: w.dir, timeoutMs: runMs, stdin, limitMemory: L.limitMemory, signal }), w.dir), runMs, w.names);
   } finally { rm(w.dir, { recursive: true, force: true }).catch(() => {}); }
 }
 
@@ -204,7 +206,7 @@ async function casesLocal(lang, source, inputs, opts = {}) {
     }
     const results = [];
     for (const input of inputs) {
-      const r = await localExec(w.run[0], w.run.slice(1), { cwd: w.dir, timeoutMs: runMs, stdin: input, limitMemory: L.limitMemory, signal });
+      const r = tidy(await localExec(w.run[0], w.run.slice(1), { cwd: w.dir, timeoutMs: runMs, stdin: input, limitMemory: L.limitMemory, signal }), w.dir);
       if (r.spawnError) return { status: 'unavailable' };
       if (r.cancelled) return { status: 'cancelled' };
       if (syntaxFirst(lang, results, r)) return compileFail(lang, r);
