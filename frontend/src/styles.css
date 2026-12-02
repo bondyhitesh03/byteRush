@@ -805,3 +805,16 @@ body.splitting iframe, body.splitting .monaco-editor { pointer-events: none; }
 .coach-name { font: 600 13px ui-monospace, Menlo, monospace; }
 .coach-concept { flex-basis: 100%; margin: 2px 0 0; }
 .chip.chip-bad { color: var(--bad); }
+
+/* ===== Practice hub, mock interview, analytics ===== */
+.daily-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mock-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.mock-row button { min-height: 0; padding: 4px 12px; }
+.mock-list { margin-top: 10px; }
+.mock-timer { display: inline-block; margin: 8px 0; padding: 4px 12px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--line); font: 600 14px ui-monospace, Menlo, monospace; }
+.mock-timer.low { color: var(--bad); border-color: var(--bad); }
+.an-table { width: 100%; border-collapse: collapse; margin: 8px 0; } .an-table th, .an-table td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+.an-bars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; align-items: end; height: 150px; }
+.an-bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 2px; }
+.an-bar span { width: 70%; height: var(--h); min-height: 2px; background: var(--accent); border-radius: 6px 6px 0 0; }
+.an-goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; } .an-goals > div { display: flex; flex-direction: column; gap: 4px; }

@@ -18,6 +18,9 @@ export interface HistoryItem {
 export interface PracticeProblem {
   title: string; difficulty: Difficulty; statement: string; concepts: string[];
   examples?: Example[]; hints?: string[]; starterCode: string; sampleInput?: string; testCount?: number; solution?: Solution;
+  // Built-in problems (daily challenge, mock interview, topic practice) carry their own verified tests and are graded here.
+  localTests?: Example[]; key?: string; source?: 'daily' | 'mock' | 'topic';
+  timeLimitMin?: number; // mock interview: a countdown, and the answer is submitted when time is up
 }
 export const EMPTY_STARTER = starterFor('java');
 export const DIFF_ICON: Record<Difficulty, string> = { Easy: '🟢', Medium: '🟡', Hard: '🔴' };

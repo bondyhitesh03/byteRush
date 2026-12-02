@@ -11,12 +11,16 @@ import { useLang } from '../utils/LangContext';
 import SkillTree from './SkillTree';
 import Attempts from './Attempts';
 import { AchievementsView, Heatmap, LanguagePanel, QuestPanel, WeekPanel } from './ProgressWidgets';
+import PracticeHub from './PracticeHub';
+import AnalyticsPanel from './AnalyticsPanel';
+import type { PracticeProblem } from '../types/question';
 
 interface Props {
   progress: Progress; today: string; level: { level: number; into: number; need: number }; streak: number; streakState: StreakState; dayXp: number; quests: QuestState[];
   onPracticeSkill: (prompt: string) => void; onStart: () => void; onReset: () => void;
+  onPractice: (p: PracticeProblem) => void; onOpenNotebook: (id: string) => void;
 }
-type Tab = 'overview' | 'skills' | 'achievements' | 'attempts';
+type Tab = 'overview' | 'practice' | 'analytics' | 'skills' | 'achievements' | 'attempts';
 
 const STREAK_LINE = (streak: number, s: StreakState): string => {
   if (s === 'done') return `🔥 ${streak}-day streak. You practiced today, so it is safe.`;
@@ -25,7 +29,7 @@ const STREAK_LINE = (streak: number, s: StreakState): string => {
   return 'Practice today to start a streak. One missed day never breaks it.';
 };
 
-export default function ProgressPage({ progress, today, level, streak, streakState, dayXp, quests, onPracticeSkill, onStart, onReset }: Props) {
+export default function ProgressPage({ progress, today, level, streak, streakState, dayXp, quests, onPracticeSkill, onStart, onReset, onPractice, onOpenNotebook }: Props) {
   const lang = useLang();
   const [tab, setTab] = useState<Tab>('overview');
   const [stats, setStats] = useState<ServerStats | null>(null);
@@ -56,7 +60,7 @@ export default function ProgressPage({ progress, today, level, streak, streakSta
         <div className="goalline"><small className={streakState === 'grace' ? 'warn' : 'muted'}>{STREAK_LINE(streak, streakState)}</small></div>
       </section>
 
-      <div className="seg tabs" role="tablist">{seg('overview', '📊 Overview')}{seg('skills', '🌳 Skill tree')}{seg('achievements', '🏆 Achievements')}{seg('attempts', '🕓 Attempts')}</div>
+      <div className="seg tabs" role="tablist">{seg('overview', '📊 Overview')}{seg('practice', '🎯 Daily & interviews')}{seg('analytics', '📈 Analytics')}{seg('skills', '🌳 Skill tree')}{seg('achievements', '🏆 Achievements')}{seg('attempts', '🕓 Attempts')}</div>
 
       {tab === 'overview' && (<>
         <QuestPanel quests={quests} dayXp={dayXp} />
@@ -88,6 +92,8 @@ export default function ProgressPage({ progress, today, level, streak, streakSta
           <button onClick={() => { if (window.confirm('Reset ALL progress (XP, level, streak, quests, skills and achievements)? This cannot be undone.')) onReset(); }}>Reset progress</button></div>
       </>)}
 
+      {tab === 'practice' && <PracticeHub lang={lang} onPractice={onPractice} onOpenNotebook={onOpenNotebook} />}
+      {tab === 'analytics' && <AnalyticsPanel progress={progress} today={today} stats={stats} lang={lang} />}
       {tab === 'skills' && <section className="panel"><h3>Skill tree</h3><p className="muted">Skills unlock as you practice the ones before them.</p><SkillTree progress={progress} onPractice={onPracticeSkill} /></section>}
 
       {tab === 'achievements' && <AchievementsView progress={progress} today={today} />}

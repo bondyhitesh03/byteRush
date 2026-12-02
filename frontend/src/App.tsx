@@ -43,6 +43,9 @@ import AiPanel from './components/AiPanel';
 import type { AiMarker } from './components/CodeEditor';
 import { useEditorRef } from './hooks/useEditorRef';
 import { runCases } from './services/api';
+import { recordDaily, recordMock, recordTopicAttempt } from './utils/learning';
+import { todayKey } from './utils/dates';
+import MockFeedback, { type MockResult } from './components/MockFeedback';
 import { useDebugger, useDebugEditor } from './hooks/useDebugger';
 import { LangContext } from './utils/LangContext';
 import { starterFor, type QLang } from './utils/languages';
@@ -145,6 +148,20 @@ export default function App() {
   const [errCode, setErrCode] = useState('');
   const [practice, setPractice] = useState<PracticeProblem | null>(null);
   const [printJob, setPrintJob] = useState<{ p: PracticeProblem; withSolution: boolean } | null>(null);
+  const [mockResult, setMockResult] = useState<MockResult | null>(null);
+  // Built-in problems report every graded submit: daily challenge log, mock interview log, and topic results for weak topics.
+  const onPracticeFinish = (p: PracticeProblem, r: { passed: number; total: number; seconds: number; hints: number; peeked: boolean; code: string; timedOut: boolean }) => {
+    const id = (p.key ?? '').replace(/^builtin:/, '');
+    if (!id) return;
+    const at = new Date().toISOString();
+    recordTopicAttempt({ at, topics: p.concepts, passed: r.passed, total: r.total, source: p.source ?? 'topic', lang: qlang, id });
+    if (p.source === 'daily') recordDaily(todayKey(), { id, lang: qlang, solved: r.passed === r.total, seconds: r.seconds, at });
+    if (p.source === 'mock') {
+      recordMock({ at, id, title: p.title, difficulty: p.difficulty, lang: qlang, minutes: p.timeLimitMin ?? 0, passed: r.passed, total: r.total, seconds: r.seconds, hints: r.hints, peeked: r.peeked, timedOut: r.timedOut });
+      setMockResult({ ...r, problem: p });
+    }
+  };
+  const startPractice = (p: PracticeProblem) => { setMockResult(null); setPractice(p); setView('practice'); };
 
   const [publicMode, setPublicMode] = useState(false);
   const [persistent, setPersistent] = useState(true);
@@ -412,9 +429,12 @@ export default function App() {
         <PracticeView key={qlang + practice.title + (practice.solution ? '1' : '0') + (practice.testCount ?? 0)} lang={qlang} theme={resolved} problem={practice}
           onRunStatus={runStatus} onSolved={(key, concepts) => record({ type: 'solve', key, concepts, lang: qlang })} onScore={(score) => record({ type: 'score', score })}
           onOpenProgress={() => setView('progress')}
-          onPrint={(w) => print(practice, w)} onGetSolution={(st) => void ask('solve', st, false, true)} onBack={() => setView('solver')} />
+          onPrint={(w) => print(practice, w)} onGetSolution={(st) => void ask('solve', st, false, true)} onBack={() => setView(practice.source ? 'progress' : 'solver')}
+          onFinish={practice.localTests ? (r) => onPracticeFinish(practice, r) : undefined}
+          extraPanel={practice.source === 'mock' && mockResult ? <MockFeedback result={mockResult} lang={qlang} onOpenSettings={() => setView('settings')} /> : null} />
       )}
-      {view === 'progress' && <ProgressPage progress={progress} today={today} level={level} streak={streak} streakState={streakState} dayXp={dayXp} quests={quests} onPracticeSkill={practiceSkill} onStart={() => setView('solver')} onReset={reset} />}
+      {view === 'progress' && <ProgressPage progress={progress} today={today} level={level} streak={streak} streakState={streakState} dayXp={dayXp} quests={quests} onPracticeSkill={practiceSkill} onStart={() => setView('solver')} onReset={reset}
+        onPractice={startPractice} onOpenNotebook={(id) => { setNbTarget({ id, n: ++targetSeq.current }); setView('notebook'); }} />}
       {view === 'settings' && <SettingsPage theme={theme} onTheme={setTheme} onChanged={() => setKeyTick((t) => t + 1)} onShowShortcuts={() => setShowKeys(true)} />}
     </div>
     <Toasts toasts={[...toasts, ...myToasts]} />
