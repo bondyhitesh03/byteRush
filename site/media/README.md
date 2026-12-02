@@ -16,3 +16,18 @@ the file is here and listed in `manifest.json`:
 ```json
 { "recordings": ["<file>.mp4"] }
 ```
+
+## Still to capture (features in the next version)
+
+The docs page (`docs.html`) describes these in text only. Before announcing the release, record real screenshots at the
+same 2400 px width as the rest and add them to `index.html` / `docs.html`:
+
+- Playground with 📁 Files open: a Java project with packages, tabs, and the project running
+- Debug tab paused at a breakpoint (variables tree, call stack, highlighted line), and a dry-run table
+- 🕘 Code history with the side-by-side diff
+- ✨ AI tab: Ask with a reviewed change (diff dialog), Review squiggles, Tests with pass/fail
+- Error Coach showing the error type, line and concept
+- Learn: the visualiser mid-sort with the code line highlighted; a roadmap
+- Progress → Daily & interviews (daily challenge, mock interview timer) and Analytics
+- The Git and Terminal panel under a project
+- Settings → Backup & restore and "What needs what"
