@@ -1,7 +1,7 @@
 // ByteRush sound: short, soft tones synthesized live with the Web Audio API (no audio files, no background sound).
 // Off until the visitor turns it on; the choice is remembered.
 
-let ctx = null, master = null, on = false, lastTick = 0, lastHover = 0;
+let ctx = null, master = null, on = false, lastTick = 0, lastHover = 0, sleepTimer = 0;
 const KEY = 'byterush-sound';
 
 function ensure() {
@@ -32,7 +32,16 @@ export const sfx = {
   async set(v) {
     on = v;
     try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* storage unavailable */ }
-    if (!v) { if (ctx) master.gain.exponentialRampToValueAtTime(0.0001, now() + 0.4); return; }
+    clearTimeout(sleepTimer);
+    if (!v) {
+      if (ctx) {
+        // fade from where the volume is right now, then let the audio hardware sleep instead of idling
+        master.gain.cancelScheduledValues(now()); master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), now());
+        master.gain.exponentialRampToValueAtTime(0.0001, now() + 0.4);
+        sleepTimer = setTimeout(() => { if (!on) ctx.suspend(); }, 600);
+      }
+      return;
+    }
     if (!ensure()) { on = false; return; }
     await ctx.resume();
     master.gain.cancelScheduledValues(now()); master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), now()); master.gain.exponentialRampToValueAtTime(0.8, now() + 0.3);

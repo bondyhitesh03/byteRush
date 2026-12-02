@@ -26,6 +26,7 @@
 <header class="nav" id="nav">
   <a class="nav-brand" href="#top" aria-label="ByteRush, back to top"><img src="logo-mark.png" alt="" width="28" height="28"><span>ByteRush</span></a>
   <nav aria-label="Main">
+    <a href="#new">What's new</a>
     <a href="#playground">Features</a>
     <a href="#languages">Languages</a>
     <a href="#demo">Try it</a>
@@ -42,6 +43,7 @@
 <aside class="stack" aria-label="Page sections">
   <ol>
     <li><a href="#top" data-stack="top">main()</a></li>
+    <li><a href="#new" data-stack="new">new()</a></li>
     <li><a href="#playground" data-stack="playground">run()</a></li>
     <li><a href="#suggest" data-stack="suggest">suggest()</a></li>
     <li><a href="#coach" data-stack="coach">debug()</a></li>
@@ -68,6 +70,7 @@
     </div>
     <div class="hud hud-tr" aria-hidden="true"><span id="hud-pointer">x 0.00  y 0.00</span><span id="hud-particles"></span></div>
     <div class="hero-inner">
+      <a class="hero-pill mono" href="#new" data-reveal><span class="new-tag">new</span>1.0.3: smart suggestions, translate, themes and more<i aria-hidden="true">→</i></a>
       <h1 class="hero-title" data-split aria-label="Learn. Code. Debug. Level Up.">
         <span class="line">Learn. Code.</span>
         <span class="line">Debug. Level Up.</span>
@@ -78,10 +81,30 @@
           <a class="btn" data-magnetic data-dl="primary" href="#download"><span data-dl-label>Download ByteRush</span></a>
           <a class="link-quiet" href="#playground">See it run</a>
         </div>
-        <p class="hero-meta mono" data-reveal><span id="hero-meta">Free for Mac and Windows</span><span class="hero-key">AI features use your own free Gemini key. <a href="#ai">How that works</a></span></p>
+        <p class="hero-meta mono" data-reveal><span id="hero-meta">Version 1.0.3, free for Mac and Windows</span><span class="hero-key">AI features use your own free Gemini key. <a href="#ai">How that works</a></span></p>
       </div>
     </div>
     <a class="scroll-cue mono" href="#playground" aria-label="Scroll to the features"><span class="scroll-line"></span>scroll to run</a>
+  </section>
+
+  <!-- WHAT'S NEW -->
+  <section class="chapter ch-new" id="new" data-scene="field">
+    <div class="ch-head">
+      <p class="prompt mono" data-type>$ byterush --whats-new 1.0.3</p>
+      <h2 data-split>New in version&nbsp;1.0.3.</h2>
+      <p class="lede" data-reveal>Faster typing, tidier code, your programs in other languages, and calmer colours for long sessions. Everything below was recorded from the real app.</p>
+    </div>
+    <ul class="new-grid">
+      <li><a class="new-card" href="#suggest"><span class="new-thumb"><img width="1440" height="900" src="media/suggest-poster.jpg" style="--z:2.17;--o:7.4% 5.6%" alt="" loading="lazy" decoding="async"></span><b>Smart suggestions</b><span>Type <code>sout</code> and get the whole line. A dot lists what a library can do. Works offline, and one switch turns it off.</span></a></li>
+      <li><a class="new-card" href="#tools"><span class="new-thumb"><img width="1440" height="900" src="media/translate-poster.jpg" style="--z:1.52;--o:50% 47%" alt="" loading="lazy" decoding="async"><i class="new-play" aria-hidden="true">▶</i></span><b>Translate code</b><span>Turn a Java program into Python, C, C++ or JavaScript with the same input and output, then run it.</span></a></li>
+      <li><a class="new-card" href="#tools"><span class="new-thumb"><img width="2400" height="1500" src="media/format-after.webp" style="--z:2.22;--o:0% 10.9%" srcset="media/format-after-1200.webp 1200w, media/format-after.webp 2400w" sizes="(max-width: 900px) 92vw, 600px" alt="" loading="lazy" decoding="async"></span><b>Format in one click</b><span>Tidy indentation and spacing in five languages without changing what the code does.</span></a></li>
+      <li><a class="new-card" href="#tools"><span class="new-thumb"><img width="1440" height="900" src="media/themes-poster.jpg" style="--z:1.67;--o:50% 30%" alt="" loading="lazy" decoding="async"><i class="new-play" aria-hidden="true">▶</i></span><b>Five calm themes</b><span>Slate, Nord, Sage, Paper and Mist join Dark and Light. The code editor changes with them.</span></a></li>
+      <li><a class="new-card" href="#tools"><span class="new-thumb"><img width="2400" height="1500" src="media/pack-share.webp" style="--z:1.28;--o:54.5% 36%" srcset="media/pack-share-1200.webp 1200w, media/pack-share.webp 2400w" sizes="(max-width: 900px) 92vw, 600px" alt="" loading="lazy" decoding="async"></span><b>Question packs</b><span>Bundle questions or whole folders into one file and share it. Friends preview every question before importing.</span></a></li>
+      <li><a class="new-card" href="#notebook"><span class="new-thumb"><img width="2400" height="1500" src="media/nb-practice.webp" style="--z:1.61;--o:0% 26%" srcset="media/nb-practice-1200.webp 1200w, media/nb-practice.webp 2400w" sizes="(max-width: 900px) 92vw, 600px" alt="" loading="lazy" decoding="async"></span><b>Practise from the notebook</b><span>Open any saved question in the full Playground and save your new code back to its page.</span></a></li>
+      <li><a class="new-card" href="#notebook"><span class="new-thumb"><img width="2400" height="1500" src="media/nb-link.webp" style="--z:1.43;--o:93.3% 66.7%" srcset="media/nb-link-1200.webp 1200w, media/nb-link.webp 2400w" sizes="(max-width: 900px) 92vw, 600px" alt="" loading="lazy" decoding="async"></span><b>Linked notes</b><span>Tie your notes to a question and open them from its page whenever you come back to it.</span></a></li>
+      <li><a class="new-card" href="#tools"><span class="new-thumb new-thumb-fit"><img width="1280" height="128" src="media/focus-header.webp" style="--z:2;--o:30% 50%" alt="" loading="lazy" decoding="async"></span><b>Focus timer, shortcuts and updates</b><span>A focus timer in the top bar, every shortcut one <kbd>?</kbd> away, and a note when a new version is out.</span></a></li>
+    </ul>
+    <a class="next mono" href="#tour"><span class="dim">next</span> tour()</a>
   </section>
 
   <!-- PRODUCT TOUR -->
@@ -138,7 +161,7 @@
   <!-- 1b. SMART SUGGESTIONS -->
   <section class="chapter ch-suggest" id="suggest" data-scene="glyph:sout" data-scene-x="-6.2" data-scene-y="1.4" data-scene-scale="0.5">
     <div class="ch-head ch-head-right">
-      <p class="prompt mono" data-type>$ byterush suggest --on</p>
+      <p class="prompt mono"><span data-type>$ byterush suggest --on</span> <span class="new-tag">new in 1.0.3</span></p>
       <h2 data-split>Type sout. Get the whole&nbsp;line.</h2>
       <p class="lede" data-reveal>Smart suggestions know Java, Python, C, C++ and JavaScript. Short snippets grow into full code, and typing a dot lists what that library can do. One switch turns them off when you want to practise from memory.</p>
     </div>
@@ -178,8 +201,8 @@
       <p class="lede" data-reveal>A missing semicolon or a misspelled variable stops the compile. ByteRush shows what broke, where, and why. Drag the handle to watch the same program get fixed.</p>
     </div>
     <div class="compare" data-compare>
-      <img src="media/playground-fixed.webp" alt="The same program fixed and running: Average: 79, executed successfully" loading="lazy" class="compare-after">
-      <div class="compare-before"><img src="media/playground-compile-error.webp" alt="ByteRush showing a compilation error: line 4, ';' expected, with the line marked in the editor" loading="lazy"></div>
+      <img width="2400" height="1500" decoding="async" src="media/playground-fixed.webp" srcset="media/playground-fixed-1200.webp 1200w, media/playground-fixed.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="The same program fixed and running: Average: 79, executed successfully" loading="lazy" class="compare-after">
+      <div class="compare-before"><img width="2400" height="1500" decoding="async" src="media/playground-compile-error.webp" srcset="media/playground-compile-error-1200.webp 1200w, media/playground-compile-error.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="ByteRush showing a compilation error: line 4, ';' expected, with the line marked in the editor" loading="lazy"></div>
       <input type="range" min="0" max="100" value="62" aria-label="Compare the broken and the fixed program">
       <div class="compare-handle" aria-hidden="true"><span class="mono">broken</span><i></i><span class="mono">fixed</span></div>
     </div>
@@ -202,7 +225,7 @@
       <blockquote>“Check the very end of line 4. Is something missing that every other similar line has?”</blockquote>
     </div>
     <div class="duo">
-      <figure class="shot" data-zoom><img src="media/playground-crash.webp" alt="A runtime crash: ArrayIndexOutOfBoundsException, index 3 out of bounds for length 3, with the Explain this error button" loading="lazy"><figcaption>Crashes show the output up to the failure, the exact exception, and an <i>Explain this error</i> button.</figcaption></figure>
+      <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/playground-crash.webp" srcset="media/playground-crash-1200.webp 1200w, media/playground-crash.webp 2400w" sizes="(max-width: 900px) 92vw, 600px" alt="A runtime crash: ArrayIndexOutOfBoundsException, index 3 out of bounds for length 3, with the Explain this error button" loading="lazy"><figcaption>Crashes show the output up to the failure, the exact exception, and an <i>Explain this error</i> button.</figcaption></figure>
       <figure class="frame frame-video coach-video">
         <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Error Coach</span></div>
         <video class="feature-video" src="media/coach.mp4" poster="media/coach-poster.jpg" muted loop playsinline preload="metadata" aria-label="Recording: pressing Explain this error, then Give me a hint, Stronger hint and Reveal the fix. The explanation and hints are real Gemini answers."></video>
@@ -222,7 +245,7 @@
     <div class="viewfinder" data-tilt>
       <span class="vf-corner tl"></span><span class="vf-corner tr"></span><span class="vf-corner bl"></span><span class="vf-corner br"></span>
       <div class="vf-scan" aria-hidden="true"></div>
-      <figure class="shot" data-zoom><img src="media/photo-read.webp" alt="A photo of a Pascal's triangle worksheet question, read into the question box, with the solution appearing below" loading="lazy"></figure>
+      <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/photo-read.webp" srcset="media/photo-read-1200.webp 1200w, media/photo-read.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="A photo of a Pascal's triangle worksheet question, read into the question box, with the solution appearing below" loading="lazy"></figure>
     </div>
     <ol class="flow mono">
       <li><span>upload, paste or drop</span></li>
@@ -299,12 +322,12 @@
         <h3 data-split>Notes, with code you can run.</h3>
         <p data-reveal>Write what you learned in Markdown, tag it, pin it, and keep a runnable template right beside it.</p>
       </div>
-      <figure class="shot shot-float" data-zoom><img src="media/notes.webp" alt="A note titled Two pointers with Markdown preview, tags arrays and patterns, and a Java template that ran and printed 4 + 6 = 10" loading="lazy"></figure>
+      <figure class="shot shot-float" data-zoom><img width="2400" height="1500" decoding="async" src="media/notes.webp" srcset="media/notes-1200.webp 1200w, media/notes.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="A note titled Two pointers with Markdown preview, tags arrays and patterns, and a Java template that ran and printed 4 + 6 = 10" loading="lazy"></figure>
     </div>
     <div class="nb-extras">
-      <figure class="shot" data-zoom><img src="media/nb-practice.webp" alt="A notebook question, Two Sum, opened in the Playground: the question is shown above the editor, the solution ran and printed 0 1, and it was saved back to Q1" loading="lazy">
+      <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/nb-practice.webp" srcset="media/nb-practice-1200.webp 1200w, media/nb-practice.webp 2400w" sizes="(max-width: 900px) 92vw, 600px" alt="A notebook question, Two Sum, opened in the Playground: the question is shown above the editor, the solution ran and printed 0 1, and it was saved back to Q1" loading="lazy">
         <figcaption><b>Practise in the Playground.</b> Open any notebook question in the full Playground. The question stays on top, and one click saves your code back to the page.</figcaption></figure>
-      <figure class="shot" data-zoom><img src="media/nb-link.webp" alt="Linking a note to notebook question Q2: a list of your notes with tags, ready to pick" loading="lazy">
+      <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/nb-link.webp" srcset="media/nb-link-1200.webp 1200w, media/nb-link.webp 2400w" sizes="(max-width: 900px) 92vw, 600px" alt="Linking a note to notebook question Q2: a list of your notes with tags, ready to pick" loading="lazy">
         <figcaption><b>Link a note.</b> Tie any of your notes to a question, then open it from that page whenever you revisit it.</figcaption></figure>
     </div>
     <a class="next mono" href="#tools"><span class="dim">next</span> tools()</a>
@@ -313,7 +336,7 @@
   <!-- 5b. TOOLS -->
   <section class="chapter ch-tools" id="tools" data-scene="field">
     <div class="ch-head">
-      <p class="prompt mono" data-type>$ byterush --tools</p>
+      <p class="prompt mono"><span data-type>$ byterush --tools</span> <span class="new-tag">new in 1.0.3</span></p>
       <h2 data-split>The small things, done&nbsp;properly.</h2>
       <p class="lede" data-reveal>A one-click formatter, a translator between languages, question packs to share with friends, calm themes, a focus timer and a shortcut for almost everything.</p>
     </div>
@@ -321,39 +344,48 @@
       <article class="tool tool-wide">
         <div class="tool-copy"><h3>Format in one click</h3><p>Tidy indentation, spacing and braces in Java, Python, C, C++ and JavaScript, without changing what the code does. Press Format or Shift + Alt + F. Drag the handle.</p></div>
         <div class="compare" data-compare>
-          <img src="media/format-after.webp" alt="The same Java program after Format: four-space indentation, spaces around operators, one statement per line" loading="lazy" class="compare-after">
-          <div class="compare-before"><img src="media/format-before.webp" alt="A messy Java program with no indentation and no spaces around operators" loading="lazy"></div>
+          <img width="2400" height="1500" decoding="async" src="media/format-after.webp" srcset="media/format-after-1200.webp 1200w, media/format-after.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="The same Java program after Format: four-space indentation, spaces around operators, one statement per line" loading="lazy" class="compare-after">
+          <div class="compare-before"><img width="2400" height="1500" decoding="async" src="media/format-before.webp" srcset="media/format-before-1200.webp 1200w, media/format-before.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="A messy Java program with no indentation and no spaces around operators" loading="lazy"></div>
           <input type="range" min="0" max="100" value="62" aria-label="Compare the messy and the formatted program">
           <div class="compare-handle" aria-hidden="true"><span class="mono">messy</span><i></i><span class="mono">formatted</span></div>
         </div>
       </article>
-      <article class="tool">
-        <figure class="shot" data-zoom><img src="media/translate-pick.webp" alt="The Translate dialog in the Java Playground: choose Python, C, C++ or JavaScript" loading="lazy"></figure>
-        <h3>Translate code</h3><p>Turn a program into Python, C, C++ or JavaScript with the same logic and the same input and output, then open it in that Playground. Uses your Gemini key.</p>
+      <article class="tool tool-wide tool-flip">
+        <div class="tool-copy"><h3>Translate code</h3><p>Turn a program into Python, C, C++ or JavaScript with the same logic and the same input and output. ByteRush explains anything that works differently, then opens it in that language's Playground, ready to run. Uses your Gemini key.</p>
+          <p class="tool-steps mono"><span>Java</span><i>→</i><span>Translate</span><i>→</i><span>Python</span><i>→</i><span>Run</span></p></div>
+        <figure class="frame frame-video">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Translate</span></div>
+          <video class="feature-video" src="media/translate.mp4" poster="media/translate-poster.jpg" muted loop playsinline preload="none" aria-label="Recording: a Java program that counts vowels prints ByteRush is fun has 4 vowels. Translate turns it into Python with notes on what differs, Open in Python Playground, Run, and the Python version prints the same line."></video>
+          <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
+        </figure>
       </article>
       <article class="tool">
-        <figure class="shot" data-zoom><img src="media/pack-share.webp" alt="Share a question pack: a pack named Array basics with three questions from the Arrays folder selected" loading="lazy"></figure>
+        <figure class="shot" data-zoom><img width="2400" height="1500" src="media/pack-share.webp" srcset="media/pack-share-1200.webp 1200w, media/pack-share.webp 2400w" sizes="(max-width: 900px) 92vw, 600px" alt="Share a question pack: a pack named Array basics with three questions from the Arrays folder selected" loading="lazy" decoding="async"></figure>
         <h3>Question packs</h3><p>Pick questions or whole folders, save them as one file and send it to a friend. They see every question before importing it into their notebook.</p>
       </article>
+      <article class="tool">
+        <figure class="shot" data-zoom><img width="2400" height="1500" src="media/shortcuts.webp" srcset="media/shortcuts-1200.webp 1200w, media/shortcuts.webp 2400w" sizes="(max-width: 900px) 92vw, 600px" alt="The keyboard shortcuts panel: run, format, save, switch tabs, find, multi-cursor and more" loading="lazy" decoding="async"></figure>
+        <h3>Keyboard shortcuts</h3><p>Press <kbd>?</kbd> to see them all: run, format, save, switch tabs with Alt + 1 to 6, and the editor's own shortcuts.</p>
+      </article>
       <article class="tool tool-wide">
-        <div class="tool-copy"><h3>Calm themes</h3><p>Dark and Light, plus Slate, Nord, Sage, Paper and Mist: soft colours for long sessions. The code editor changes with the theme.</p></div>
-        <div class="fan fan-small" data-fan>
-          <figure class="shot" data-zoom style="--i:0"><img src="media/theme-paper.webp" alt="ByteRush in the Paper theme: warm off-white, with a Java program that sorted an array" loading="lazy"></figure>
-          <figure class="shot" data-zoom style="--i:1"><img src="media/theme-nord.webp" alt="ByteRush in the Nord theme: cool blue-grey" loading="lazy"></figure>
-          <figure class="shot" data-zoom style="--i:2"><img src="media/theme-sage.webp" alt="ByteRush in the Sage theme: muted green-grey" loading="lazy"></figure>
-        </div>
+        <div class="tool-copy"><h3>Calm themes</h3><p>Dark and Light, plus Slate, Nord, Sage, Paper and Mist: soft colours for long sessions. Pick one in Settings and the whole app changes with it, code editor included.</p></div>
+        <figure class="frame frame-video">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Themes</span></div>
+          <video class="feature-video" src="media/themes.mp4" poster="media/themes-poster.jpg" muted loop playsinline preload="none" aria-label="Recording: in Settings, choosing Slate, Nord, Sage, Paper and Mist recolours the whole app; back in the Playground the code editor and output follow the theme."></video>
+          <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
+        </figure>
       </article>
       <article class="tool">
-        <figure class="shot shot-strip"><img src="media/focus-header.webp" alt="The focus timer in the top bar, counting down from 25 minutes" loading="lazy"></figure>
+        <figure class="shot shot-strip"><img width="1280" height="128" src="media/focus-header.webp" alt="The focus timer in the top bar, counting down from 25 minutes" loading="lazy" decoding="async"></figure>
         <h3>Focus timer</h3><p>Turn it on in Settings: focus, then take a short break. It chimes when time is up and counts your sessions for the day.</p>
       </article>
       <article class="tool">
-        <figure class="shot" data-zoom><img src="media/shortcuts.webp" alt="The keyboard shortcuts panel: run, format, save, switch tabs, find, multi-cursor and more" loading="lazy"></figure>
-        <h3>Keyboard shortcuts</h3><p>Press <kbd>?</kbd> to see them all: run, format, save, switch tabs with Alt + 1 to 6, and the editor's own shortcuts.</p>
+        <figure class="shot shot-strip"><img width="1752" height="518" src="media/update-check.webp" alt="The Updates card in Settings: You have ByteRush v1.0.3, check for updates automatically, Check now, You're on the latest version" loading="lazy" decoding="async"></figure>
+        <h3>Update check</h3><p>When a new version is out, ByteRush shows a small banner with a download link. Only the version number is fetched from GitHub, and you can switch it off.</p>
       </article>
     </div>
     <ul class="facts">
-      <li><b>Update check</b><span>The app tells you when a new version is on GitHub. You can turn it off.</span></li>
+      <li><b>Calmer toolbar</b><span>Format, Translate and Clear sit quietly under Run.</span></li>
       <li><b>Clear</b><span>Puts back the starting template, and Undo brings your code back.</span></li>
       <li><b>Remembers</b><span>Theme, timer and suggestions stay the way you left them.</span></li>
       <li><b>Offline</b><span>Everything here works without internet, except Translate.</span></li>
@@ -373,9 +405,9 @@
       <div class="xp-bar"><i style="--to:.65"></i></div>
     </div>
     <div class="fan" data-fan>
-      <figure class="shot" data-zoom style="--i:0"><img src="media/progress-overview.webp" alt="Progress overview: level 1, 65 XP, a 1-day streak, daily goal complete, 2 of 3 quests done" loading="lazy"></figure>
-      <figure class="shot" data-zoom style="--i:1"><img src="media/progress-skills.webp" alt="The skill tree: Variables and Types, If/Else, Loops, Strings, Arrays and Lists, Functions" loading="lazy"></figure>
-      <figure class="shot" data-zoom style="--i:2"><img src="media/progress-achievements.webp" alt="Achievements: First Program and Bug Hunter unlocked, 5 of 23 unlocked" loading="lazy"></figure>
+      <figure class="shot" data-zoom style="--i:0"><img width="2400" height="1500" decoding="async" src="media/progress-overview.webp" srcset="media/progress-overview-1200.webp 1200w, media/progress-overview.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="Progress overview: level 1, 65 XP, a 1-day streak, daily goal complete, 2 of 3 quests done" loading="lazy"></figure>
+      <figure class="shot" data-zoom style="--i:1"><img width="2400" height="1500" decoding="async" src="media/progress-skills.webp" srcset="media/progress-skills-1200.webp 1200w, media/progress-skills.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="The skill tree: Variables and Types, If/Else, Loops, Strings, Arrays and Lists, Functions" loading="lazy"></figure>
+      <figure class="shot" data-zoom style="--i:2"><img width="2400" height="1500" decoding="async" src="media/progress-achievements.webp" srcset="media/progress-achievements-1200.webp 1200w, media/progress-achievements.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="Achievements: First Program and Bug Hunter unlocked, 5 of 23 unlocked" loading="lazy"></figure>
     </div>
     <ul class="badges" aria-label="Achievements unlocked while recording this page">
       <li class="badge" style="--d:0s">🏆<b>First Program</b><span>Run a program successfully</span></li>
@@ -488,7 +520,7 @@
       <button role="tab" aria-selected="false" data-lang="js" data-glyph="JS" data-shot="media/lang-js.webp" data-alt="The JavaScript playground with a console">JavaScript</button>
       <button role="tab" aria-selected="false" data-lang="web" data-glyph="</>" data-shot="media/lang-web.webp" data-alt="The HTML, CSS and JS playground with a live preview of a card and a button clicked 3 times">HTML &amp; CSS</button>
     </div>
-    <figure class="shot lang-shot" data-zoom><img id="lang-img" src="media/playground-run.webp" alt="Java: a Fibonacci program printing 0 1 1 2 3 5 8 13 21 34 55 89" loading="lazy"></figure>
+    <figure class="shot lang-shot" data-zoom><img width="2400" height="1500" decoding="async" id="lang-img" src="media/playground-run.webp" alt="Java: a Fibonacci program printing 0 1 1 2 3 5 8 13 21 34 55 89" loading="lazy"></figure>
   </section>
 
   <!-- WHY -->
@@ -527,7 +559,7 @@
     <div class="ch-head">
       <p class="prompt mono" data-type>$ byterush install</p>
       <h2 data-split>Download ByteRush.</h2>
-      <p class="lede" data-reveal id="dl-ver">The latest version. Free.</p>
+      <p class="lede" data-reveal id="dl-ver">Version 1.0.3. Free.</p>
     </div>
     <div class="platforms">
       <a class="platform" id="dl-mac-arm64" href="#" data-magnetic-soft>
@@ -546,7 +578,7 @@
     <p class="note">Not sure which Mac you have? Open the Apple menu and choose <b>About This Mac</b>. If it says “Chip: Apple M…”, choose Apple Silicon.</p>
     <div class="facts-block" data-scene="field">
       <div class="rel-facts">
-        <div><span class="dim mono">version</span><b id="rf-version">see GitHub</b></div>
+        <div><span class="dim mono">version</span><b id="rf-version">1.0.3</b></div>
         <div><span class="dim mono">released</span><b id="rf-date">see GitHub</b></div>
         <div><span class="dim mono">price</span><b>Free</b></div>
         <div><span class="dim mono">source code</span><b><a href="https://github.com/bondyhitesh03/byteRush" target="_blank" rel="noopener">Public on GitHub</a></b></div>
@@ -560,7 +592,7 @@
       <div class="changelog">
         <h3>What's new</h3>
         <ol class="log" id="changelog">
-          <li><b>1.0.3</b><span>Smart suggestions (with an on/off switch), a code formatter, translating code between languages, question packs, practising notebook questions in the Playground, linking notes, five calm themes, a focus timer, a keyboard shortcuts panel and an update check.</span></li>
+          <li class="log-new"><b>1.0.3</b><span>Smart suggestions (with an on/off switch), a code formatter, translating code between languages, question packs, practising notebook questions in the Playground, linking notes, five calm themes, a focus timer, a keyboard shortcuts panel and an update check.</span></li>
           <li><b>1.0.2</b><span>AI requests no longer stall when Google's main model is overloaded: a request that hangs is skipped after 45 seconds and ByteRush tries newer backup models. Removed backup models Google no longer offers to new users.</span></li>
           <li><b>1.0.1</b><span>The code editor is now built into the app, so it works fully offline. Before, it loaded from the internet.</span></li>
           <li><b>1.0.0</b><span>First desktop release for macOS (Apple Silicon and Intel) and Windows, in its own window, with Java built in.</span></li>

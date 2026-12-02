@@ -42,6 +42,9 @@ function fromCanvas(draw, N, w, h, worldH, depth = 0.5, threshold = 120) {
   }
   return out;
 }
+const GLYPH_FONT = '800 220px "JetBrains Mono"';
+// The canvas only draws with a web font once the browser has loaded it; otherwise glyph shapes come out in a fallback font.
+const glyphFontReady = () => { try { return document.fonts.check(GLYPH_FONT); } catch { return true; } };
 function textShape(text, N, worldH = 4.2, font = '800 220px "JetBrains Mono", ui-monospace, monospace') {
   return fromCanvas((g, w, h) => {
     g.fillStyle = '#fff'; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -181,19 +184,22 @@ function program(gl, vs, fs) {
 
 // ---------- the universe ----------
 export function createUniverse(canvas, { logo, reducedMotion = false, small = false } = {}) {
-  const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+  // No MSAA: the particles are soft sprites and the lines are faint, so antialiasing only costs fill rate.
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
   if (!gl) return null;
   const N = small ? 5200 : 13000;
-  const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75);
+  // Resolution starts modest and drops further on its own if frames run long (see adapt()).
+  let dpr = Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.5);
+  let drawN = N;
 
   const shapes = {};
-  const make = (name, fn) => { if (!shapes[name]) shapes[name] = fn(); return shapes[name]; };
+  const make = (name, fn, keep = true) => { if (shapes[name]) return shapes[name]; const s = fn(); if (keep) shapes[name] = s; return s; };
   const get = (name) => {
-    if (name.startsWith('glyph:')) return make(name, () => textShape(name.slice(6), N));
+    if (name.startsWith('glyph:')) return make(name, () => textShape(name.slice(6), N), glyphFontReady());
     switch (name) {
       case 'logo': return make('logo', () => (logo ? imageShape(logo, N) : textShape('B', N, 6)));
-      case 'brackets': return make('brackets', () => textShape('{ }', N, 5.2));
-      case 'shatter': return make('shatter', () => shatter(get('brackets'), N));
+      case 'brackets': return make('brackets', () => textShape('{ }', N, 5.2), glyphFontReady());
+      case 'shatter': return make('shatter', () => shatter(get('brackets'), N), glyphFontReady());
       case 'lens': return make('lens', () => lens(N));
       case 'bars': return make('bars', () => bars(N));
       case 'folders': return make('folders', () => folders(N));
@@ -230,15 +236,24 @@ export function createUniverse(canvas, { logo, reducedMotion = false, small = fa
   // inputs (smoothed)
   const st = { scroll: 0, sScroll: 0, px: 0, py: 0, spx: 0, spy: 0, ox: 0, sox: 0, oy: 0, soy: 0, scale: 1, sScale: 1, ember: 0, sEmber: 0, spin: 0, facing: 1, sFacing: 1, w: 1, h: 1, pointerActive: false };
 
+  // Resizing a canvas clears it and reallocates its buffers, so only do it when the pixel size really changed
+  // (mobile browsers fire resize constantly while the address bar slides in and out).
   function resize() {
     const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
-    st.w = w; st.h = h; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    gl.viewport(0, 0, canvas.width, canvas.height);
+    st.w = w; st.h = h;
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (canvas.width === pw && canvas.height === ph) return;
+    canvas.width = pw; canvas.height = ph;
+    gl.viewport(0, 0, pw, ph);
+    if (!running) draw();
   }
-  resize(); window.addEventListener('resize', resize);
+  let resizeRaf = 0;
+  const onResize = () => { cancelAnimationFrame(resizeRaf); resizeRaf = requestAnimationFrame(resize); };
+  window.addEventListener('resize', onResize);
 
   const FOV = 45 * Math.PI / 180;
-  let last = performance.now(), t = 0, raf = 0, running = true;
+  let last = performance.now(), t = 0, raf = 0, running = false;
+  resize();
 
   function step(dt) {
     const k = reducedMotion ? 1 : Math.min(1, dt * 60);
@@ -247,7 +262,7 @@ export function createUniverse(canvas, { logo, reducedMotion = false, small = fa
     const halfH = Math.tan(FOV / 2) * camZ, halfW = halfH * (st.w / st.h);
     const mx = st.spx * halfW - st.sox, my = st.spy * halfH - st.soy;
     const stiff = 0.03 * k, damp = Math.pow(0.84, k);
-    for (let i = 0; i < N; i++) {
+    for (let i = 0; i < drawN; i++) {
       const j = i * 3;
       let ax = (target[j] - pos[j]) * stiff, ay = (target[j + 1] - pos[j + 1]) * stiff, az = (target[j + 2] - pos[j + 2]) * stiff;
       if (st.pointerActive) {
@@ -299,25 +314,61 @@ export function createUniverse(canvas, { logo, reducedMotion = false, small = fa
     gl.bindBuffer(gl.ARRAY_BUFFER, posBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
     gl.enableVertexAttribArray(aP.pos); gl.vertexAttribPointer(aP.pos, 3, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf); gl.enableVertexAttribArray(aP.seed); gl.vertexAttribPointer(aP.seed, 2, gl.FLOAT, false, 0, 0);
-    gl.drawArrays(gl.POINTS, 0, N);
+    gl.drawArrays(gl.POINTS, 0, drawN);
   }
 
-  function loop() { if (!running) return; draw(); raf = requestAnimationFrame(loop); }
-  const onVis = () => { if (document.hidden) { running = false; cancelAnimationFrame(raf); } else if (!running) { running = true; last = performance.now(); loop(); } };
-  document.addEventListener('visibilitychange', onVis);
-  if (reducedMotion) { pos.set(target); draw(); } else loop();
+  // Adaptive quality: if frames keep running long (a slow GPU, a huge screen, a busy laptop), lower the
+  // resolution step by step, then draw fewer particles. Never raises it again, so it can't oscillate.
+  let slow = 0, sampled = 0;
+  function adapt(frameMs) {
+    if (frameMs > 100) return;             // a tab switch or a one-off hitch, not a trend
+    sampled++; if (frameMs > 24) slow++;
+    if (sampled < 90) return;
+    if (slow > 45) {
+      if (dpr > 0.8) { dpr = Math.max(0.75, +(dpr - 0.25).toFixed(2)); resize(); }
+      else if (drawN > N * 0.5) drawN = Math.round(drawN * 0.75);
+    }
+    sampled = 0; slow = 0;
+  }
 
+  // Paused for any of several reasons at once (tab hidden, lightbox open, live demo in use, video fullscreen).
+  const pausedBy = new Set();
+  function loop(now) { if (!running) return; adapt(now - last); draw(); raf = requestAnimationFrame(loop); }
+  function start() { if (running || reducedMotion || pausedBy.size) return; running = true; last = performance.now(); raf = requestAnimationFrame(loop); }
+  function stop() { running = false; cancelAnimationFrame(raf); }
+  const onVis = () => { if (document.hidden) pause('hidden'); else resume('hidden'); };
+  function pause(reason) { pausedBy.add(reason); stop(); }
+  function resume(reason) { pausedBy.delete(reason); start(); }
+  document.addEventListener('visibilitychange', onVis);
+  if (reducedMotion) { pos.set(target); draw(); } else start();
+
+  let shapeKey = '';
   return {
     count: N,
     setShape(name, { x = 0, y = 0, scale = 1, ember = 0 } = {}) {
+      const key = [name, x, y, scale, ember].join('|');
+      if (key === shapeKey) return; shapeKey = key;
       target = get(name); st.ox = x; st.oy = y; st.scale = scale; st.ember = ember;
       st.facing = /^(globe|funnel|tree|field)$/.test(name) ? 0 : 1;
       if (reducedMotion) { pos.set(target); requestAnimationFrame(draw); }
     },
+    // Build the shapes ahead of time, one per idle moment, so the first visit to a section doesn't stutter.
+    prewarm(names) {
+      const queue = [...new Set(names)];
+      const idle = window.requestIdleCallback || ((cb) => setTimeout(() => cb({ timeRemaining: () => 8 }), 60));
+      const next = (deadline) => {
+        while (queue.length && deadline.timeRemaining() > 6) get(queue.shift());
+        if (queue.length) idle(next, { timeout: 2000 });
+      };
+      idle(next, { timeout: 2000 });
+    },
+    // Glyphs drawn before the web font arrived used a fallback font; drop them so they're rebuilt properly.
+    refreshGlyphs() { for (const k of Object.keys(shapes)) if (k.startsWith('glyph:') || k === 'brackets' || k === 'shatter') delete shapes[k]; shapeKey = ''; },
     setScroll(p) { st.scroll = p; if (reducedMotion) requestAnimationFrame(draw); },
     setPointer(x, y) { st.px = x; st.py = y; st.pointerActive = true; },
     clearPointer() { st.pointerActive = false; st.px *= 0.5; st.py *= 0.5; },
     burst() { for (let i = 0; i < N * 3; i++) vel[i] += (rand() - 0.5) * 0.35; },
-    destroy() { running = false; cancelAnimationFrame(raf); window.removeEventListener('resize', resize); document.removeEventListener('visibilitychange', onVis); },
+    pause, resume,
+    destroy() { stop(); window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); },
   };
 }
