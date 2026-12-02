@@ -1,4 +1,5 @@
-import type { Language, RunResult } from '../types/run';
+import type { Language, RunOptions, RunResult } from '../types/run';
+import { getPref } from '../utils/prefs';
 import type { Entry, HistoryItem } from '../types/question';
 import { clientId, getKey, getModel } from '../utils/clientStore';
 
@@ -27,13 +28,35 @@ export async function quitApp(): Promise<boolean> {
 
 const OFFLINE = "Can't reach the backend. Is it running on port 3001?";
 
-export async function runCode(language: Language, code: string, stdin = ''): Promise<RunResult> {
+// The run time limit chosen in Settings → Running code (seconds). The server clamps it.
+export const RUN_LIMIT_PREF = 'byterush-run-limit';
+export const runLimit = (): number => getPref<number>(RUN_LIMIT_PREF, 5);
+const STOPPED: RunResult = { status: 'cancelled', stdout: '', stderr: 'Stopped. You pressed Stop before the program finished.' };
+const aborted = (e: unknown, signal?: AbortSignal) => Boolean(signal?.aborted) || (e instanceof DOMException && e.name === 'AbortError');
+
+export async function runCode(language: Language, code: string, stdin = '', opts: RunOptions = {}): Promise<RunResult> {
   try {
-    const res = await apiFetch('/api/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ language, code, stdin }) });
+    const body = { language, stdin, timeLimit: runLimit(), runId: opts.runId, ...(opts.files ? { files: opts.files, entry: opts.entry } : { code }) };
+    const res = await apiFetch('/api/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: opts.signal });
     return (await res.json()) as RunResult;
-  } catch {
-    return { status: 'error', message: OFFLINE };
+  } catch (e) {
+    return aborted(e, opts.signal) ? STOPPED : { status: 'error', message: OFFLINE };
   }
+}
+// Runs one program against many inputs (the test-case generator). One result per input.
+export interface CaseResult { status: 'ok' | 'runtime_error' | 'timeout'; stdout: string; stderr: string; timeMs?: number }
+export type CasesResult = { status: 'ok'; results: CaseResult[] } | { status: 'compile_error'; stderr: string; errors?: RunResult['errors'] } | { status: 'unavailable' | 'cancelled' | 'error'; message?: string };
+export async function runCases(language: Language, code: string, inputs: string[], opts: RunOptions = {}): Promise<CasesResult> {
+  try {
+    const body = { language, inputs, timeLimit: runLimit(), runId: opts.runId, ...(opts.files ? { files: opts.files, entry: opts.entry } : { code }) };
+    const res = await apiFetch('/api/run/cases', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: opts.signal });
+    return (await res.json()) as CasesResult;
+  } catch (e) {
+    return aborted(e, opts.signal) ? { status: 'cancelled' } : { status: 'error', message: OFFLINE };
+  }
+}
+export async function stopRun(runId: string): Promise<void> {
+  try { await apiFetch('/api/run/stop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ runId }) }); } catch { /* the abort already ended it */ }
 }
 
 // ---- Questions (each call = at most one AI request; repeats are served from history) ----
@@ -218,4 +241,80 @@ export interface UpdateInfo { supported: boolean; current?: string; latest?: str
 export async function checkUpdate(force: boolean): Promise<{ ok: true; info: UpdateInfo } | Fail> {
   const r = await req('GET', `/api/update${force ? '?force=1' : ''}`);
   return r.ok ? { ok: true, info: r.data as unknown as UpdateInfo } : r;
+}
+
+// ---- Backup and restore (Settings → Backup & restore) ----
+export interface Backup { format: 'byterush-backup'; version: 1; createdAt: string; appVersion?: string; docs: { kind: string; lang: string; data: unknown }[]; client: Record<string, string>; projects: { lang: string; name: string; main: string; files: { path: string; content: string }[] }[] }
+export async function getBackup(): Promise<{ ok: true; backup: Backup } | Fail> {
+  const r = await req('GET', '/api/userdata/backup');
+  return r.ok ? { ok: true, backup: r.data.backup as Backup } : r;
+}
+export async function restoreBackup(backup: Backup): Promise<{ ok: true; docs: number; projects: number; skipped: string[]; safetyCopy: string } | Fail> {
+  const r = await req('POST', '/api/userdata/restore', { backup });
+  return r.ok ? { ok: true, docs: Number(r.data.docs) || 0, projects: Number(r.data.projects) || 0, skipped: (r.data.skipped as string[]) ?? [], safetyCopy: String(r.data.safetyCopy ?? '') } : r;
+}
+export interface AutoBackup { name: string; size: number; createdAt: string }
+export async function listAutoBackups(): Promise<{ items: AutoBackup[]; folder: string }> {
+  const r = await req('GET', '/api/userdata/auto-backups');
+  return r.ok ? { items: r.data.items as AutoBackup[], folder: String(r.data.folder ?? '') } : { items: [], folder: '' };
+}
+export async function getAutoBackup(name: string): Promise<Backup | null> {
+  const r = await req('GET', `/api/userdata/auto-backups/${encodeURIComponent(name)}`);
+  return r.ok ? (r.data.backup as Backup) : null;
+}
+
+// ---- Code history (checkpoints) ----
+export interface Snapshot { id: string; key: string; name: string; auto: boolean; reason: string; createdAt: string; size: number; lines: number; code?: string }
+export async function listSnapshots(key: string): Promise<Snapshot[]> {
+  const r = await req('GET', `/api/snapshots?key=${encodeURIComponent(key)}`);
+  return r.ok ? (r.data.items as Snapshot[]) : [];
+}
+export async function getSnapshot(id: string): Promise<Snapshot | null> {
+  const r = await req('GET', `/api/snapshots/${id}`);
+  return r.ok ? (r.data.snapshot as Snapshot) : null;
+}
+export async function saveSnapshot(key: string, code: string, reason: string, name = ''): Promise<{ ok: true; snapshot: Snapshot; skipped: boolean } | Fail> {
+  const r = await req('POST', '/api/snapshots', { key, code, reason, name });
+  return r.ok ? { ok: true, snapshot: r.data.snapshot as Snapshot, skipped: Boolean(r.data.skipped) } : r;
+}
+export const renameSnapshot = async (id: string, name: string) => (await req('PATCH', `/api/snapshots/${id}`, { name })).ok;
+export const deleteSnapshot = async (id: string) => (await req('DELETE', `/api/snapshots/${id}`)).ok;
+
+// ---- Projects with several files (desktop / local mode) ----
+export interface ProjectSummary { name: string; main: string; createdAt: string; updatedAt: string; git: boolean }
+export interface ProjectFileInfo { path: string; size: number; content?: string; binary?: boolean; mtime?: string }
+export interface Project { name: string; main: string; files: ProjectFileInfo[]; folders: string[]; git: boolean }
+export interface SearchMatch { path: string; line: number; column: number; text: string }
+const P = (name: string) => `/api/projects/${encodeURIComponent(name)}`;
+export async function listProjects(): Promise<ProjectSummary[] | Fail> {
+  const r = await req('GET', '/api/projects');
+  return r.ok ? (r.data.items as ProjectSummary[]) : r;
+}
+export async function getProject(name: string): Promise<{ ok: true; project: Project } | Fail> {
+  const r = await req('GET', P(name));
+  return r.ok ? { ok: true, project: r.data.project as Project } : r;
+}
+export async function createProject(name: string, files: { path: string; content: string }[], main: string): Promise<{ ok: true; project: Project } | Fail> {
+  const r = await req('POST', '/api/projects', { name, files, main });
+  return r.ok ? { ok: true, project: r.data.project as Project } : r;
+}
+export async function updateProject(name: string, patch: { newName?: string; main?: string }): Promise<{ ok: true; project: Project } | Fail> {
+  const r = await req('PATCH', P(name), patch);
+  return r.ok ? { ok: true, project: r.data.project as Project } : r;
+}
+export const deleteProject = async (name: string) => (await req('DELETE', P(name)));
+export async function saveProjectFile(name: string, path: string, content: string): Promise<{ ok: true } | Fail> {
+  const r = await req('PUT', `${P(name)}/file`, { path, content });
+  return r.ok ? { ok: true } : r;
+}
+export const deleteProjectPath = async (name: string, path: string) => req('DELETE', `${P(name)}/file?path=${encodeURIComponent(path)}`);
+export const makeProjectFolder = async (name: string, path: string) => req('POST', `${P(name)}/folder`, { path });
+export const moveProjectPath = async (name: string, from: string, to: string) => req('POST', `${P(name)}/move`, { from, to });
+export async function importProjectFiles(name: string, files: { path: string; content: string }[]): Promise<{ ok: true; imported: number; project: Project } | Fail> {
+  const r = await req('POST', `${P(name)}/import`, { files });
+  return r.ok ? { ok: true, imported: Number(r.data.imported) || 0, project: r.data.project as Project } : r;
+}
+export async function searchProject(name: string, q: string, regex: boolean, caseSensitive: boolean): Promise<{ ok: true; matches: SearchMatch[] } | Fail> {
+  const r = await req('GET', `${P(name)}/search?q=${encodeURIComponent(q)}${regex ? '&regex=1' : ''}${caseSensitive ? '&case=1' : ''}`);
+  return r.ok ? { ok: true, matches: r.data.matches as SearchMatch[] } : r;
 }

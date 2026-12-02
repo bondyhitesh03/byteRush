@@ -5,7 +5,9 @@ import InputPanel from './InputPanel';
 import TestsPanel from './TestsPanel';
 import ErrorCoach from './ErrorCoach';
 import CodeBlock from './CodeBlock';
-import { analyzeCode, finalizeScore, gradeCode, runCode } from '../services/api';
+import { analyzeCode, finalizeScore, gradeCode } from '../services/api';
+import { useRun } from '../hooks/useRun';
+import RunButton from './RunButton';
 import { normalizeCode } from '../utils/formatJava';
 import { LANGS, type QLang } from '../utils/languages';
 import type { RunResult } from '../types/run';
@@ -22,7 +24,7 @@ interface Props {
 export default function PracticeView({ lang, theme, problem, onRunStatus, onSolved, onScore, onOpenProgress, onPrint, onGetSolution, onBack }: Props) {
   const [code, setCode] = useState(normalizeCode(problem.starterCode, lang));
   const [result, setResult] = useState<RunResult | null>(null);
-  const [running, setRunning] = useState(false);
+  const { running, run: exec, stop } = useRun();
   const [hints, setHints] = useState(0);
   const [showSol, setShowSol] = useState(false);
   const [stdin, setStdin] = useState(problem.sampleInput ?? '');
@@ -38,7 +40,7 @@ export default function PracticeView({ lang, theme, problem, onRunStatus, onSolv
     if (running) return;
     setTab('output');
     if (!code.trim()) return setResult({ status: 'error', message: 'The editor is empty - write some Java first.' });
-    setRunning(true); const r = await runCode(lang, code, stdin); setResult(r); setRunning(false); onRunStatus(r.status, code);
+    const r = await exec(lang, code, stdin); setResult(r); onRunStatus(r.status, code);
   };
 
   const submit = async () => {
@@ -93,7 +95,7 @@ export default function PracticeView({ lang, theme, problem, onRunStatus, onSolv
       <section className="work">
         <div className="editor"><CodeEditor language={LANGS[lang].monaco} theme={theme} value={code} onChange={setCode} onRun={run} errors={result?.status === 'compile_error' ? result.errors ?? [] : []} /></div>
         <div className="actions">
-          <button onClick={run} disabled={running}>{running ? 'Running…' : '▶ Run'}</button>
+          <RunButton primary={false} running={running} onRun={run} onStop={stop} />
           <button className="primary" onClick={submit} disabled={grading}>{grading ? 'Grading…' : '✅ Submit'}</button>
           <button onClick={() => { setCode(normalizeCode(problem.starterCode, lang)); setResult(null); }}>Reset</button>
         </div>

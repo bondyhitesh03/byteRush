@@ -15,6 +15,9 @@ import notebookRoute from './routes/notebook.js';
 import notesRoute from './routes/notes.js';
 import translateRoute from './routes/translate.js';
 import updateRoute from './routes/update.js';
+import snapshotsRoute from './routes/snapshots.js';
+import projectsRoute from './routes/projects.js';
+import userdataRoute, { autoBackup } from './routes/userdata.js';
 import { aiConfig } from './services/ai/client.js';
 import { isPublicMode } from './services/publicMode.js';
 import { cleanupOld, isPersistent, storageDriver } from './services/storage.js';
@@ -28,6 +31,17 @@ app.disable('x-powered-by');
 if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1); // only behind a proxy/tunnel
 const origins = (process.env.ALLOWED_ORIGINS || 'http://localhost:5173').split(',').map((s) => s.trim()).filter(Boolean);
 app.use(cors({ origin: origins }));
+// On your own computer the server only answers requests addressed to localhost. This blocks "DNS rebinding", where a website
+// makes its own domain point at 127.0.0.1 to read your ByteRush data or run code. Servers (HOST=0.0.0.0 / public mode) skip it.
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+const extraHosts = (process.env.ALLOWED_HOSTS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+if (!isPublicMode() && (process.env.HOST || '127.0.0.1') === '127.0.0.1') {
+  app.use((req, res, next) => {
+    const h = String(req.headers.host || '').toLowerCase();
+    if (LOCAL_HOST.test(h) || extraHosts.includes(h)) return next();
+    res.status(421).json({ status: 'error', message: 'ByteRush only answers on localhost.' });
+  });
+}
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'no-referrer');
   // FRAME_ANCESTORS lets the download website show the online demo in a frame; everywhere else framing is blocked.
@@ -36,6 +50,8 @@ app.use((_req, res, next) => {
   next();
 });
 app.use('/api/question/read-image', express.json({ limit: '6mb' })); // photos are bigger than normal requests
+app.use('/api/userdata/restore', express.json({ limit: '60mb' })); // a full backup
+app.use(['/api/userdata/client', '/api/projects', '/api/run', '/api/ai'], express.json({ limit: '4mb' })); // projects with several files
 app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/health', (_req, res) => res.json(isPublicMode()
@@ -75,6 +91,9 @@ app.use('/api/notes', notesRoute);
 app.use('/api/analyze', analyzeRoute);
 app.use('/api/translate', translateRoute);
 app.use('/api/update', updateRoute);
+app.use('/api/snapshots', snapshotsRoute);
+app.use('/api/projects', projectsRoute);
+app.use('/api/userdata', userdataRoute);
 app.use('/api', practiceRoute);
 app.use('/api', tutorRoute);
 
@@ -91,6 +110,8 @@ app.use((err, _req, res, _next) => { // malformed JSON, storage problems, anythi
   res.status(err.status && err.status < 500 ? err.status : 500).json({ status: 'error', message: err.status && err.status < 500 ? 'Bad request.' : 'Something went wrong on the server.' });
 });
 process.on('unhandledRejection', (e) => console.error('Unhandled rejection:', e?.message ?? e));
+// A copy of your data every day, kept for a week (~/ByteRush-Data/backups). Local mode only.
+if (!isPublicMode()) { setTimeout(() => void autoBackup(), 15_000).unref(); setInterval(() => void autoBackup(), 6 * 3600 * 1000).unref(); }
 
 // Localhost only by default. On a server behind a reverse proxy set HOST=0.0.0.0.
 const host = process.env.HOST || '127.0.0.1';

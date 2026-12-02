@@ -12,7 +12,9 @@ import { formatCode } from '../utils/formatCode';
 import type { PgQuestion } from './PlaygroundQuestion';
 import { useLinkedNotes } from '../hooks/useLinkedNotes';
 import type { NoteLink } from '../types/notes';
-import { analyzeNote, createFolder, createNote, deleteFolder, deleteNote, getNote, listNotes, renameFolder, runCode, setNoteMeta, similarNotes, traceCode, updateNote } from '../services/api';
+import { analyzeNote, createFolder, createNote, deleteFolder, deleteNote, getNote, listNotes, renameFolder, setNoteMeta, similarNotes, traceCode, updateNote } from '../services/api';
+import { useRun } from '../hooks/useRun';
+import RunButton from './RunButton';
 import type { RunResult } from '../types/run';
 import type { Trace } from '../types/practice';
 import type { Folder, Note, NoteSummary } from '../types/notebook';
@@ -50,7 +52,7 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
   const [saving, setSaving] = useState(false);
 
   const [result, setResult] = useState<RunResult | null>(null);
-  const [running, setRunning] = useState(false);
+  const { running, run: exec, stop } = useRun();
   const [busy, setBusy] = useState<'analyze' | 'similar' | null>(null);
   const [aErr, setAErr] = useState('');
   const [aCode, setACode] = useState('');
@@ -127,9 +129,8 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
     if (running) return;
     setTab('output');
     if (!code.trim()) return setResult({ status: 'error', message: 'The editor is empty - write some Java first.' });
-    setRunning(true);
-    const r = await runCode(lang, code, stdin);
-    setResult(r); setRunning(false); onRunStatus(r.status, code);
+    const r = await exec(lang, code, stdin);
+    setResult(r); onRunStatus(r.status, code);
   };
 
   const analyze = async (force = false) => {
@@ -297,7 +298,7 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
 
         <div className="nb-toolbar">
           <button className="primary" onClick={() => void save()} disabled={saving}>{saving ? 'Saving…' : '💾 Save'}</button>
-          <button onClick={() => void run()} disabled={running}>{running ? 'Running…' : '▶ Run'}</button>
+          <RunButton primary={false} running={running} onRun={() => void run()} onStop={stop} />
           <button onClick={() => setCode(formatCode(code, lang))} title="Tidy indentation and spacing (Shift+Alt+F)">🧹 Format</button>
           <button onClick={() => void toPlayground()} disabled={saving} title="Open this question in the Playground to practise it with the full editor">🧪 Practice in Playground</button>
           <button onClick={() => void analyze(false)} disabled={busy !== null} title="One AI request">{busy === 'analyze' ? 'Analyzing…' : '✨ Analyze'}</button>

@@ -5,7 +5,9 @@ import InputPanel from './InputPanel';
 import ErrorCoach from './ErrorCoach';
 import Markdown from './Markdown';
 import { formatCode } from '../utils/formatCode';
-import { createMyNote, deleteMyNote, getMyNote, listMyNotes, runCode, saveMyNote } from '../services/api';
+import { createMyNote, deleteMyNote, getMyNote, listMyNotes, saveMyNote } from '../services/api';
+import { useRun } from '../hooks/useRun';
+import RunButton from './RunButton';
 import { LANGS, starterFor, type QLang } from '../utils/languages';
 import { MAX_TAGS, MAX_TAG_LEN, addTags, tagCounts } from '../utils/noteTags';
 import type { MyNote, MyNoteFields, MyNoteSummary, NoteLink } from '../types/notes';
@@ -52,7 +54,7 @@ export default function NotesPage({ lang, theme, onRunStatus, target, onOpenLink
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<'input' | 'output'>('output');
   const [result, setResult] = useState<RunResult | null>(null);
-  const [running, setRunning] = useState(false);
+  const { running, run: exec, stop } = useRun();
   const titleRef = useRef<HTMLInputElement>(null);
   const setMode = (m: Mode) => { setModeState(m); try { localStorage.setItem(MODE_KEY, m); } catch { /* storage unavailable */ } };
 
@@ -156,9 +158,8 @@ export default function NotesPage({ lang, theme, onRunStatus, target, onOpenLink
     if (running) return;
     setTab('output');
     if (!code.trim()) { setResult({ status: 'error', message: `The editor is empty - write some ${L.name} first.` }); return; }
-    setRunning(true);
-    const r = await runCode(lang, code, stdin);
-    setResult(r); setRunning(false); onRunStatus(r.status, code);
+    const r = await exec(lang, code, stdin);
+    setResult(r); onRunStatus(r.status, code);
   };
 
   const allTags = useMemo(() => tagCounts(list.map((n) => n.tags)), [list]);
@@ -260,7 +261,7 @@ export default function NotesPage({ lang, theme, onRunStatus, target, onOpenLink
             </div>
             <div className="side notes-side">
               <div className="actions split">
-                <div className="act-main"><button className="primary" onClick={() => void run()} disabled={running}>{running ? 'Running…' : '▶ Run'}</button></div>
+                <div className="act-main"><RunButton running={running} onRun={() => void run()} onStop={stop} /></div>
                 <div className="act-tools">
                   <button onClick={() => setCode(formatCode(code, lang))} title="Tidy indentation and spacing (Shift+Alt+F)">Format</button>
                   <span className="act-sep" aria-hidden="true" />

@@ -1,7 +1,7 @@
 import { workerSource } from './jsWorker';
 
 export interface ConsoleEntry { level: 'log' | 'info' | 'warn' | 'error'; text: string }
-export interface JsResult { entries: ConsoleEntry[]; error: { message: string; line?: number } | null; timedOut: boolean; ms: number }
+export interface JsResult { entries: ConsoleEntry[]; error: { message: string; line?: number } | null; timedOut: boolean; ms: number; stopped?: boolean }
 
 const safeJson = (v: unknown): string => JSON.stringify(v).replace(/</g, '\\u003c');
 
@@ -24,7 +24,7 @@ try {
 
 // Runs JavaScript safely: an invisible sandboxed iframe (no access to ByteRush or its storage) that runs the code in a Worker.
 // Removing the iframe stops everything, which is how infinite loops are ended.
-export function runJs(code: string, stdin: string, timeoutMs = 5000): Promise<JsResult> {
+export function runJs(code: string, stdin: string, timeoutMs = 5000, signal?: AbortSignal): Promise<JsResult> {
   return new Promise((resolve) => {
     const token = Math.random().toString(36).slice(2) + Date.now().toString(36);
     const iframe = document.createElement('iframe');
@@ -34,11 +34,12 @@ export function runJs(code: string, stdin: string, timeoutMs = 5000): Promise<Js
     let error: JsResult['error'] = null;
     let finished = false;
     const started = performance.now();
-    const finish = (timedOut: boolean) => {
+    const finish = (timedOut: boolean, stopped = false) => {
       if (finished) return;
-      finished = true; clearTimeout(timer); window.removeEventListener('message', onMessage); iframe.remove();
-      resolve({ entries, error, timedOut, ms: Math.round(performance.now() - started) });
+      finished = true; clearTimeout(timer); window.removeEventListener('message', onMessage); signal?.removeEventListener('abort', onAbort); iframe.remove();
+      resolve({ entries, error, timedOut, stopped, ms: Math.round(performance.now() - started) });
     };
+    const onAbort = () => finish(false, true); // Stop: removing the iframe ends the worker at once
     const onMessage = (e: MessageEvent) => {
       if (e.source !== iframe.contentWindow) return;
       const d = e.data as { token?: string; t?: string; level?: ConsoleEntry['level']; text?: unknown; message?: unknown; line?: unknown } | null;
@@ -49,6 +50,7 @@ export function runJs(code: string, stdin: string, timeoutMs = 5000): Promise<Js
     };
     window.addEventListener('message', onMessage);
     const timer = setTimeout(() => finish(true), timeoutMs);
+    if (signal) { if (signal.aborted) { setTimeout(onAbort, 0); } else signal.addEventListener('abort', onAbort, { once: true }); }
     iframe.srcdoc = buildFrame(code, stdin, token);
     document.body.appendChild(iframe);
   });

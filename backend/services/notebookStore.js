@@ -1,7 +1,7 @@
 // Notebook: the learner's own questions + code, organised in folders, with ⭐ important marks.
 // Storage is handled by services/storage.js (one document per owner).
 import { randomUUID } from 'node:crypto';
-import { readDoc, writeDoc } from './storage.js';
+import { locked, readDoc, writeDoc } from './storage.js';
 
 const KIND = 'notebook';
 const MAX_NOTES = 200;
@@ -27,7 +27,7 @@ export const listFolders = async (owner) => [GENERAL, ...(await load(owner)).fol
 export const getNote = async (owner, id) => (await load(owner)).items.find((n) => n.id === id) || null;
 
 // Question numbers only go up: deleting Q3 never gives its number to a later question.
-export async function createNote(owner, { question, code, stdin, folderId = 'general', starred = false }) {
+async function createNote_(owner, { question, code, stdin, folderId = 'general', starred = false }) {
   const d = await load(owner);
   if (d.items.length >= MAX_NOTES) return null;
   const now = new Date().toISOString();
@@ -35,7 +35,7 @@ export async function createNote(owner, { question, code, stdin, folderId = 'gen
   d.nextNumber += 1; d.items.push(note); await save(owner, d);
   return note;
 }
-export async function patchNote(owner, id, fields) {
+async function patchNote_(owner, id, fields) {
   const d = await load(owner);
   const i = d.items.findIndex((n) => n.id === id);
   if (i < 0) return null;
@@ -45,7 +45,7 @@ export async function patchNote(owner, id, fields) {
   return next;
 }
 // Moving to a folder or starring doesn't count as "editing" the note, so updatedAt stays as it was.
-export async function setMeta(owner, id, { folderId, starred }) {
+async function setMeta_(owner, id, { folderId, starred }) {
   const d = await load(owner);
   const i = d.items.findIndex((n) => n.id === id);
   if (i < 0) return { error: 'That question is no longer in your notebook.', status: 404 };
@@ -54,7 +54,7 @@ export async function setMeta(owner, id, { folderId, starred }) {
   await save(owner, d);
   return { note: d.items[i] };
 }
-export async function deleteNote(owner, id) {
+async function deleteNote_(owner, id) {
   const d = await load(owner);
   const items = d.items.filter((n) => n.id !== id);
   if (items.length === d.items.length) return false;
@@ -62,7 +62,7 @@ export async function deleteNote(owner, id) {
   return true;
 }
 
-export async function createFolder(owner, name) {
+async function createFolder_(owner, name) {
   const d = await load(owner);
   const clean = cleanName(name);
   if (!clean) return { error: 'Give the folder a name (up to 40 characters).' };
@@ -72,7 +72,7 @@ export async function createFolder(owner, name) {
   d.folders.push(folder); await save(owner, d);
   return { folder };
 }
-export async function renameFolder(owner, id, name) {
+async function renameFolder_(owner, id, name) {
   if (id === 'general') return { error: "The General folder can't be renamed." };
   const d = await load(owner);
   const f = d.folders.find((x) => x.id === id);
@@ -84,7 +84,7 @@ export async function renameFolder(owner, id, name) {
   return { folder: f };
 }
 // Deleting a folder never deletes questions: they move to General.
-export async function deleteFolder(owner, id) {
+async function deleteFolder_(owner, id) {
   if (id === 'general') return { error: "The General folder can't be deleted." };
   const d = await load(owner);
   if (!d.folders.some((f) => f.id === id)) return { error: 'Folder not found.', status: 404 };
@@ -94,3 +94,10 @@ export async function deleteFolder(owner, id) {
   await save(owner, d);
   return { ok: true, moved };
 }
+export const createNote = locked(KIND, createNote_);
+export const patchNote = locked(KIND, patchNote_);
+export const setMeta = locked(KIND, setMeta_);
+export const deleteNote = locked(KIND, deleteNote_);
+export const createFolder = locked(KIND, createFolder_);
+export const renameFolder = locked(KIND, renameFolder_);
+export const deleteFolder = locked(KIND, deleteFolder_);

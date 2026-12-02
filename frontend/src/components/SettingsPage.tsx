@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Theme } from '../hooks/useTheme';
 import SuggestToggle from './SuggestToggle';
 import { UpdateSettings } from './Updates';
+import BackupSettings from './BackupSettings';
 import { THEMES } from '../utils/themes';
 import { PREF, usePref } from '../utils/prefs';
 import { getHealth, quitApp, getSettings, removeKey, saveKey, saveModel, testKey, type ActionResult, type AiSettings } from '../services/api';
@@ -23,6 +24,15 @@ export default function SettingsPage({ theme, onTheme, onChanged, onShowShortcut
   const [focusMin, setFocusMin] = usePref(PREF.focusMinutes, 25);
   const [breakMin, setBreakMin] = usePref(PREF.breakMinutes, 5);
   const [focusSound, setFocusSound] = usePref(PREF.focusSound, true);
+  const [fontSize, setFontSize] = usePref(PREF.fontSize, 14);
+  const [minimap, setMinimap] = usePref(PREF.minimap, false);
+  const [wrap, setWrap] = usePref(PREF.wordWrap, false);
+  const [sticky, setSticky] = usePref(PREF.stickyScroll, false);
+  const [brackets, setBrackets] = usePref(PREF.bracketColors, true);
+  const [autoSave, setAutoSave] = usePref(PREF.autoSave, true);
+  const [runLimit, setRunLimit] = usePref(PREF.runLimit, 5);
+  const [publicMode, setPublicMode] = useState(false);
+  useEffect(() => { void getHealth().then((h) => setPublicMode(h.publicMode)); }, []);
   const [s, setS] = useState<AiSettings | null>(null);
   const [key, setKey] = useState('');
   const [model, setModel] = useState('');
@@ -93,11 +103,31 @@ export default function SettingsPage({ theme, onTheme, onChanged, onShowShortcut
         <SuggestToggle />
       </div>
       <div className="card">
+        <h3>📝 Editor</h3>
+        <p className="muted">How every code editor looks and behaves. The editor also has a command palette (<kbd>F1</kbd>), find and replace (<kbd>Ctrl/⌘</kbd> + <kbd>F</kbd> / <kbd>H</kbd>), several cursors (<kbd>Alt</kbd> + click), folding and bracket matching.</p>
+        <div className="focus-settings">
+          <label>Font size <select value={fontSize} onChange={(e) => setFontSize(Number(e.target.value))}>{[12, 13, 14, 15, 16, 18, 20, 22].map((n) => <option key={n} value={n}>{n} px</option>)}</select></label>
+        </div>
+        <label className="switchrow"><input type="checkbox" checked={minimap} onChange={(e) => setMinimap(e.target.checked)} /> Show the minimap (a small overview of the whole file)</label>
+        <label className="switchrow"><input type="checkbox" checked={wrap} onChange={(e) => setWrap(e.target.checked)} /> Wrap long lines</label>
+        <label className="switchrow"><input type="checkbox" checked={sticky} onChange={(e) => setSticky(e.target.checked)} /> Sticky scroll (keep the current function or class header visible)</label>
+        <label className="switchrow"><input type="checkbox" checked={brackets} onChange={(e) => setBrackets(e.target.checked)} /> Colour matching brackets</label>
+        <label className="switchrow"><input type="checkbox" checked={autoSave} onChange={(e) => setAutoSave(e.target.checked)} /> Auto-save project files (otherwise save with <kbd>Ctrl/⌘</kbd> + <kbd>S</kbd>)</label>
+      </div>
+      <div className="card">
+        <h3>▶ Running code</h3>
+        <p className="muted">How long a program may run before ByteRush stops it (an infinite loop, or a program waiting for input it never gets). You can always press <b>■ Stop</b> sooner.{publicMode ? ' This site allows up to 10 seconds.' : ''}</p>
+        <div className="focus-settings">
+          <label>Time limit <select value={runLimit} onChange={(e) => setRunLimit(Number(e.target.value))}>{[2, 5, 10, 20, 30].filter((n) => !publicMode || n <= 10).map((n) => <option key={n} value={n}>{n} seconds{n === 5 ? ' (default)' : ''}</option>)}</select></label>
+        </div>
+      </div>
+      <div className="card">
         <h3>⌨️ Keyboard shortcuts</h3>
         <p className="muted">Press <kbd>?</kbd> anywhere (outside the code editor) to see every shortcut.</p>
         <button onClick={onShowShortcuts}>Show shortcuts</button>
       </div>
       <UpdateSettings />
+      <BackupSettings publicMode={publicMode} />
       {canQuit && (
         <div className="card">
           <h3>⏻ Running in the background</h3>

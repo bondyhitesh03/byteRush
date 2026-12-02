@@ -31,7 +31,13 @@ import { PREF, usePref } from './utils/prefs';
 import type { Toast } from './hooks/useProgress';
 import { useProgress } from './hooks/useProgress';
 import { useTheme } from './hooks/useTheme';
-import { analyzeCode, createMyNote, deleteEntry, findSimilar, getEntry, getHealth, getNote as getNotebookNote, listHistory, listLinkedNotes, readQuestionImage, runCode, setApiLanguage, solveQuestion, traceCode, updateNote } from './services/api';
+import { analyzeCode, createMyNote, deleteEntry, findSimilar, getEntry, getHealth, getNote as getNotebookNote, listHistory, listLinkedNotes, readQuestionImage, setApiLanguage, solveQuestion, traceCode, updateNote } from './services/api';
+import { useRun } from './hooks/useRun';
+import RunButton from './components/RunButton';
+import WorkspaceEditor from './components/WorkspaceEditor';
+import CodeHistory, { useAutoCheckpoint } from './components/CodeHistory';
+import { useWorkspace } from './hooks/useWorkspace';
+import { useHealth } from './hooks/useHealth';
 import { LangContext } from './utils/LangContext';
 import { starterFor, type QLang } from './utils/languages';
 import type { NoteLink } from './types/notes';
@@ -85,10 +91,19 @@ export default function App() {
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [code, setCode] = useState(STARTER);
-  const [stdin, setStdin] = useState('');
+  // The Java playground keeps its code and input across restarts, like the other playgrounds (it used to start empty every time).
+  const [code, setCode] = useState(() => { try { return localStorage.getItem('algocoach-code-java') ?? STARTER; } catch { return STARTER; } });
+  const [stdin, setStdin] = useState(() => { try { return localStorage.getItem('algocoach-stdin-java') ?? ''; } catch { return ''; } });
+  useEffect(() => { const id = setTimeout(() => { try { localStorage.setItem('algocoach-code-java', code); } catch { /* storage unavailable */ } }, 300); return () => clearTimeout(id); }, [code]);
+  useEffect(() => { try { localStorage.setItem('algocoach-stdin-java', stdin); } catch { /* storage unavailable */ } }, [stdin]);
   const [result, setResult] = useState<RunResult | null>(null);
-  const [running, setRunning] = useState(false);
+  const { running, run: exec, stop: stopRunning } = useRun();
+  const health = useHealth();
+  // The Java editor can also hold a project with several files (📁 Files). jcode is the file on screen.
+  const ws = useWorkspace({ lang: 'java', code, setCode, enabled: health.loaded && !health.publicMode && lang === 'java' });
+  const jcode = ws.code;
+  const checkpoint = useAutoCheckpoint(lang === 'java' ? ws.editorKey : null, jcode);
+  const [showHistory, setShowHistory] = useState(false);
   const [panel, setPanel] = useState<Panel>('output');
 
   // Playground analysis (cached per exact code so re-analyzing the same code costs nothing)
@@ -107,7 +122,7 @@ export default function App() {
   const [tErrCode, setTErrCode] = useState('');
   const [tStep, setTStep] = useState(0);
   const traceCache = useRef(new Map<string, Trace>());
-  const traceKey = `${code}\u0000${stdin}`;
+  const traceKey = `${ws.editorKey}\u0000${ws.code}\u0000${stdin}`;
 
   // Question solver
   const [qText, setQText] = useState('');
@@ -144,35 +159,37 @@ export default function App() {
   const run = async () => {
     if (running) return;
     setPanel('output');
-    if (!code.trim()) return setResult({ status: 'error', message: 'The editor is empty - write some Java first.' });
-    setRunning(true);
-    const r = await runCode('java', code, stdin);
-    setResult(r); setRunning(false); runStatus(r.status, code);
+    const files = ws.runFiles();
+    if (!files && !code.trim()) return setResult({ status: 'error', message: 'The editor is empty - write some Java first.' });
+    checkpoint('run');
+    if (files && ws.dirty.length) void ws.saveAll();
+    const r = files ? await exec('java', '', stdin, files) : await exec('java', code, stdin);
+    setResult(r); runStatus(r.status, files ? files.files.map((f) => f.content).join('\n') : code);
   };
 
   const analyze = async () => {
     if (analyzing) return;
     setPanel('analysis'); setAErr(''); setAErrCode('');
-    if (!code.trim()) { setAErr('The editor is empty - write some Java first.'); return; }
-    const cached = analysisCache.current.get(code);
-    if (cached) { setAnalysis(cached); setAnalysisFor(code); return; }
+    if (!jcode.trim()) { setAErr('The editor is empty - write some Java first.'); return; }
+    const cached = analysisCache.current.get(jcode);
+    if (cached) { setAnalysis(cached); setAnalysisFor(jcode); return; }
     setAnalyzing(true);
-    const r = await analyzeCode(code);
+    const r = await analyzeCode(jcode);
     setAnalyzing(false);
     if (!r.ok) { setAErr(r.message); setAErrCode(r.code ?? ''); return; }
-    analysisCache.current.set(code, r.analysis);
-    setAnalysis(r.analysis); setAnalysisFor(code);
+    analysisCache.current.set(jcode, r.analysis);
+    setAnalysis(r.analysis); setAnalysisFor(jcode);
     record({ type: 'analyze', concepts: r.analysis.concepts, lang: qlang });
   };
 
   const visualize = async () => {
     if (tracing) return;
     setPanel('trace'); setTErr(''); setTErrCode('');
-    if (!code.trim()) { setTErr('The editor is empty - write some Java first.'); return; }
+    if (!jcode.trim()) { setTErr('The editor is empty - write some Java first.'); return; }
     const cached = traceCache.current.get(traceKey);
     if (cached) { setTrace(cached); setTraceFor(traceKey); setTStep(0); return; }
     setTracing(true);
-    const r = await traceCode(code, stdin);
+    const r = await traceCode(jcode, stdin);
     setTracing(false);
     if (!r.ok) { setTErr(r.message); setTErrCode(r.code ?? ''); return; }
     traceCache.current.set(traceKey, r.trace);
@@ -322,31 +339,36 @@ export default function App() {
       {view === 'playground' && (lang === 'python' || lang === 'c' || lang === 'cpp') && <CodePlayground key={`${lang}-${pgNonce}`} lang={lang} theme={resolved} onRunStatus={runStatus} onLive={onLive} onOpenTranslated={openTranslated} onOpenSettings={() => setView('settings')} />}
       {view === 'playground' && lang === 'java' && (
         <main>
-          <section className="editor"><CodeEditor highlightLine={highlightLine} theme={resolved} value={code} onChange={setCode} onRun={run} errors={result?.status === 'compile_error' ? result.errors ?? [] : []} /></section>
+          <WorkspaceEditor ws={ws} lang="java" theme={resolved} playgroundCode={code}
+            editorProps={{ highlightLine, onRun: run, errors: result?.status === 'compile_error' ? ws.errorsFor(result.errors) : [] }} />
           <section className="side">
             <div className="actions split">
               <div className="act-main">
-                <button className="primary" onClick={run} disabled={running}>{running ? 'Running…' : '▶ Run'}</button>
+                <RunButton running={running} onRun={run} onStop={stopRunning} label={ws.project ? '▶ Run project' : '▶ Run'} />
                 <button onClick={analyze} disabled={analyzing} title="One AI request">{analyzing ? 'Analyzing…' : '✨ Analyze'}</button>
                 <button onClick={visualize} disabled={tracing} title="One AI request">{tracing ? 'Tracing…' : '👣 Visualize'}</button>
               </div>
               <div className="act-tools">
-                <button onClick={() => setCode(formatCode(code, 'java'))} title="Tidy indentation and spacing (Shift+Alt+F)">Format</button>
-                <TranslateButton lang="java" code={code} stdin={stdin} onOpen={openTranslated} onOpenSettings={() => setView('settings')} />
+                {!health.publicMode && <button className={ws.explorer ? 'on' : ''} onClick={() => ws.setExplorer(!ws.explorer)} title="Projects with several files" aria-pressed={ws.explorer}>📁 Files</button>}
+                <button onClick={() => { checkpoint('format'); ws.setCode(formatCode(jcode, 'java')); }} title="Tidy indentation and spacing (Shift+Alt+F)">Format</button>
+                <TranslateButton lang="java" code={jcode} stdin={stdin} onOpen={openTranslated} onOpenSettings={() => setView('settings')} />
+                <button onClick={() => setShowHistory(true)} title="Checkpoints of this file: compare and restore">🕘 History</button>
                 <span className="act-sep" aria-hidden="true" />
-                <button onClick={() => { setCode(STARTER); setResult(null); }} title="Go back to the starting template (Undo brings your code back)">Clear</button>
+                {!ws.project && <button onClick={() => { checkpoint('restore'); setCode(STARTER); setResult(null); }} title="Go back to the starting template (Undo or 🕘 History brings your code back)">Clear</button>}
                 <SuggestToggle />
               </div>
             </div>
             <div className="ptabs">{ptab('input', stdin.trim() ? 'Input •' : 'Input')}{ptab('output', 'Output')}{ptab('analysis', 'Analysis')}{ptab('trace', 'Trace')}</div>
             {panel === 'input' && <InputPanel value={stdin} onChange={setStdin} onRun={run} />}
             {panel === 'output' && <OutputPanel result={result} running={running} dayXp={dayXp}
-              extra={result ? <ErrorCoach key={`${result.status}|${result.stderr}|${code.length}`} code={code} result={result} /> : null} />}
-            {panel === 'analysis' && <AnalysisPanel analysis={analysis} loading={analyzing} error={aErr} errorCode={aErrCode} stale={Boolean(analysis) && analysisFor !== code}
+              extra={result ? <ErrorCoach key={`${result.status}|${result.stderr}|${jcode.length}`} code={jcode} result={result} /> : null} />}
+            {panel === 'analysis' && <AnalysisPanel analysis={analysis} loading={analyzing} error={aErr} errorCode={aErrCode} stale={Boolean(analysis) && analysisFor !== jcode}
               onAnalyze={analyze} onOpenSettings={() => setView('settings')} />}
-            {panel === 'trace' && <TracePanel trace={trace} code={code} loading={tracing} error={tErr} errorCode={tErrCode} stale={Boolean(trace) && traceFor !== traceKey}
+            {panel === 'trace' && <TracePanel trace={trace} code={jcode} loading={tracing} error={tErr} errorCode={tErrCode} stale={Boolean(trace) && traceFor !== traceKey}
               step={tStep} onStep={setTStep} onGenerate={visualize} onOpenSettings={() => setView('settings')} />}
           </section>
+          {showHistory && <CodeHistory storeKey={ws.editorKey} code={jcode} language={ws.monacoLang} theme={resolved} title={ws.project ? `${ws.project.name}/${ws.active}` : 'Java playground'}
+            onRestore={(c) => ws.setCode(c)} onClose={() => setShowHistory(false)} />}
         </main>
       )}
       {view === 'solver' && (
