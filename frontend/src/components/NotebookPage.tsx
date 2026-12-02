@@ -90,6 +90,24 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
   };
 
   useEffect(() => { if (target) void openNote(target.id); }, [target?.n]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Crash recovery: an unsaved page is kept in this browser while you type, and offered back after a crash or reload.
+  const draftKey = `byterush-nb-draft-${lang}`;
+  type Draft = { noteId: string | null; question: string; code: string; stdin: string; at: string };
+  const [draft, setDraft] = useState<Draft | null>(() => { try { const d = JSON.parse(localStorage.getItem(draftKey) ?? 'null') as Draft | null; return d && (d.question.trim() || d.code.trim()) ? d : null; } catch { return null; } });
+  useEffect(() => {
+    if (draft) return; // don't overwrite the draft you have not decided about yet
+    const id = setTimeout(() => {
+      try { if (dirty) localStorage.setItem(draftKey, JSON.stringify({ noteId: note?.id ?? null, question, code, stdin, at: new Date().toISOString() })); else localStorage.removeItem(draftKey); } catch { /* storage full */ }
+    }, 800);
+    return () => clearTimeout(id);
+  }, [dirty, question, code, stdin, note?.id, draft, draftKey]);
+  const recoverDraft = async () => {
+    const d = draft; if (!d) return;
+    const n = d.noteId ? await getNote(d.noteId) : null;
+    load(n); setQuestion(d.question); setCode(d.code); setStdin(d.stdin); setDraft(null);
+  };
+  const dropDraft = () => { try { localStorage.removeItem(draftKey); } catch { /* ignore */ } setDraft(null); };
   const [linkNonce, setLinkNonce] = useState(0);
   const [packDialog, setPackDialog] = useState<'share' | 'import' | null>(null);
   const linked = useLinkedNotes('notebook', note?.id, active, linkNonce);
@@ -277,6 +295,8 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
 
       <div className="scroll"><div className="nb-page">
         <div className="nb-spiral" aria-hidden="true" />
+        {draft && <div className="hint nb-draft">🛟 You have an unsaved {draft.noteId ? 'change to a question' : 'new question'} from {new Date(draft.at).toLocaleString()} (ByteRush or the computer closed before it was saved).
+          <span className="row" style={{ margin: '6px 0 0' }}><button className="primary" onClick={() => void recoverDraft()}>Recover it</button><button onClick={dropDraft}>Discard</button></span></div>}
         <div className="nb-head">
           <h2>{note ? <><span className="nb-num big">Q{note.number}</span> Question {note.number}</> : '✏️ New question'} <span className="qlang">{LANGS[lang].icon} {LANGS[lang].name}</span></h2>
           <span className={dirty ? 'warn' : 'ok'}>{dirty ? '● Unsaved changes' : msg}</span>
