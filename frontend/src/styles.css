@@ -735,3 +735,29 @@ body.splitting iframe, body.splitting .monaco-editor { pointer-events: none; }
 @media (max-width: 800px) { .px { width: 170px; } }
 
 .act-tools > button.on { color: var(--text); background: var(--hover); }
+
+/* ===== Debugger panel ===== */
+.dbg { display: flex; flex-direction: column; gap: 6px; }
+.dbg-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.dbg-bar button { min-height: 32px; padding: 5px 11px; font-size: 13px; }
+.dbg-hint { margin: 0; }
+.linkbtn { background: none; border: 0; padding: 0; min-height: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.linkbtn:hover:not(:disabled) { transform: none; }
+.dbg-status { padding: 8px 12px; border-radius: 8px; background: var(--surface2); border-left: 3px solid var(--line); }
+.dbg-status.paused { border-left-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, var(--surface2)); }
+.dbg-status.exited { border-left-color: var(--good); } .dbg-status.error { border-left-color: var(--bad); }
+.dbg-cols { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.dbg-sec { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px; max-height: 300px; overflow: auto; }
+.dv-scope + .dv-scope { margin-top: 6px; }
+.dv-sname { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 2px 0 2px 6px; }
+.dv-row { display: grid; grid-template-columns: 16px minmax(60px, auto) 1fr auto; gap: 8px; align-items: baseline; font: 12.5px/1.6 ui-monospace, Menlo, monospace; border-radius: 6px; }
+.dv-row:hover { background: var(--hover); }
+.dv-tog { background: none; border: 0; padding: 0; min-height: 0; width: 16px; color: var(--muted); font-size: 11px; cursor: pointer; }
+.dv-tog:hover:not(:disabled) { transform: none; color: var(--text); }
+.dv-name { color: var(--type); white-space: nowrap; } .dv-val { color: var(--code-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dv-type { font-size: 11px; white-space: nowrap; }
+.dv-none { padding-left: 26px; }
+.dbg-frame { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 6px; min-height: 0; padding: 4px 8px; font: 12.5px ui-monospace, Menlo, monospace; }
+.dbg-frame.on { background: var(--hint-bg); } .dbg-frame:hover:not(:disabled) { background: var(--hover); transform: none; }
+.dbg-out { max-height: 200px; overflow: auto; margin: 0; }
+.dbg-empty { padding: 20px 10px; }
+@media (min-width: 1500px) { .dbg-cols { grid-template-columns: 3fr 2fr; } }

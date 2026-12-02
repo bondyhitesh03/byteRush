@@ -15,6 +15,8 @@ import WorkspaceEditor from './WorkspaceEditor';
 import CodeHistory, { useAutoCheckpoint } from './CodeHistory';
 import { useWorkspace } from '../hooks/useWorkspace';
 import { useHealth } from '../hooks/useHealth';
+import DebugPanel from './DebugPanel';
+import { useDebugger, useDebugEditor } from '../hooks/useDebugger';
 
 type Lang = 'c' | 'cpp' | 'python';
 const SPEC: Record<Lang, { name: string; monaco: string; file: string; mime: string; starter: string; hint: ReactNode }> = {
@@ -39,13 +41,16 @@ export default function CodePlayground({ lang, theme, onRunStatus, onLive, onOpe
   const [stdin, setStdin] = useState(() => { try { return localStorage.getItem(stdinKey) ?? ''; } catch { return ''; } });
   useEffect(() => { try { localStorage.setItem(stdinKey, stdin); } catch { /* storage unavailable */ } }, [stdin, stdinKey]);
   useEffect(() => { onLive?.(code, stdin); }, [code, stdin]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [tab, setTab] = useState<'input' | 'output'>('output');
+  const [tab, setTab] = useState<'input' | 'output' | 'debug'>('output');
   const [result, setResult] = useState<RunResult | null>(null);
   const { running, run: exec, stop } = useRun();
   const [showHistory, setShowHistory] = useState(false);
   const health = useHealth();
   const ws = useWorkspace({ lang, code, setCode, enabled: health.loaded && !health.publicMode });
   const checkpoint = useAutoCheckpoint(ws.editorKey, ws.code);
+  const dbg = useDebugger(lang);
+  const dbgEd = useDebugEditor(dbg, ws);
+  const canDebug = health.loaded && !health.publicMode;
 
   useEffect(() => { const id = setTimeout(() => { try { localStorage.setItem(store, code); } catch { /* storage unavailable */ } }, 300); return () => clearTimeout(id); }, [code, store]);
 
@@ -65,7 +70,7 @@ export default function CodePlayground({ lang, theme, onRunStatus, onLive, onOpe
 
   return (
     <main>
-      <WorkspaceEditor ws={ws} lang={lang} theme={theme} playgroundCode={code} editorProps={{ onRun: run, errors: markers }} />
+      <WorkspaceEditor ws={ws} lang={lang} theme={theme} playgroundCode={code} editorProps={{ onRun: run, errors: markers, ...(canDebug ? dbgEd.editorProps : {}) }} />
       <section className="side">
         <div className="actions split">
           <div className="act-main">
@@ -86,9 +91,11 @@ export default function CodePlayground({ lang, theme, onRunStatus, onLive, onOpe
         <div className="ptabs">
           <button className={`tab ${tab === 'input' ? 'on' : ''}`} onClick={() => setTab('input')}>{stdin.trim() ? 'Input •' : 'Input'}</button>
           <button className={`tab ${tab === 'output' ? 'on' : ''}`} onClick={() => setTab('output')}>Output</button>
+          {canDebug && <button className={`tab ${tab === 'debug' ? 'on' : ''}`} onClick={() => setTab('debug')}>{dbg.active ? 'Debug •' : 'Debug'}</button>}
         </div>
         {tab === 'input'
           ? <InputPanel value={stdin} onChange={setStdin} hint={spec.hint} onRun={run} />
+          : tab === 'debug' ? <DebugPanel dbg={dbg} lang={lang} program={dbgEd.program} stdin={stdin} onOpenLocation={dbgEd.openLocation} />
           : <OutputPanel result={result} running={running}
               extra={result ? <ErrorCoach key={`${result.status}|${result.stderr}|${ws.code.length}`} code={ws.code} result={result} language={lang} /> : null} />}
       </section>

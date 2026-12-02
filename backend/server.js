@@ -18,6 +18,7 @@ import updateRoute from './routes/update.js';
 import snapshotsRoute from './routes/snapshots.js';
 import projectsRoute from './routes/projects.js';
 import userdataRoute, { autoBackup } from './routes/userdata.js';
+import debugRoute from './routes/debug.js';
 import { aiConfig } from './services/ai/client.js';
 import { isPublicMode } from './services/publicMode.js';
 import { cleanupOld, isPersistent, storageDriver } from './services/storage.js';
@@ -51,7 +52,7 @@ app.use((_req, res, next) => {
 });
 app.use('/api/question/read-image', express.json({ limit: '6mb' })); // photos are bigger than normal requests
 app.use('/api/userdata/restore', express.json({ limit: '60mb' })); // a full backup
-app.use(['/api/userdata/client', '/api/projects', '/api/run', '/api/ai'], express.json({ limit: '4mb' })); // projects with several files
+app.use(['/api/userdata/client', '/api/projects', '/api/run', '/api/ai', '/api/debug'], express.json({ limit: '4mb' })); // projects with several files
 app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/health', (_req, res) => res.json(isPublicMode()
@@ -94,6 +95,7 @@ app.use('/api/update', updateRoute);
 app.use('/api/snapshots', snapshotsRoute);
 app.use('/api/projects', projectsRoute);
 app.use('/api/userdata', userdataRoute);
+app.use('/api/debug', debugRoute);
 app.use('/api', practiceRoute);
 app.use('/api', tutorRoute);
 

@@ -38,6 +38,8 @@ import WorkspaceEditor from './components/WorkspaceEditor';
 import CodeHistory, { useAutoCheckpoint } from './components/CodeHistory';
 import { useWorkspace } from './hooks/useWorkspace';
 import { useHealth } from './hooks/useHealth';
+import DebugPanel from './components/DebugPanel';
+import { useDebugger, useDebugEditor } from './hooks/useDebugger';
 import { LangContext } from './utils/LangContext';
 import { starterFor, type QLang } from './utils/languages';
 import type { NoteLink } from './types/notes';
@@ -56,7 +58,7 @@ const STARTER = `public class Main {
 }
 `;
 type View = 'playground' | 'solver' | 'notebook' | 'notes' | 'practice' | 'progress' | 'settings';
-type Panel = 'input' | 'output' | 'analysis' | 'trace';
+type Panel = 'input' | 'output' | 'analysis' | 'trace' | 'debug';
 
 export default function App() {
   const { theme, setTheme, resolved } = useTheme();
@@ -104,6 +106,9 @@ export default function App() {
   const jcode = ws.code;
   const checkpoint = useAutoCheckpoint(lang === 'java' ? ws.editorKey : null, jcode);
   const [showHistory, setShowHistory] = useState(false);
+  const jdbg = useDebugger('java');
+  const jdbgEd = useDebugEditor(jdbg, ws);
+  const canDebug = health.loaded && !health.publicMode;
   const [panel, setPanel] = useState<Panel>('output');
 
   // Playground analysis (cached per exact code so re-analyzing the same code costs nothing)
@@ -340,7 +345,7 @@ export default function App() {
       {view === 'playground' && lang === 'java' && (
         <main>
           <WorkspaceEditor ws={ws} lang="java" theme={resolved} playgroundCode={code}
-            editorProps={{ highlightLine, onRun: run, errors: result?.status === 'compile_error' ? ws.errorsFor(result.errors) : [] }} />
+            editorProps={{ highlightLine, onRun: run, errors: result?.status === 'compile_error' ? ws.errorsFor(result.errors) : [], ...(canDebug ? jdbgEd.editorProps : {}) }} />
           <section className="side">
             <div className="actions split">
               <div className="act-main">
@@ -358,7 +363,8 @@ export default function App() {
                 <SuggestToggle />
               </div>
             </div>
-            <div className="ptabs">{ptab('input', stdin.trim() ? 'Input •' : 'Input')}{ptab('output', 'Output')}{ptab('analysis', 'Analysis')}{ptab('trace', 'Trace')}</div>
+            <div className="ptabs">{ptab('input', stdin.trim() ? 'Input •' : 'Input')}{ptab('output', 'Output')}{ptab('analysis', 'Analysis')}{ptab('trace', 'Trace')}{canDebug && ptab('debug', jdbg.active ? 'Debug •' : 'Debug')}</div>
+            {panel === 'debug' && <DebugPanel dbg={jdbg} lang="java" program={jdbgEd.program} stdin={stdin} onOpenLocation={jdbgEd.openLocation} />}
             {panel === 'input' && <InputPanel value={stdin} onChange={setStdin} onRun={run} />}
             {panel === 'output' && <OutputPanel result={result} running={running} dayXp={dayXp}
               extra={result ? <ErrorCoach key={`${result.status}|${result.stderr}|${jcode.length}`} code={jcode} result={result} /> : null} />}

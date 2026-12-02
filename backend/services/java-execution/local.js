@@ -24,7 +24,9 @@ const NO_NET = process.platform === 'linux' && probe('unshare', ['-rn', 'true'],
 export const localInfo = () => ({ platform: process.platform, javac: HAS_JAVAC, java: HAS_JAVA, dropsPrivileges: IS_ROOT, networkBlocked: NO_NET });
 
 // Only these variables reach visitors' programs: no secrets, no tokens.
-const ENV_KEEP = ['PATH', 'Path', 'SystemRoot', 'SYSTEMROOT', 'TEMP', 'TMP', 'TMPDIR', 'USERPROFILE', 'JAVA_HOME', 'LANG'];
+// ELECTRON_RUN_AS_NODE: in the desktop app "node" is the app's own binary, which only behaves as Node.js with this set
+// (without it, running JavaScript on the server, e.g. grading JavaScript answers, started a second copy of the app instead).
+const ENV_KEEP = ['PATH', 'Path', 'SystemRoot', 'SYSTEMROOT', 'TEMP', 'TMP', 'TMPDIR', 'USERPROFILE', 'JAVA_HOME', 'LANG', 'ELECTRON_RUN_AS_NODE'];
 const SAFE_ENV = { ...Object.fromEntries(ENV_KEEP.filter((k) => process.env[k]).map((k) => [k, process.env[k]])), HOME: IS_ROOT ? '/tmp' : (process.env.HOME || '/tmp'), ...(process.env.LANG ? {} : { LANG: 'C.UTF-8' }) };
 // The process limit (ulimit -u) counts EVERY process of the user, not just the program's. A fixed 512 broke compiling on computers
 // that already run hundreds of processes (clang could not start its helpers). So the limit is "what is running now + 256":
@@ -201,4 +203,4 @@ export async function localRunJavaCases(source, inputs, opts = {}) {
 
 // For the debugger: Java tools and the sandboxed exec, so a debug session runs with the same limits as a normal run.
 export const javaTools = () => ({ javac: HAS_JAVAC, java: HAS_JAVA });
-export { exec as sandboxedExec, wrap as sandboxWrap, sandboxProfile, SAFE_ENV, DROP, IS_WIN };
+export { exec as sandboxedExec, wrap as sandboxWrap, sandboxProfile, SAFE_ENV, DROP, IS_WIN, HAS_JAVAC };

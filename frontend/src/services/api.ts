@@ -318,3 +318,30 @@ export async function searchProject(name: string, q: string, regex: boolean, cas
   const r = await req('GET', `${P(name)}/search?q=${encodeURIComponent(q)}${regex ? '&regex=1' : ''}${caseSensitive ? '&case=1' : ''}`);
   return r.ok ? { ok: true, matches: r.data.matches as SearchMatch[] } : r;
 }
+
+// ---- Debugger (desktop / local mode) ----
+export interface DebugVar { name: string; value: string; type: string; ref: string | null }
+export interface DebugScope { name: string; vars: DebugVar[] }
+export interface DebugFrame { name: string; file: string; line: number }
+export interface DebugPaused { reason: 'breakpoint' | 'step' | 'pause' | 'entry' | 'exception'; file: string; line: number; frames: DebugFrame[]; scopes: DebugScope[]; message?: string }
+export interface DebugState { id: string; lang: string; status: 'starting' | 'running' | 'paused' | 'exited' | 'error'; version: number; paused: DebugPaused | null; exitCode: number | null; message: string; exception: { message: string; file: string; line: number } | null; output: string; outputEnd: number }
+export interface DebugSupport { python: boolean; js: boolean; java: boolean; c: boolean; cpp: boolean; cDebugger: string | null }
+export async function debugSupport(): Promise<DebugSupport | null> {
+  const r = await req('GET', '/api/debug/support');
+  return r.ok ? (r.data.support as DebugSupport) : null;
+}
+export async function startDebug(body: { language: string; code?: string; files?: { path: string; content: string }[]; entry?: string; stdin: string; breakpoints: Record<string, number[]>; stopOnEntry: boolean }): Promise<{ ok: true; state?: DebugState; compile?: RunResult } | Fail> {
+  const r = await req('POST', '/api/debug', body);
+  return r.ok ? { ok: true, state: r.data.state as DebugState | undefined, compile: r.data.compile as RunResult | undefined } : r;
+}
+export async function pollDebug(id: string, version: number, out: number, signal?: AbortSignal): Promise<DebugState | null> {
+  try {
+    const res = await apiFetch(`/api/debug/${id}?v=${version}&out=${out}`, { signal });
+    const d = await res.json();
+    return d.status === 'ok' ? (d.state as DebugState) : null;
+  } catch { return null; }
+}
+export const debugCommand = async (id: string, op: string, extra: Record<string, unknown> = {}) => req('POST', `/api/debug/${id}/cmd`, { op, ...extra });
+export async function debugVars(id: string, ref: string): Promise<DebugVar[]> { const r = await req('GET', `/api/debug/${id}/vars?ref=${encodeURIComponent(ref)}`); return r.ok ? (r.data.vars as DebugVar[]) : []; }
+export async function debugScopes(id: string, frame: number): Promise<DebugScope[]> { const r = await req('GET', `/api/debug/${id}/scopes?frame=${frame}`); return r.ok ? (r.data.scopes as DebugScope[]) : []; }
+export const stopDebug = async (id: string) => req('DELETE', `/api/debug/${id}`);
