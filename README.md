@@ -55,7 +55,28 @@ cd frontend && npm install && npm run dev     # :5173
 - **Settings**: Gemini key add/remove/test, model name, Dark / Light / System theme.
 - XP comes only from real actions and is capped per day. Stored in your browser. One missed day never breaks a streak.
 - Test cases are checked against the reference solution when the solution is generated, and hidden tests never leave the server.
-- Not yet: daily challenge, personalized recommendations, backup/export, Supabase.
+- **Projects with several files** (📁 Files, desktop/local mode): explorer, folders, tabs with unsaved markers, rename / move / delete,
+  search across files, ZIP import and export, auto-save, and Run for the whole project (Java packages, C/C++ headers, Python modules,
+  JavaScript `require`). Projects are real folders in `~/ByteRush-Data/projects`, with a **🔀 Git** panel (commit, branches, diff,
+  push / pull with your own git sign-in) and a sandboxed **⌨ Terminal**.
+- **Debugger** (Debug tab, desktop/local mode): breakpoints, step over / into / out, variables, call stack and a **dry-run table**, using
+  each language's real debugger (Python bdb, Node inspector, Java JDI, lldb-dap or gdb for C/C++).
+- **■ Stop** for every run and a time limit in Settings. **🕘 Code history**: automatic and named checkpoints, diff and restore.
+- **✨ AI tab** (your Gemini key): Ask ByteRush, line-anchored review, test-case generator, complexity; optional inline completion.
+  Changes are always shown as a diff before they are applied.
+- **🎓 Learn**: algorithm visualiser (sorts, searches, stack, queue, linked list, BST, BFS/DFS, recursion, N-Queens) and roadmaps.
+- **Progress → Daily & interviews / Analytics**: daily challenge, timed mock interviews, spaced-repetition revision for Notebook
+  questions (🔁 Revise), weak topics from your own results, weekly and monthly numbers. 33 built-in problems whose tests come from
+  reference solutions (`frontend/scripts/challenges/build.py`).
+- **Backup & restore** (Settings): one file with everything except your API key, daily automatic backups in `~/ByteRush-Data/backups`.
+- Not yet: personalized recommendations beyond weak topics, company-tagged questions (no verified data), Supabase.
+
+## Tests
+```
+cd backend  && npm test     # runs every language, projects, data safety, AI routes (fake AI), debugger, git, terminal
+cd frontend && npm test     # pure logic: error kinds, visualiser, zip, learning, browser-state copy
+cd frontend && npm run typecheck && npm run build
+```
 
 ## Sharing it publicly (public mode)
 For a permanent public site use [DEPLOY.md](DEPLOY.md). The notes below are for a temporary link from your own computer.
