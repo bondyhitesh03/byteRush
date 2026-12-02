@@ -7,6 +7,7 @@ import ErrorCoach from './ErrorCoach';
 import SimilarList from './SimilarList';
 import NotesLinkButton from './NotesLinkButton';
 import NoteLinker from './NoteLinker';
+import RevisionControl from './RevisionControl';
 import { ImportPack, SharePack } from './QuestionPack';
 import { formatCode } from '../utils/formatCode';
 import type { PgQuestion } from './PlaygroundQuestion';
@@ -282,6 +283,7 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
             {folders.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label>
           {note && <NotesLinkButton notes={linked} link={{ kind: 'notebook', id: note.id, title: `Q${note.number}: ${note.title}` }} seedBody={`## Question\n\n${note.question.trim().split('\n').map((l) => `> ${l}`).join('\n').slice(0, 1200)}\n\n## My notes\n\n`} onOpen={onOpenNotes} />}
           {note && <NoteLinker link={{ kind: 'notebook', id: note.id, title: `Q${note.number}: ${note.title}` }} linked={linked} onChanged={() => setLinkNonce((n) => n + 1)} onOpenNote={onOpenNote} />}
+          {note && <RevisionControl key={note.id} lang={lang} id={note.id} title={`Q${note.number}: ${note.title}`} />}
         </div>
 
         <label className="nb-label" htmlFor="nb-q">📌 The question</label>

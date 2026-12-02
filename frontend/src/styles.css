@@ -818,3 +818,48 @@ body.splitting iframe, body.splitting .monaco-editor { pointer-events: none; }
 .an-bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 2px; }
 .an-bar span { width: 70%; height: var(--h); min-height: 2px; background: var(--accent); border-radius: 6px 6px 0 0; }
 .an-goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; } .an-goals > div { display: flex; flex-direction: column; gap: 4px; }
+
+.nb-rev { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.nb-rev button:not(.linkbtn) { min-height: 0; padding: 4px 10px; font-size: 13px; }
+
+/* ===== Learn: visualiser and roadmaps ===== */
+.vz-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.vz-top select, .vz-top input { background: var(--surface2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; margin-left: 4px; }
+.vz-top input:not([type]) { width: 230px; font-family: ui-monospace, Menlo, monospace; }
+.vz-main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; margin-top: 8px; }
+.vz-canvas { min-height: 230px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; align-items: center; justify-content: center; overflow: auto; }
+.vz-bars { display: flex; gap: 6px; align-items: flex-end; height: 200px; width: 100%; justify-content: center; }
+.vz-bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; flex: 0 1 42px; gap: 2px; }
+.vz-bar span { width: 100%; height: var(--h); background: color-mix(in srgb, var(--accent) 45%, var(--surface2)); border-radius: 6px 6px 0 0; display: flex; justify-content: center; align-items: flex-start; font: 600 12px ui-monospace, Menlo, monospace; padding-top: 2px; transition: height .25s, background .2s; }
+.vz-bar small { font: 11px ui-monospace, Menlo, monospace; color: var(--muted); } .vz-bar em { font: 600 11px ui-monospace, Menlo, monospace; color: var(--warn); font-style: normal; min-height: 14px; }
+.vz-bar.cmp span, .vz-item.cmp, .vz-node.cmp circle { background: var(--warn); fill: var(--warn); color: #111; }
+.vz-bar.swap span, .vz-item.swap { background: var(--bad); color: #fff; }
+.vz-bar.mid span, .vz-bar.pivot span, .vz-item.mid { background: #c586c0; color: #111; }
+.vz-bar.done span, .vz-item.done, .vz-node.done circle { background: var(--good); fill: var(--good); color: #fff; }
+.vz-bar.found span, .vz-node.found circle { background: #22d3ee; fill: #22d3ee; color: #111; }
+.vz-bar.active span, .vz-item.active, .vz-node.active circle { background: var(--accent); fill: var(--accent); color: var(--accent-fg); }
+.vz-bar.off span { opacity: .25; }
+.vz-list { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font: 600 14px ui-monospace, Menlo, monospace; }
+.vz-list.stack { flex-direction: column; } .vz-list.empty { font-weight: 400; }
+.vz-item-wrap { display: inline-flex; align-items: center; gap: 6px; }
+.vz-item { min-width: 44px; padding: 8px 10px; text-align: center; border: 1px solid var(--line); border-radius: 8px; background: var(--surface2); transition: background .2s; }
+.vz-tag { color: var(--muted); font-size: 12px; font-weight: 400; } .vz-arrow { color: var(--muted); }
+.vz-svg { width: 100%; max-height: 300px; } .vz-edge { stroke: var(--line); stroke-width: 2; } .vz-edge.on { stroke: var(--warn); stroke-width: 3; }
+.vz-node circle { fill: var(--surface2); stroke: var(--accent); stroke-width: 2; transition: fill .2s; } .vz-node text { fill: var(--text); font: 600 13px ui-monospace, Menlo, monospace; }
+.vz-calls { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; } .vz-frame { font: 13px ui-monospace, Menlo, monospace; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; margin: 3px 0; }
+.vz-frame.top { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 15%, transparent); } .vz-done { display: flex; flex-wrap: wrap; }
+.vz-board { display: grid; gap: 0; border: 2px solid var(--line); } .vz-cell { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 22px; background: var(--surface2); }
+.vz-cell.dark { background: color-mix(in srgb, var(--line) 80%, var(--surface2)); } .vz-cell.try { outline: 2px solid var(--good); outline-offset: -2px; } .vz-cell.bad { outline: 2px solid var(--bad); outline-offset: -2px; color: var(--bad); }
+.vz-note { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--hint-bg); border-radius: 8px; min-height: 40px; }
+.vz-ctl { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .vz-ctl button { min-height: 32px; padding: 4px 12px; }
+.vz-legend { margin-top: 6px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .lg { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-left: 6px; }
+.lg-cmp { background: var(--warn); } .lg-swap { background: var(--bad); } .lg-mid { background: #c586c0; } .lg-done { background: var(--good); } .lg-found { background: #22d3ee; }
+.vz-code .seg button { padding: 5px 12px; min-height: 0; }
+.vz-src { margin-top: 8px; max-height: 420px; overflow: auto; padding: 8px 0; }
+.vz-line { padding: 0 10px; white-space: pre; } .vz-line .ln { display: inline-block; width: 26px; color: var(--ln); user-select: none; }
+.vz-line.on { background: color-mix(in srgb, var(--warn) 25%, transparent); box-shadow: inset 3px 0 0 var(--warn); }
+.rm-tracks { flex-wrap: wrap; margin-bottom: 10px; } .rm-tracks button { padding: 6px 12px; }
+.rm-head { display: flex; gap: 10px; align-items: center; margin: 6px 0 10px; } .rm-head .xpbar { flex: 1; }
+.rm-steps { padding-left: 0; list-style: none; } .rm-steps li { border-left: 3px solid var(--line); padding: 6px 12px; margin: 6px 0; } .rm-steps li.done { border-left-color: var(--good); }
+.rm-check { display: flex; gap: 8px; align-items: center; cursor: pointer; } .rm-steps li.done b { color: var(--good); }
+@media (max-width: 900px) { .vz-main { grid-template-columns: 1fr; } }

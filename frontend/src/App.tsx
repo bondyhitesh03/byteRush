@@ -16,6 +16,7 @@ import CodePlayground from './components/CodePlayground';
 import Logo from './components/Logo';
 import LanguageMenu, { type Lang } from './components/LanguageMenu';
 import ProgressPage from './components/ProgressPage';
+import LearnPage from './components/LearnPage';
 import ProgressChip from './components/ProgressChip';
 import Toasts from './components/Toasts';
 import InputPanel from './components/InputPanel';
@@ -64,7 +65,7 @@ const STARTER = `public class Main {
     }
 }
 `;
-type View = 'playground' | 'solver' | 'notebook' | 'notes' | 'practice' | 'progress' | 'settings';
+type View = 'playground' | 'solver' | 'notebook' | 'notes' | 'practice' | 'learn' | 'progress' | 'settings';
 type Panel = 'input' | 'output' | 'analysis' | 'trace' | 'debug' | 'ai';
 
 export default function App() {
@@ -90,10 +91,10 @@ export default function App() {
   const resolvedRef = useRef(resolved); resolvedRef.current = resolved;
   // Shortcuts that work anywhere: ? (this list), Alt+1..6 (tabs), Alt+L (light / dark).
   useEffect(() => {
-    const order: View[] = ['playground', 'solver', 'notebook', 'notes', 'progress', 'settings'];
+    const order: View[] = ['playground', 'solver', 'notebook', 'notes', 'progress', 'settings', 'learn'];
     const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || Boolean(t.closest('.monaco-editor')));
     const k = (e: KeyboardEvent) => {
-      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && /^Digit[1-6]$/.test(e.code)) { e.preventDefault(); const v = order[Number(e.code.slice(5)) - 1]; if (v === 'notes') setNotesTarget(undefined); setView(v); return; }
+      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && /^Digit[1-7]$/.test(e.code)) { e.preventDefault(); const v = order[Number(e.code.slice(5)) - 1]; if (v === 'notes') setNotesTarget(undefined); setView(v); return; }
       if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyL') { e.preventDefault(); setTheme(resolvedRef.current === 'dark' ? 'light' : 'dark'); return; }
       if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target)) { e.preventDefault(); setShowKeys(true); }
     };
@@ -339,7 +340,7 @@ export default function App() {
     <div className="app">
       <header>
         <div className="brand"><span className="logo-wrap"><Logo /><span className="logo">ByteRush</span></span><span className="tag">Learn. Code. Debug. Level Up.</span></div>
-        <nav>{tab('playground', 'Playground')}{tab('solver', 'Questions')}{tab('notebook', 'Notebook')}{tab('notes', 'Notes')}{practice && tab('practice', 'Practice')}{tab('progress', 'Progress')}{tab('settings', 'Settings')}</nav>
+        <nav>{tab('playground', 'Playground')}{tab('solver', 'Questions')}{tab('notebook', 'Notebook')}{tab('notes', 'Notes')}{practice && tab('practice', 'Practice')}{tab('learn', 'Learn')}{tab('progress', 'Progress')}{tab('settings', 'Settings')}</nav>
         <div className="right">
           {focusOn && <FocusTimer onToast={toast} />}
           <ProgressChip streak={streak} streakState={streakState} level={level} dayXp={dayXp} quests={quests} onClick={() => setView('progress')} />
@@ -433,6 +434,7 @@ export default function App() {
           onFinish={practice.localTests ? (r) => onPracticeFinish(practice, r) : undefined}
           extraPanel={practice.source === 'mock' && mockResult ? <MockFeedback result={mockResult} lang={qlang} onOpenSettings={() => setView('settings')} /> : null} />
       )}
+      {view === 'learn' && <LearnPage lang={qlang} onPractice={startPractice} />}
       {view === 'progress' && <ProgressPage progress={progress} today={today} level={level} streak={streak} streakState={streakState} dayXp={dayXp} quests={quests} onPracticeSkill={practiceSkill} onStart={() => setView('solver')} onReset={reset}
         onPractice={startPractice} onOpenNotebook={(id) => { setNbTarget({ id, n: ++targetSeq.current }); setView('notebook'); }} />}
       {view === 'settings' && <SettingsPage theme={theme} onTheme={setTheme} onChanged={() => setKeyTick((t) => t + 1)} onShowShortcuts={() => setShowKeys(true)} />}
