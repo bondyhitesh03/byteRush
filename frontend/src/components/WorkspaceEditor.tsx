@@ -1,4 +1,5 @@
-import { useRef, type ComponentProps } from 'react';
+import { useRef, useState, type ComponentProps } from 'react';
+import ProjectTools from './ProjectTools';
 import type { editor } from 'monaco-editor';
 import CodeEditor from './CodeEditor';
 import ProjectExplorer from './ProjectExplorer';
@@ -13,6 +14,7 @@ export default function WorkspaceEditor({ ws, lang, theme, playgroundCode, edito
   const ed = useRef<editor.IStandaloneCodeEditor | null>(null);
   const pendingReveal = useRef<{ line: number; column: number } | null>(null);
   const p = ws.project;
+  const [tool, setTool] = useState<'terminal' | 'git' | null>(null);
   const dirty = new Set(ws.dirty);
   const reveal = (_path: string, line: number, column: number) => {
     pendingReveal.current = { line, column };
@@ -21,7 +23,7 @@ export default function WorkspaceEditor({ ws, lang, theme, playgroundCode, edito
   return (
     <section className={`editor ${ws.explorer ? 'with-px' : ''}`}>
       <div className="ws">
-        {ws.explorer && <ProjectExplorer ws={ws} lang={lang} playgroundCode={playgroundCode} onReveal={reveal} />}
+        {ws.explorer && <ProjectExplorer ws={ws} lang={lang} playgroundCode={playgroundCode} onReveal={reveal} onTool={(t) => { void ws.saveAll(); setTool(t); }} />}
         <div className="ws-main">
           {p && (
             <div className="ws-tabs" role="tablist" aria-label="Open files">
@@ -40,6 +42,7 @@ export default function WorkspaceEditor({ ws, lang, theme, playgroundCode, edito
             : <div className="ws-editor"><CodeEditor {...editorProps} theme={theme} value={ws.code} onChange={ws.setCode} language={ws.monacoLang} path={ws.modelPath}
                 onSave={p ? () => void ws.saveFile(p.active) : undefined}
                 onEditor={(e, m) => { ed.current = e; editorProps.onEditor?.(e, m); }} /></div>}
+          {p && tool && <ProjectTools project={p.name} tab={tool} onTab={setTool} onClose={() => setTool(null)} onChanged={() => void ws.reloadFromDisk()} />}
         </div>
       </div>
       <SplitHandle />

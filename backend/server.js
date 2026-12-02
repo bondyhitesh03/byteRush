@@ -20,6 +20,8 @@ import projectsRoute from './routes/projects.js';
 import userdataRoute, { autoBackup } from './routes/userdata.js';
 import debugRoute from './routes/debug.js';
 import aiRoute from './routes/ai.js';
+import gitRoute from './routes/git.js';
+import terminalRoute from './routes/terminal.js';
 import { aiConfig } from './services/ai/client.js';
 import { isPublicMode } from './services/publicMode.js';
 import { cleanupOld, isPersistent, storageDriver } from './services/storage.js';
@@ -99,6 +101,8 @@ app.use('/api/projects', projectsRoute);
 app.use('/api/userdata', userdataRoute);
 app.use('/api/debug', debugRoute);
 app.use('/api/ai', aiRoute);
+app.use('/api/git', gitRoute);
+app.use('/api/terminal', terminalRoute);
 app.use('/api', practiceRoute);
 app.use('/api', tutorRoute);
 

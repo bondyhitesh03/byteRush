@@ -383,3 +383,17 @@ export async function recordDryRun(body: { language: string; code?: string; file
   const t = r.data.trace as { steps: DryStep[]; truncated: boolean; output: string; exitCode: number | null; message: string };
   return { ok: true, ...t };
 }
+
+// ---- Git and terminal for projects (desktop / local mode) ----
+export interface GitFile { path: string; index: string; worktree: string }
+export interface GitStatus { available: boolean; message?: string; repo?: boolean; branch?: string; ahead?: number; behind?: number; files?: GitFile[]; branches?: string[]; log?: { hash: string; author: string; when: string; message: string }[]; remote?: string; hasIdentity?: boolean }
+const G = (name: string) => `/api/git/${encodeURIComponent(name)}`;
+export async function gitStatus(name: string): Promise<GitStatus | Fail> { const r = await req('GET', `${G(name)}/status`); return r.ok ? (r.data as unknown as GitStatus) : r; }
+export const gitAction = (name: string, action: 'init' | 'stage' | 'unstage' | 'discard' | 'commit' | 'branch' | 'remote' | 'push' | 'pull', body: Record<string, unknown> = {}) => req('POST', `${G(name)}/${action}`, body);
+export async function gitDiff(name: string, path: string, staged: boolean): Promise<string> { const r = await req('GET', `${G(name)}/diff?path=${encodeURIComponent(path)}${staged ? '&staged=1' : ''}`); return r.ok ? String(r.data.diff ?? '') : ''; }
+export interface TermSupport { available: boolean; sandbox: string; message: string }
+export async function terminalSupport(): Promise<TermSupport | null> { const r = await req('GET', '/api/terminal/support'); return r.ok ? (r.data as unknown as TermSupport) : null; }
+export async function terminalRun(name: string, command: string): Promise<{ ok: true; output: string; exitCode: number | null; timedOut: boolean; truncated: boolean; ms: number } | Fail> {
+  const r = await req('POST', `/api/terminal/${encodeURIComponent(name)}/run`, { command });
+  return r.ok ? { ok: true, output: String(r.data.output ?? ''), exitCode: r.data.exitCode as number | null, timedOut: Boolean(r.data.timedOut), truncated: Boolean(r.data.truncated), ms: Number(r.data.ms) || 0 } : r;
+}

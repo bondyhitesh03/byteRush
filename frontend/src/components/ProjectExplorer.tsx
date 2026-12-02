@@ -47,7 +47,7 @@ const guessMain = (lang: QLang, paths: string[]) => {
 };
 
 // 📁 Files: pick or create a project, then a file tree with new / rename / move / delete, ZIP import and export, and search.
-export default function ProjectExplorer({ ws, lang, playgroundCode, onReveal }: { ws: Workspace; lang: QLang; playgroundCode: string; onReveal: (path: string, line: number, column: number) => void }) {
+export default function ProjectExplorer({ ws, lang, playgroundCode, onReveal, onTool }: { ws: Workspace; lang: QLang; playgroundCode: string; onReveal: (path: string, line: number, column: number) => void; onTool?: (t: 'terminal' | 'git') => void }) {
   const p = ws.project;
   const [closed, setClosed] = useState<Record<string, boolean>>({});
   const [searchOn, setSearchOn] = useState(false);
@@ -148,6 +148,8 @@ export default function ProjectExplorer({ ws, lang, playgroundCode, onReveal }: 
           <button title="Add files from your computer" aria-label="Add files" onClick={() => addIn.current?.click()}>⬆</button>
           <button title="Download the project as .zip" aria-label="Export zip" onClick={exportZip}>⬇ zip</button>
           <button title="Import a .zip as a new project" aria-label="Import zip" onClick={() => zipIn.current?.click()}>⬆ zip</button>
+          {onTool && <button title="Run commands in this project (sandboxed)" aria-label="Terminal" onClick={() => onTool('terminal')}>⌨</button>}
+          {onTool && <button title="Git: commits, branches, push and pull" aria-label="Git" onClick={() => onTool('git')}>🔀 Git</button>}
         </div>
         {searchOn && (
           <div className="px-search">

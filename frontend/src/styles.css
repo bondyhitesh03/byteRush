@@ -863,3 +863,32 @@ body.splitting iframe, body.splitting .monaco-editor { pointer-events: none; }
 .rm-steps { padding-left: 0; list-style: none; } .rm-steps li { border-left: 3px solid var(--line); padding: 6px 12px; margin: 6px 0; } .rm-steps li.done { border-left-color: var(--good); }
 .rm-check { display: flex; gap: 8px; align-items: center; cursor: pointer; } .rm-steps li.done b { color: var(--good); }
 @media (max-width: 900px) { .vz-main { grid-template-columns: 1fr; } }
+
+/* ===== Project tools: terminal and git ===== */
+.ptools { height: 42%; min-height: 180px; display: flex; flex-direction: column; border-top: 1px solid var(--line); background: var(--surface); }
+.ptools-head { display: flex; gap: 2px; align-items: center; padding: 0 8px; border-bottom: 1px solid var(--line); }
+.ptools-x { margin-left: auto; min-height: 0; padding: 2px 8px; }
+.ptools-body { flex: 1; overflow: auto; min-height: 0; }
+.tool-pad { padding: 6px 10px; }
+.term { display: flex; flex-direction: column; height: 100%; }
+.term-out { flex: 1; overflow: auto; padding: 0 10px; font: 12.5px/1.5 ui-monospace, Menlo, monospace; }
+.term-out pre { margin: 2px 0 6px; padding: 6px 8px; } .term-cmd { color: var(--accent); }
+.term-in { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--line); padding: 4px 10px; }
+.term-in input { flex: 1; background: transparent; border: 0; color: var(--text); font: 13px ui-monospace, Menlo, monospace; padding: 6px 0; outline: none; box-shadow: none; }
+.term-prompt { color: var(--good); font: 600 13px ui-monospace, Menlo, monospace; }
+.git-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.git-bar button, .git-file button:not(.linkbtn), .git-remote button { min-height: 0; padding: 3px 10px; font-size: 12.5px; }
+.git-bar select { background: var(--surface2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; font: inherit; }
+.git-remote { display: flex; gap: 6px; margin: 6px 0; } .git-remote input { flex: 1; background: var(--surface2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font: 12px ui-monospace, Menlo, monospace; }
+.git-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 12px; margin-top: 6px; }
+.git-file { display: flex; gap: 6px; align-items: center; font-size: 12.5px; padding: 2px 0; } .git-file .linkbtn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+.git-who input { width: 100%; margin: 3px 0; background: var(--surface2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font: inherit; }
+.git-diff { max-height: 260px; overflow: auto; font: 12px/1.45 ui-monospace, Menlo, monospace; padding: 6px 0; }
+.git-diff div { padding: 0 8px; white-space: pre; } .git-diff .add { background: color-mix(in srgb, var(--good) 18%, transparent); } .git-diff .del { background: color-mix(in srgb, var(--bad) 18%, transparent); } .git-diff .hunk { color: var(--accent); }
+.git-commit { font-size: 12.5px; padding: 2px 0; }
+
+.nb-found { margin: 4px 0 8px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
+.notes-exportall { min-height: 0; padding: 4px 10px; font-size: 12px; margin: 4px 0; width: 100%; }
+
+.feat-table td { padding: 4px 8px; } .feat-table .chip { white-space: nowrap; }
+.chip.feat-offline { color: var(--good); } .chip.feat-internet { color: var(--accent); } .chip.feat-ai { color: var(--warn); }

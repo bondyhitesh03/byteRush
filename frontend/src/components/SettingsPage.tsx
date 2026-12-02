@@ -9,6 +9,26 @@ import { getHealth, quitApp, getSettings, removeKey, saveKey, saveModel, testKey
 import { clearKey, getKey, getModel, KEY_RE, MODEL_RE, setKey as storeKey, setModel as storeModel } from '../utils/clientStore';
 
 const KEY_URL = 'https://aistudio.google.com/app/apikey';
+const FEATURES: [string, 'offline' | 'internet' | 'ai'][] = [
+  ['Run code (Java, Python, C, C++, JavaScript, HTML/CSS), Stop, time limit', 'offline'],
+  ['Projects with several files, ZIP import/export, search', 'offline'],
+  ['Debugger and dry-run table', 'offline'],
+  ['Code history, backups and restore', 'offline'],
+  ['Notebook, Notes, question packs, revision', 'offline'],
+  ['Daily challenge, built-in problems, mock interview tests', 'offline'],
+  ['Algorithm visualiser and roadmaps', 'offline'],
+  ['Progress, XP, streaks, achievements, skill tree, analytics', 'offline'],
+  ['Error Coach: error type, line and concept', 'offline'],
+  ['Formatter, smart suggestions, themes, focus timer', 'offline'],
+  ['Terminal and Git commits / branches (on this computer)', 'offline'],
+  ['Git push and pull', 'internet'],
+  ['Update check', 'internet'],
+  ['Error Coach explanations, hints and fixes', 'ai'],
+  ['Ask ByteRush, AI review, test generator, complexity', 'ai'],
+  ['Inline AI completion', 'ai'],
+  ['Solutions, similar questions, photo scanner, translator', 'ai'],
+  ['Mock interview feedback, Visualize trace, Analyze', 'ai'],
+];
 const done = (ok: boolean, message: string): Promise<ActionResult> => Promise.resolve({ ok, message });
 
 export default function SettingsPage({ theme, onTheme, onChanged, onShowShortcuts }: { theme: Theme; onTheme: (t: Theme) => void; onChanged?: () => void; onShowShortcuts?: () => void }) {
@@ -131,6 +151,14 @@ export default function SettingsPage({ theme, onTheme, onChanged, onShowShortcut
       </div>
       <UpdateSettings />
       <BackupSettings publicMode={publicMode} />
+      <div className="card">
+        <h3>🧭 What needs what</h3>
+        <p className="muted">ByteRush runs on your computer. Most features work with no internet at all.</p>
+        <table className="an-table feat-table"><tbody>
+          {FEATURES.map(([name, need]) => <tr key={name}><td>{name}</td><td><span className={`chip feat-${need}`}>{need === 'offline' ? '✓ Offline' : need === 'internet' ? '🌐 Internet' : '🔑 Gemini key + internet'}</span></td></tr>)}
+        </tbody></table>
+        <p className="muted small">{publicMode ? 'On this website, projects, the debugger, the terminal and Git are not available (they need the desktop app).' : 'Projects, the debugger, the terminal and Git run on this computer only.'}</p>
+      </div>
       {canQuit && (
         <div className="card">
           <h3>⏻ Running in the background</h3>

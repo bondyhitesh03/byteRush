@@ -208,7 +208,7 @@ export function useWorkspace({ lang, code, setCode, enabled }: { lang: QLang; co
     editorKey: project ? `project:${project.name}:${active}` : 'playground',
     modelPath: project ? `byterush/${lang}/${project.name}/${active}` : undefined,
     monacoLang: project ? monacoLangFor(active, LANGS[lang].monaco) : LANGS[lang].monaco,
-    open, close, refreshList, openFile, closeTab, saveFile, saveAll, createFile, createFolder, movePath, removePath, setMain,
+    open, close, refreshList, reloadFromDisk: () => (ref.current ? reload(ref.current.name) : Promise.resolve()), openFile, closeTab, saveFile, saveAll, createFile, createFolder, movePath, removePath, setMain,
     newProject, renameProject, removeProject, importInto, runFiles, errorsFor,
   };
 }

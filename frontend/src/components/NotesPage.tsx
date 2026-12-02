@@ -7,6 +7,8 @@ import Markdown from './Markdown';
 import { formatCode } from '../utils/formatCode';
 import { createMyNote, deleteMyNote, getMyNote, listMyNotes, saveMyNote } from '../services/api';
 import { useRun } from '../hooks/useRun';
+import { downloadViaLink } from '../utils/download';
+import { makeZip } from '../utils/zip';
 import RunButton from './RunButton';
 import { LANGS, starterFor, type QLang } from '../utils/languages';
 import { MAX_TAGS, MAX_TAG_LEN, addTags, tagCounts } from '../utils/noteTags';
@@ -181,10 +183,22 @@ export default function NotesPage({ lang, theme, onRunStatus, target, onOpenLink
     </button>
   );
 
+  // Export as Markdown: the note's text, its tags and its code template in a fenced block.
+  const toMarkdown = (n: { title: string; body: string; code: string; tags: string[] }) => `# ${n.title}\n\n${n.tags.length ? n.tags.map((t) => '#' + t).join(' ') + '\n\n' : ''}${n.body.trim()}\n${n.code.trim() ? `\n## Code\n\n\`\`\`${L.monaco}\n${n.code.trimEnd()}\n\`\`\`\n` : ''}`;
+  const fileName = (t: string) => `${(t || 'note').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'note'}.md`;
+  const exportNote = () => downloadViaLink(fileName(title), toMarkdown({ title: title || 'Untitled note', body, code, tags }), 'text/markdown');
+  const exportAll = async () => {
+    const full = (await Promise.all(list.map((n) => getMyNote(n.id)))).filter((n): n is NonNullable<typeof n> => n !== null);
+    const used = new Set<string>();
+    const files = full.map((n) => { let f = fileName(n.title); for (let i = 2; used.has(f); i++) f = f.replace(/(-\d+)?\.md$/, `-${i}.md`); used.add(f); return { name: `notes-${lang}/${f}`, content: toMarkdown(n) }; });
+    downloadViaLink(`byterush-notes-${lang}.zip`, makeZip(files), 'application/zip');
+  };
+
   return (
     <div className="notes-layout">
       <aside className="notes-index">
         <div className="notes-ihead"><b>📝 Notes</b><button className="primary" onClick={() => void newNote()} disabled={busy}>＋ New</button></div>
+        {list.length > 0 && <button className="notes-exportall" onClick={() => void exportAll()} title="Download every note as Markdown files in a .zip">⬇ Export all notes</button>}
         <input className="notes-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search notes and tags" aria-label="Search notes" />
         {allTags.length > 0 && (
           <div className="tagfilter" role="group" aria-label="Filter by tag">
@@ -215,6 +229,7 @@ export default function NotesPage({ lang, theme, onRunStatus, target, onOpenLink
             <span className={`notes-status ${status}`}>{STATUS_TEXT[status]}</span>
             <button className={`notes-pin ${pinned ? 'on' : ''}`} onClick={togglePin} aria-pressed={pinned} title={pinned ? 'Unpin this note' : 'Pin this note to the top of the list'}>📌 {pinned ? 'Pinned' : 'Pin'}</button>
             <button onClick={() => void saveRef.current()} disabled={status === 'saving'}>💾 Save</button>
+            <button onClick={exportNote} title="Download this note as a Markdown file">⬇ Export</button>
             <button onClick={() => void removeNote()}>🗑 Delete</button>
           </div>
           <div className="notes-tags">

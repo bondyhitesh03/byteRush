@@ -223,6 +223,8 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
     </div>
   );
   const starredItems = list.filter((i) => i.starred);
+  const [search, setSearch] = useState('');
+  const found = search.trim() ? list.filter((i) => `q${i.number} ${i.title}`.toLowerCase().includes(search.trim().toLowerCase().replace(/^#/, ''))) : null;
 
   const highlightLine = tab === 'dry' && trace && traceFor === traceKey ? trace.steps[Math.min(tStep, trace.steps.length - 1)]?.line ?? null : null;
   const tabBtn = (t: Tab, label: string) => <button className={`tab ${tab === t ? 'on' : ''}`} onClick={() => setTab(t)}>{label}</button>;
@@ -235,6 +237,8 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
           <button onClick={() => setPackDialog('share')} disabled={!list.length} title="Save questions as a pack file to send to a friend">📤 Share pack</button>
           <button onClick={() => setPackDialog('import')} title="Add questions from a pack file someone sent you">📥 Import pack</button>
         </div>
+        <input className="notes-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search questions (title or Q number)" aria-label="Search questions" />
+        {found && <div className="nb-found">{found.length ? found.map(item) : <p className="muted small nb-hint">No questions match “{search}”.</p>}</div>}
 
         <div className="nb-fhead star">
           <button className="nb-fbtn" onClick={() => toggleSection('starred')} aria-expanded={!isClosed('starred')}>
