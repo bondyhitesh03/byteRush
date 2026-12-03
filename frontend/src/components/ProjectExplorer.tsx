@@ -47,7 +47,7 @@ const guessMain = (lang: QLang, paths: string[]) => {
 };
 
 // 📁 Files: pick or create a project, then a file tree with new / rename / move / delete, ZIP import and export, and search.
-export default function ProjectExplorer({ ws, lang, playgroundCode, onReveal, onTool }: { ws: Workspace; lang: QLang; playgroundCode: string; onReveal: (path: string, line: number, column: number) => void; onTool?: (t: 'terminal' | 'git') => void }) {
+export default function ProjectExplorer({ ws, lang, playgroundCode, onReveal, onTool, onCollapse }: { ws: Workspace; lang: QLang; playgroundCode: string; onReveal: (path: string, line: number, column: number) => void; onTool?: (t: 'terminal' | 'git') => void; onCollapse?: () => void }) {
   const p = ws.project;
   const [closed, setClosed] = useState<Record<string, boolean>>({});
   const [searchOn, setSearchOn] = useState(false);
@@ -128,6 +128,7 @@ export default function ProjectExplorer({ ws, lang, playgroundCode, onReveal, on
   return (
     <aside className="px" aria-label="Project files">
       <div className="px-head">
+        {onCollapse && <button className="px-collapse" onClick={onCollapse} title="Hide project files" aria-label="Hide project files" aria-expanded={true}>‹</button>}
         <select aria-label="Project" value={p?.name ?? ''} onChange={(e) => { const v = e.target.value; if (v === '__new') void newProject(); else if (v === '') ws.close(); else void (async () => { await ws.saveAll(); await ws.open(v); })(); }}>
           <option value="">Single file (Playground)</option>
           {ws.projects.map((x) => <option key={x.name} value={x.name}>📦 {x.name}</option>)}
@@ -145,11 +146,11 @@ export default function ProjectExplorer({ ws, lang, playgroundCode, onReveal, on
           <button title="New file" aria-label="New file" onClick={() => void newFile()}>📄＋</button>
           <button title="New folder" aria-label="New folder" onClick={() => void newFolder()}>📁＋</button>
           <button title="Search in all files" aria-label="Search in all files" className={searchOn ? 'on' : ''} onClick={() => setSearchOn((s) => !s)}>🔍</button>
-          <button title="Add files from your computer" aria-label="Add files" onClick={() => addIn.current?.click()}>⬆</button>
-          <button title="Download the project as .zip" aria-label="Export zip" onClick={exportZip}>⬇ zip</button>
-          <button title="Import a .zip as a new project" aria-label="Import zip" onClick={() => zipIn.current?.click()}>⬆ zip</button>
+          <button title="Add files from your computer" aria-label="Add files" onClick={() => addIn.current?.click()}>📎</button>
+          <button title="Download the project as .zip" aria-label="Export zip" onClick={exportZip}>⬇.zip</button>
+          <button title="Import a .zip as a new project" aria-label="Import zip" onClick={() => zipIn.current?.click()}>⬆.zip</button>
           {onTool && <button title="Run commands in this project (sandboxed)" aria-label="Terminal" onClick={() => onTool('terminal')}>⌨</button>}
-          {onTool && <button title="Git: commits, branches, push and pull" aria-label="Git" onClick={() => onTool('git')}>🔀 Git</button>}
+          {onTool && <button title="Git: commits, branches, push and pull" aria-label="Git" onClick={() => onTool('git')}>🔀</button>}
         </div>
         {searchOn && (
           <div className="px-search">

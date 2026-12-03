@@ -1,5 +1,6 @@
 import { useRef, useState, type ComponentProps } from 'react';
 import ProjectTools from './ProjectTools';
+import { useHealth } from '../hooks/useHealth';
 import type { editor } from 'monaco-editor';
 import CodeEditor from './CodeEditor';
 import ProjectExplorer from './ProjectExplorer';
@@ -15,6 +16,8 @@ export default function WorkspaceEditor({ ws, lang, theme, playgroundCode, edito
   const pendingReveal = useRef<{ line: number; column: number } | null>(null);
   const p = ws.project;
   const [tool, setTool] = useState<'terminal' | 'git' | null>(null);
+  const health = useHealth();
+  const canProjects = health.loaded && !health.publicMode;
   const dirty = new Set(ws.dirty);
   const reveal = (_path: string, line: number, column: number) => {
     pendingReveal.current = { line, column };
@@ -23,7 +26,11 @@ export default function WorkspaceEditor({ ws, lang, theme, playgroundCode, edito
   return (
     <section className={`editor ${ws.explorer ? 'with-px' : ''}`}>
       <div className="ws">
-        {ws.explorer && <ProjectExplorer ws={ws} lang={lang} playgroundCode={playgroundCode} onReveal={reveal} onTool={(t) => { void ws.saveAll(); setTool(t); }} />}
+        {canProjects && (ws.explorer
+          ? <ProjectExplorer ws={ws} lang={lang} playgroundCode={playgroundCode} onReveal={reveal} onTool={(t) => { void ws.saveAll(); setTool(t); }} onCollapse={() => ws.setExplorer(false)} />
+          : <button className="px-rail" onClick={() => ws.setExplorer(true)} title="Show project files (projects with several files)" aria-label="Show project files" aria-expanded={false}>
+              <span className="px-rail-chev" aria-hidden="true">›</span><span className="px-rail-icon" aria-hidden="true">📁</span><span className="px-rail-text">{p ? p.name : 'Files'}</span>
+            </button>)}
         <div className="ws-main">
           {p && (
             <div className="ws-tabs" role="tablist" aria-label="Open files">

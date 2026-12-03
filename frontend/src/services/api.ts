@@ -26,7 +26,7 @@ export async function quitApp(): Promise<boolean> {
   try { return (await fetch('/api/app/quit', { method: 'POST', headers: { 'x-byterush': 'quit' } })).ok; } catch { return false; }
 }
 
-const OFFLINE = "Can't reach the backend. Is it running on port 3001?";
+const OFFLINE = "Can't reach ByteRush's server. Is ByteRush still running? Try opening it again.";
 
 // The run time limit chosen in Settings → Running code (seconds). The server clamps it.
 export const RUN_LIMIT_PREF = 'byterush-run-limit';

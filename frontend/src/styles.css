@@ -892,3 +892,65 @@ body.splitting iframe, body.splitting .monaco-editor { pointer-events: none; }
 
 .feat-table td { padding: 4px 8px; } .feat-table .chip { white-space: nowrap; }
 .chip.feat-offline { color: var(--good); } .chip.feat-internet { color: var(--accent); } .chip.feat-ai { color: var(--warn); }
+
+/* ===== Tidier Playground side panel (icon + label tools that shrink to icons when narrow) ===== */
+@media (min-width: 801px) { main { grid-template-columns: minmax(0, var(--split-l, 1.4fr)) minmax(380px, var(--split-r, 1fr)); } }
+.side { container-type: inline-size; container-name: side; }
+.actions.split { gap: 10px; padding: 14px 16px 10px; }
+.act-main { gap: 10px; }
+.act-main > button { min-height: 40px; padding: 8px 16px; }
+.act-tools { flex-wrap: nowrap; gap: 4px; margin: 0 -6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.act-tools::-webkit-scrollbar { display: none; }
+.act-tools > button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: none; padding: 5px 10px; }
+.act-tools .ti { font-size: 13px; line-height: 1; min-width: 14px; text-align: center; font-family: ui-monospace, Menlo, monospace; }
+.act-tools > .suggest-toggle { margin-left: auto; flex: none; white-space: nowrap; }
+.act-sep { flex: none; }
+.ptabs { gap: 2px; padding: 0 12px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+.ptabs::-webkit-scrollbar { display: none; }
+.ptabs .tab { flex: none; padding: 10px 12px; white-space: nowrap; }
+.side .out { padding: 16px 18px; }
+@container side (max-width: 600px) {
+  .act-tools .tl { display: none; }
+  .act-tools > button { padding: 6px 9px; }
+  .ptabs .tab { padding: 10px 9px; font-size: 13px; }
+}
+@container side (max-width: 440px) {
+  .act-main > button { padding: 8px 12px; }
+  .side .out { padding: 12px 14px; }
+}
+
+/* ===== Project files: the slim rail that opens them, and the collapse button ===== */
+.px-rail { flex: none; width: 34px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 0; border: 0; border-right: 1px solid var(--line); border-radius: 0; background: var(--surface); color: var(--muted); min-height: 0; cursor: pointer; }
+.px-rail:hover:not(:disabled) { color: var(--text); background: var(--hover); transform: none; border-color: var(--line); }
+.px-rail-chev { font-size: 18px; line-height: 1; color: var(--accent); }
+.px-rail-icon { font-size: 15px; }
+.px-rail-text { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12px; letter-spacing: .06em; max-height: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.px-head { display: flex; gap: 6px; align-items: center; }
+.px-head select { flex: 1; min-width: 0; }
+.px-collapse { min-height: 0; padding: 4px 9px; border-radius: 8px; font-size: 16px; line-height: 1; color: var(--muted); background: transparent; }
+.px-collapse:hover:not(:disabled) { color: var(--text); transform: none; }
+
+/* ===== Header on narrower windows: never wider than the window ===== */
+.brand { flex: none; } .right { flex: none; }
+nav { min-width: 0; overflow-x: auto; scrollbar-width: none; } nav::-webkit-scrollbar { display: none; }
+nav .tab { flex: none; }
+@media (min-width: 801px) and (max-width: 1240px) {
+  header { gap: 10px; padding: 8px 12px; }
+  nav .tab { padding: 8px 9px; }
+  .right { gap: 6px; }
+  .pchip .xpbar, .pchip .qpips { display: none; }
+}
+@media (min-width: 801px) and (max-width: 1060px) {
+  header .iconbtn[aria-label="Keyboard shortcuts"] { display: none; } /* still on ? and in Settings */
+}
+
+/* ===== Project toolbar: one tidy row of icons ===== */
+.px-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 3px; }
+.px-tools::-webkit-scrollbar { display: none; }
+.px-tools button { flex: none; padding: 4px 7px; }
+
+@media (min-width: 801px) and (max-width: 1240px) { .px { width: 200px; } main { grid-template-columns: minmax(0, var(--split-l, 1.4fr)) minmax(340px, var(--split-r, 1fr)); } }
+@container side (max-width: 600px) {
+  .act-tools > button { min-width: 34px; justify-content: center; background: var(--surface2); border-color: var(--line); }
+  .act-tools > button:hover:not(:disabled) { border-color: var(--accent); }
+}

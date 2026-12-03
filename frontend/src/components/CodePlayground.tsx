@@ -12,6 +12,7 @@ import { downloadViaLink } from '../utils/download';
 import { starterFor } from '../utils/languages';
 import type { RunResult } from '../types/run';
 import WorkspaceEditor from './WorkspaceEditor';
+import ToolButton from './ToolButton';
 import CodeHistory, { useAutoCheckpoint } from './CodeHistory';
 import { useWorkspace } from '../hooks/useWorkspace';
 import { useHealth } from '../hooks/useHealth';
@@ -84,14 +85,13 @@ export default function CodePlayground({ lang, theme, onRunStatus, onLive, onOpe
             <RunButton running={running} onRun={run} onStop={stop} label={ws.project ? '▶ Run project' : '▶ Run'} />
           </div>
           <div className="act-tools">
-            {!health.publicMode && <button className={ws.explorer ? 'on' : ''} onClick={() => ws.setExplorer(!ws.explorer)} title="Projects with several files" aria-pressed={ws.explorer}>📁 Files</button>}
-            <button onClick={() => { checkpoint('format'); ws.setCode(formatCode(ws.code, lang)); }} title="Tidy indentation and spacing (Shift+Alt+F)">Format</button>
+            <ToolButton icon="{ }" label="Format" onClick={() => { checkpoint('format'); ws.setCode(formatCode(ws.code, lang)); }} title="Tidy indentation and spacing (Shift+Alt+F)" />
             <TranslateButton lang={lang} code={ws.code} stdin={stdin} onOpen={onOpenTranslated} onOpenSettings={onOpenSettings} />
-            <button onClick={() => setShowHistory(true)} title="Checkpoints of this file: compare and restore">🕘 History</button>
-            <button onClick={() => downloadViaLink(fileName, ws.code, spec.mime)} title={`Download this file as ${fileName}`}>Download</button>
+            <ToolButton icon="🕘" label="History" onClick={() => setShowHistory(true)} title="Checkpoints of this file: compare and restore" />
+            <ToolButton icon="⬇" label="Download" onClick={() => downloadViaLink(fileName, ws.code, spec.mime)} title={`Download this file as ${fileName}`} />
             <span className="act-sep" aria-hidden="true" />
-            <button onClick={() => setResult(null)}>Clear output</button>
-            {!ws.project && <button onClick={() => { checkpoint('restore'); setCode(spec.starter); setResult(null); }} title="Go back to the starting template (Undo or 🕘 History brings your code back)">Clear</button>}
+            <ToolButton icon="⌫" label="Clear output" onClick={() => setResult(null)} disabled={!result} />
+            {!ws.project && <ToolButton icon="↺" label="Clear" onClick={() => { checkpoint('restore'); setCode(spec.starter); setResult(null); }} title="Go back to the starting template (Undo or 🕘 History brings your code back)" />}
             <SuggestToggle />
           </div>
         </div>

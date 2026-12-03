@@ -63,7 +63,7 @@ export default function SettingsPage({ theme, onTheme, onChanged, onShowShortcut
 
   const load = async () => {
     const r = await getSettings();
-    if (r) { setS(r); setModel(r.publicMode ? getModel() : r.model); } else setMsg({ ok: false, message: "Can't reach the backend. Is it running on port 3001?" });
+    if (r) { setS(r); setModel(r.publicMode ? getModel() : r.model); } else setMsg({ ok: false, message: "Can't reach ByteRush's server. Is ByteRush still running? Try opening it again." });
   };
   useEffect(() => { void load(); }, []);
 
