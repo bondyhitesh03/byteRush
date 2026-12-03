@@ -47,16 +47,16 @@
       <h2>ByteRush docs</h2>
       <p class="lede">Everything you need to install ByteRush, know what it needs, keep your work safe, and fix things when they go wrong.</p>
       <div class="toc mono">
-        <a href="#next">Coming next</a><a href="#offline">What needs what</a><a href="#requirements">Requirements</a><a href="#safety">How code is run</a><a href="#data">Your data and backups</a><a href="#troubleshooting">Troubleshooting</a><a href="#history">Version history</a><a href="#report">Report a bug</a>
+        <a href="#next">New in 1.1</a><a href="#offline">What needs what</a><a href="#requirements">Requirements</a><a href="#safety">How code is run</a><a href="#data">Your data and backups</a><a href="#troubleshooting">Troubleshooting</a><a href="#history">Version history</a><a href="#report">Report a bug</a>
       </div>
     </div>
   </section>
 
   <section class="chapter" id="next">
     <div class="ch-head">
-      <p class="prompt mono">$ git log --not-released-yet</p>
-      <h2>Coming in the next version</h2>
-      <p class="lede">These features are finished in ByteRush's source code but <b>not in version 1.0.3</b>. They arrive with the next release; this page will say when.</p>
+      <p class="prompt mono">$ byterush --whats-new 1.1</p>
+      <h2>New in version 1.1</h2>
+      <p class="lede">What arrived in version 1.1, in short. The <a href="index.html#new">home page</a> shows each one recorded from the real app.</p>
     </div>
     <div class="priv">
       <div class="priv-col">
@@ -109,8 +109,8 @@
       <tr><th>Python</th><td>Python 3 on your computer: <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a>, or Apple's Command Line Tools on a Mac.</td></tr>
       <tr><th>C and C++</th><td>A compiler. Mac: open Terminal and run <code>xcode-select --install</code>. Windows: a GCC build such as <code>winget install BrechtSanders.WinLibs.POSIX.UCRT</code>.</td></tr>
       <tr><th>JavaScript</th><td>Nothing to install.</td></tr>
-      <tr><th>Debugger <span class="feat-tag">(next version)</span></th><td>Python, JavaScript and Java work with the above. C and C++ use lldb (included in Apple's Command Line Tools) or gdb 14 or newer. Tested on macOS; Windows and Linux are untested.</td></tr>
-      <tr><th>Git <span class="feat-tag">(next version)</span></th><td>Git on your computer (Mac: <code>xcode-select --install</code>; Windows: <a href="https://git-scm.com/downloads" target="_blank" rel="noopener">git-scm.com</a>). Push and pull use your own SSH key or GitHub sign-in.</td></tr>
+      <tr><th>Debugger</th><td>Python, JavaScript and Java work with the above. C and C++ use lldb (included in Apple's Command Line Tools) or gdb 14 or newer. Tested on macOS; Windows and Linux are untested.</td></tr>
+      <tr><th>Git</th><td>Git on your computer (Mac: <code>xcode-select --install</code>; Windows: <a href="https://git-scm.com/downloads" target="_blank" rel="noopener">git-scm.com</a>). Push and pull use your own SSH key or GitHub sign-in.</td></tr>
       <tr><th>AI features</th><td>A free Gemini API key from <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>, and internet.</td></tr>
     </table>
   </section>
@@ -151,9 +151,9 @@
       <p class="lede">Questions, notebook, notes and settings live in the <code>ByteRush-Data</code> folder in your home folder. Updating or reinstalling ByteRush never touches it. XP, streaks and preferences are kept in the app's own storage.</p>
     </div>
     <div class="faq">
-      <details><summary>How do I back up everything? <span class="feat-tag">(next version)</span></summary><p>Settings → Backup &amp; restore → Download backup. You get one file with every language's questions, notebook, notes, code history, projects, progress and settings. Your API key is never included.</p></details>
-      <details><summary>Are there automatic backups? <span class="feat-tag">(next version)</span></summary><p>Yes. Once a day ByteRush saves a copy in <code>ByteRush-Data/backups</code> and keeps a week of them. A copy is also saved just before every restore, so a restore can be undone.</p></details>
-      <details><summary>How do I move to a new computer?</summary><p>In the current version, copy the <code>ByteRush-Data</code> folder to the new computer's home folder. In the next version, download a backup and restore it on the new computer.</p></details>
+      <details><summary>How do I back up everything?</summary><p>Settings → Backup &amp; restore → Download backup. You get one file with every language's questions, notebook, notes, code history, projects, progress and settings. Your API key is never included.</p></details>
+      <details><summary>Are there automatic backups?</summary><p>Yes. Once a day ByteRush saves a copy in <code>ByteRush-Data/backups</code> and keeps a week of them. A copy is also saved just before every restore, so a restore can be undone.</p></details>
+      <details><summary>How do I move to a new computer?</summary><p>Download a backup (Settings → Backup &amp; restore) and restore it on the new computer, or copy the whole <code>ByteRush-Data</code> folder to the new computer's home folder.</p></details>
     </div>
   </section>
 
@@ -165,13 +165,13 @@
     <div class="faq">
       <details><summary>“ByteRush can't be opened” (Mac) or “Windows protected your PC”</summary><p>The app isn't signed yet. Follow the <a href="index.html#install">install steps</a>: on a Mac, right-click the app and choose Open; on Windows, choose More info → Run anyway.</p></details>
       <details><summary>“RUNNER UNAVAILABLE” or “… isn't installed on this computer yet”</summary><p>That language's tools are missing. See <a href="#requirements">System requirements</a>, install them, then restart ByteRush. Java never needs this; it is built in.</p></details>
-      <details><summary>C or C++ fails to compile with “posix_spawn failed: Resource temporarily unavailable”</summary><p>In version 1.0.3, a safety limit on the number of processes counted every process on your computer, so a busy computer couldn't compile C or C++. The next version fixes this. Until then, closing other apps can help.</p></details>
-      <details><summary>“Stopped after 5s (the time limit)”</summary><p>Your program didn't finish in time: usually a loop that never ends, or a program waiting for input that isn't in the Input tab. Add the input, check your loop conditions, or raise the limit in Settings → Running code (next version).</p></details>
+      <details><summary>C or C++ fails to compile with “posix_spawn failed: Resource temporarily unavailable”</summary><p>In version 1.0.3, a safety limit on the number of processes counted every process on your computer, so a busy computer couldn't compile C or C++. Version 1.1 fixes this: update ByteRush.</p></details>
+      <details><summary>“Stopped after 5s (the time limit)”</summary><p>Your program didn't finish in time: usually a loop that never ends, or a program waiting for input that isn't in the Input tab. Add the input, check your loop conditions, or raise the limit in Settings → Running code.</p></details>
       <details><summary>My program says it is waiting for input, or ends with NoSuchElementException / EOFError</summary><p>Type what your program reads into the <b>Input</b> tab before you press Run. Put each value on its own line or separate values with spaces.</p></details>
       <details><summary>AI says the key was rejected, or the free limit is used up</summary><p>Open Settings → API key. A rejected key means it was mistyped, deleted or expired: paste a new one from Google AI Studio and press Test key. A used-up limit resets after a minute (per-minute limit) or by the next day (daily limit).</p></details>
-      <details><summary>The C/C++ debugger asks for permission, or won't start <span class="feat-tag">(next version)</span></summary><p>On a Mac, the debugger comes with Apple's Command Line Tools (<code>xcode-select --install</code>). The first time, macOS may ask to allow developer tools to control another process; allow it. Python, JavaScript and Java debugging don't need this.</p></details>
-      <details><summary>Git push or pull says it couldn't sign in <span class="feat-tag">(next version)</span></summary><p>ByteRush uses your own git setup and never asks for your password. Add an SSH key to GitHub, or sign in once with the GitHub CLI (<code>gh auth login</code>) or a git credential helper, then try again.</p></details>
-      <details><summary>My XP or settings seem to have disappeared</summary><p>Your questions, notebook and notes are safe in <code>ByteRush-Data</code>. In the next version, XP and settings are also copied there automatically and come back on their own; you can also restore a backup.</p></details>
+      <details><summary>The C/C++ debugger asks for permission, or won't start</summary><p>On a Mac, the debugger comes with Apple's Command Line Tools (<code>xcode-select --install</code>). The first time, macOS may ask to allow developer tools to control another process; allow it. Python, JavaScript and Java debugging don't need this.</p></details>
+      <details><summary>Git push or pull says it couldn't sign in</summary><p>ByteRush uses your own git setup and never asks for your password. Add an SSH key to GitHub, or sign in once with the GitHub CLI (<code>gh auth login</code>) or a git credential helper, then try again.</p></details>
+      <details><summary>My XP or settings seem to have disappeared</summary><p>Your questions, notebook and notes are safe in <code>ByteRush-Data</code>. From version 1.1, XP and settings are also copied there automatically and come back on their own; you can also restore a backup.</p></details>
       <details><summary>Where are the logs?</summary><p>In <code>ByteRush-Data/byterush.log</code>. Attach the last lines when you report a bug (check them for anything private first).</p></details>
     </div>
   </section>

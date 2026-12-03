@@ -17,17 +17,13 @@ the file is here and listed in `manifest.json`:
 { "recordings": ["<file>.mp4"] }
 ```
 
-## Still to capture (features in the next version)
+## Version 1.1 media
 
-The docs page (`docs.html`) describes these in text only. Before announcing the release, record real screenshots at the
-same 2400 px width as the rest and add them to `index.html` / `docs.html`:
+Recorded from the real app (the updated ByteRush, on a separate demo data folder) by driving a real ByteRush window in
+Electron with real clicks and key presses: photos with Electron's own page capture at 2x (2400 x 1500 WebP), videos
+with Chromium's recorder, re-encoded to standard H.264 MP4 with macOS `avconvert`.
 
-- Playground with 📁 Files open: a Java project with packages, tabs, and the project running
-- Debug tab paused at a breakpoint (variables tree, call stack, highlighted line), and a dry-run table
-- 🕘 Code history with the side-by-side diff
-- ✨ AI tab: Ask with a reviewed change (diff dialog), Review squiggles, Tests with pass/fail
-- Error Coach showing the error type, line and concept
-- Learn: the visualiser mid-sort with the code line highlighted; a roadmap
-- Progress → Daily & interviews (daily challenge, mock interview timer) and Analytics
-- The Git and Terminal panel under a project
-- Settings → Backup & restore and "What needs what"
+- `projects`, `debugger`, `visualiser`, `ai-ask`: `.mp4` with a `-poster.jpg` (1600 x 1000)
+- `ai-ask.mp4`, `ai-review.webp`, `ai-tests.webp`: real Gemini answers, fetched with a Gemini key while recording
+- photos: `projects`, `git`, `terminal`, `debugger`, `dryrun`, `coach-kind`, `ai-review`, `ai-tests`, `practice-hub`,
+  `mock-interview`, `visualiser`, `roadmap`, `history`, `backup` (`.webp`)
