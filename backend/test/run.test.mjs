@@ -36,6 +36,7 @@ for (const [lang, p] of Object.entries(PROGRAMS)) {
   test(`${lang}: runtime error`, { skip: !TOOLS[lang] && 'tool missing' }, async () => {
     const r = await run({ language: lang, code: p.crash });
     assert.equal(r.status, 'runtime_error', JSON.stringify(r));
+    assert.doesNotMatch(r.stderr, /\/private|\/var\/folders|byterush-[a-z0-9]{6}/i, 'no temp folder paths in tracebacks');
   });
   test(`${lang}: infinite loop hits the time limit`, { skip: !TOOLS[lang] && 'tool missing' }, async () => {
     const t0 = Date.now();

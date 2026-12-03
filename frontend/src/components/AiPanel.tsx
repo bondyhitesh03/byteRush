@@ -20,7 +20,7 @@ interface Props {
   onOpenSettings: () => void;
   showComplexity?: boolean;
 }
-type Msg = { role: 'user' | 'assistant'; text: string; code?: string; newFile?: string; error?: boolean };
+type Msg = { role: 'user' | 'assistant'; text: string; code?: string; newFile?: string; error?: boolean; applied?: boolean };
 const KEY_CODES = ['quota', 'invalid_key', 'no_key', 'model'];
 const norm = (s: string) => s.replace(/\r/g, '').split('\n').map((l) => l.trimEnd()).join('\n').trim();
 const QUICK: { mode: AskMode; label: string; ask: string }[] = [
@@ -46,10 +46,12 @@ export default function AiPanel(p: Props) {
           <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t as typeof tab)}>{{ ask: 'Ask', review: 'Review', tests: 'Tests', complexity: 'Complexity' }[t]}</button>
         ))}
       </div>
-      {tab === 'ask' && <Ask {...p} />}
-      {tab === 'review' && <Review {...p} />}
-      {tab === 'tests' && <Tests {...p} />}
-      {tab === 'complexity' && <Complexity {...p} />}
+      <div className={`ai-body ${tab}`}>
+        {tab === 'ask' && <Ask {...p} />}
+        {tab === 'review' && <Review {...p} />}
+        {tab === 'tests' && <Tests {...p} />}
+        {tab === 'complexity' && <Complexity {...p} />}
+      </div>
       <p className="muted small ai-foot">AI answers can be wrong. Needs internet and your Gemini key; each action is one AI request.</p>
     </div>
   );
@@ -66,6 +68,7 @@ function Ask({ lang, code, file, files, theme, monacoLang, getSelection, onApply
   const ac = useRef<AbortController | null>(null);
   const end = useRef<HTMLDivElement>(null);
 
+  const markApplied = (m: Msg) => setMsgs((all) => all.map((x) => (x === m ? { ...x, applied: true } : x)));
   const send = async (mode: AskMode, text: string) => {
     if (busy) return;
     const selection = getSelection();
@@ -93,7 +96,8 @@ function Ask({ lang, code, file, files, theme, monacoLang, getSelection, onApply
         {msgs.map((m, i) => (
           <div key={i} className={`ai-msg ${m.role} ${m.error ? 'error' : ''}`}>
             {m.role === 'user' ? <p>{m.text}</p> : m.error ? <AiError msg={m.text} code={errCode} onOpenSettings={onOpenSettings} /> : <Markdown text={m.text} lang={lang} />}
-            {m.code && (() => { const st = diffStats(m.newFile ? '' : code, m.code); return <button className="primary" onClick={() => setReview(m)}>{m.newFile ? `👀 Review new file ${m.newFile}` : `👀 Review the change (+${st.added} −${st.removed})`}</button>; })()}
+            {m.code && (m.applied ? <p className="ok small">✓ Applied to {m.newFile ?? file}. 🕘 History has your previous version.</p>
+              : (() => { const st = diffStats(m.newFile ? '' : code, m.code); return <button className="primary" onClick={() => setReview(m)}>{m.newFile ? `👀 Review new file ${m.newFile}` : `👀 Review the change (+${st.added} −${st.removed})`}</button>; })())}
           </div>
         ))}
         {busy && <div className="ai-msg assistant"><div className="skel w80" /><div className="skel w60" /><button onClick={() => ac.current?.abort()}>Cancel</button></div>}
@@ -114,8 +118,8 @@ function Ask({ lang, code, file, files, theme, monacoLang, getSelection, onApply
           <DiffView original={review.newFile ? '' : code} modified={review.code} language={monacoLang} theme={theme} labels={[review.newFile ? '(new file)' : 'your code now', 'suggested by AI']} height="56vh" />
           <div className="row">
             {review.newFile && onNewFile
-              ? <button className="primary" onClick={() => void onNewFile(review.newFile!, review.code!).then((ok) => ok && setReview(null))}>Create {review.newFile}</button>
-              : <button className="primary" onClick={() => { onApply(review.code!); setReview(null); }}>✓ Apply to {file}</button>}
+              ? <button className="primary" onClick={() => void onNewFile(review.newFile!, review.code!).then((ok) => { if (ok) { markApplied(review); setReview(null); } })}>Create {review.newFile}</button>
+              : <button className="primary" onClick={() => { onApply(review.code!); markApplied(review); setReview(null); }}>✓ Apply to {file}</button>}
             <button onClick={() => { void navigator.clipboard?.writeText(review.code!); }}>Copy</button>
             <button onClick={() => setReview(null)}>Discard</button>
           </div>

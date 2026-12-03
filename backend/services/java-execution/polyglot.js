@@ -107,7 +107,8 @@ async function prepare(lang, source, opts, docker) {
 }
 const runLimit = (opts) => (opts?.timeoutMs > 0 ? opts.timeoutMs : RUN_TIMEOUT());
 // Error messages mention the throw-away folder (/private/var/folders/.../byterush-x1y2/main.py): show just "main.py".
-const tidy = (r, dir) => { if (r && typeof r.stderr === 'string') r.stderr = r.stderr.split(dir + path.sep).join('').split('/work/').join(''); return r; };
+// On macOS the temp folder has two names (/var/... and /private/var/...): strip both, the longer one first.
+const tidy = (r, dir) => { if (r && typeof r.stderr === 'string') { for (const d of [`/private${dir}`, dir]) r.stderr = r.stderr.split(d + path.sep).join(''); r.stderr = r.stderr.split('/work/').join(''); } return r; };
 const compileErrors = (lang, r, w) => (w.multi ? { status: 'compile_error', stderr: r.stderr, errors: parseCompilerErrors(r.stderr, false), timeMs: r.ms } : compileResult(lang, r, w.names));
 
 // ---------- local mode ----------
