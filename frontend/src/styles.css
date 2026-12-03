@@ -909,7 +909,7 @@ body.splitting iframe, body.splitting .monaco-editor { pointer-events: none; }
 .ptabs::-webkit-scrollbar { display: none; }
 .ptabs .tab { flex: none; padding: 10px 12px; white-space: nowrap; }
 .side .out { padding: 16px 18px; }
-@container side (max-width: 600px) {
+@container side (max-width: 780px) {
   .act-tools .tl { display: none; }
   .act-tools > button { padding: 6px 9px; }
   .ptabs .tab { padding: 10px 9px; font-size: 13px; }
@@ -934,7 +934,8 @@ body.splitting iframe, body.splitting .monaco-editor { pointer-events: none; }
 .brand { flex: none; } .right { flex: none; }
 nav { min-width: 0; overflow-x: auto; scrollbar-width: none; } nav::-webkit-scrollbar { display: none; }
 nav .tab { flex: none; }
-@media (min-width: 801px) and (max-width: 1240px) {
+@media (min-width: 801px) and (max-width: 1440px) {
+  .tag { display: none; }
   header { gap: 10px; padding: 8px 12px; }
   nav .tab { padding: 8px 9px; }
   .right { gap: 6px; }
@@ -950,7 +951,12 @@ nav .tab { flex: none; }
 .px-tools button { flex: none; padding: 4px 7px; }
 
 @media (min-width: 801px) and (max-width: 1240px) { .px { width: 200px; } main { grid-template-columns: minmax(0, var(--split-l, 1.4fr)) minmax(340px, var(--split-r, 1fr)); } }
-@container side (max-width: 600px) {
+@container side (max-width: 780px) {
   .act-tools > button { min-width: 34px; justify-content: center; background: var(--surface2); border-color: var(--line); }
   .act-tools > button:hover:not(:disabled) { border-color: var(--accent); }
 }
+
+/* The tool row must never make the side panel wider than its column (it scrolls inside instead). */
+.side, .actions.split, .act-tools, .ptabs { min-width: 0; max-width: 100%; }
+.actions.split { flex-wrap: nowrap; }
+.act-tools { margin: 0; }
