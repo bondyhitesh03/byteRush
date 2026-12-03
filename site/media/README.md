@@ -16,3 +16,14 @@ the file is here and listed in `manifest.json`:
 ```json
 { "recordings": ["<file>.mp4"] }
 ```
+
+## Version 1.1 media
+
+Recorded from the real app (the updated ByteRush, on a separate demo data folder) by driving a real ByteRush window in
+Electron with real clicks and key presses: photos with Electron's own page capture at 2x (2400 x 1500 WebP), videos
+with Chromium's recorder, re-encoded to standard H.264 MP4 with macOS `avconvert`.
+
+- `projects`, `debugger`, `visualiser`, `ai-ask`: `.mp4` with a `-poster.jpg` (1600 x 1000)
+- `ai-ask.mp4`, `ai-review.webp`, `ai-tests.webp`: real Gemini answers, fetched with a Gemini key while recording
+- photos: `projects`, `git`, `terminal`, `debugger`, `dryrun`, `coach-kind`, `ai-review`, `ai-tests`, `practice-hub`,
+  `mock-interview`, `visualiser`, `roadmap`, `history`, `backup` (`.webp`)

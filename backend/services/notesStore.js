@@ -1,7 +1,7 @@
 // "Notes": a title, some text (Markdown), a code template, tags, a pin and an optional link to a question per note.
 // Same storage as the notebook (one document per owner and language).
 import { randomUUID } from 'node:crypto';
-import { readDoc, writeDoc } from './storage.js';
+import { locked, readDoc, writeDoc } from './storage.js';
 
 const KIND = 'notes';
 export const MAX_NOTES = 300;
@@ -55,7 +55,7 @@ export function cleanFields(f) {
   return { fields: out };
 }
 
-export async function createNote(scope, f) {
+async function createNote_(scope, f) {
   const c = cleanFields(f); if (c.error) return c;
   const items = await load(scope);
   if (items.length >= MAX_NOTES) return { error: `You can keep up to ${MAX_NOTES} notes. Delete some to add more.`, status: 409 };
@@ -64,7 +64,7 @@ export async function createNote(scope, f) {
   await save(scope, [note, ...items]);
   return { note };
 }
-export async function updateNote(scope, id, f) {
+async function updateNote_(scope, id, f) {
   const c = cleanFields(f); if (c.error) return c;
   const items = await load(scope);
   const i = items.findIndex((n) => n.id === id);
@@ -77,9 +77,12 @@ export async function updateNote(scope, id, f) {
   items[i] = note; await save(scope, items);
   return { note };
 }
-export async function deleteNote(scope, id) {
+async function deleteNote_(scope, id) {
   const items = await load(scope);
   const next = items.filter((n) => n.id !== id);
   if (next.length === items.length) return false;
   await save(scope, next); return true;
 }
+export const createNote = locked(KIND, createNote_);
+export const updateNote = locked(KIND, updateNote_);
+export const deleteNote = locked(KIND, deleteNote_);

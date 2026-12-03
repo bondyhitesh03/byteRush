@@ -44,3 +44,41 @@ export function makeZip(files: { name: string; content: string }[], now: Date = 
   for (const p of all) { out.set(p, pos); pos += p.length; }
   return out;
 }
+
+// Reads a .zip file (stored or deflate-compressed entries, which covers zips made by Finder, Windows, GitHub and editors).
+// Uses the browser's own DecompressionStream, so no extra library is needed. Folders and very large files are skipped.
+export interface ZipEntry { name: string; data: Uint8Array }
+async function inflateRaw(data: Uint8Array): Promise<Uint8Array> {
+  const ds = new DecompressionStream('deflate-raw');
+  const stream = new Blob([data as BlobPart]).stream().pipeThrough(ds);
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+export async function readZip(buf: ArrayBuffer, maxEntries = 400, maxBytes = 8_000_000): Promise<ZipEntry[]> {
+  const b = new Uint8Array(buf);
+  const v = new DataView(buf);
+  // Find the end-of-central-directory record (last 64 KB of the file).
+  let eocd = -1;
+  for (let i = b.length - 22; i >= Math.max(0, b.length - 65_557); i--) if (v.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("That file isn't a valid .zip archive.");
+  const count = v.getUint16(eocd + 10, true);
+  let p = v.getUint32(eocd + 16, true);
+  const out: ZipEntry[] = []; let total = 0;
+  const td = new TextDecoder();
+  for (let n = 0; n < count && n < maxEntries; n++) {
+    if (v.getUint32(p, true) !== 0x02014b50) throw new Error('This .zip archive is damaged.');
+    const method = v.getUint16(p + 10, true);
+    const csize = v.getUint32(p + 20, true); const usize = v.getUint32(p + 24, true);
+    const nlen = v.getUint16(p + 28, true); const xlen = v.getUint16(p + 30, true); const clen = v.getUint16(p + 32, true);
+    const lho = v.getUint32(p + 42, true);
+    const name = td.decode(b.subarray(p + 46, p + 46 + nlen));
+    p += 46 + nlen + xlen + clen;
+    if (name.endsWith('/') || usize > 2_000_000) continue;
+    if ((total += usize) > maxBytes) throw new Error('That archive is too big to import (8 MB of files max).');
+    const start = lho + 30 + v.getUint16(lho + 26, true) + v.getUint16(lho + 28, true);
+    const raw = b.subarray(start, start + csize);
+    if (method === 0) out.push({ name, data: raw.slice() });
+    else if (method === 8) out.push({ name, data: await inflateRaw(raw) });
+    // other methods (rare) are skipped
+  }
+  return out;
+}

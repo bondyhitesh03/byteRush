@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ByteRush docs · requirements, troubleshooting, safety</title>
+<meta name="description" content="How to use ByteRush: system requirements, what works offline, how your code is run safely, troubleshooting, and how to report a bug.">
+<meta name="theme-color" content="#060812">
+<link rel="icon" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600;800&family=Unbounded:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=__V__">
+<style>
+  /* Docs page only: a plain reading layout using the site's own colours and type. */
+  .docs .chapter { padding: 12vh var(--pad) 6vh; }
+  .docs .ch-head { margin-bottom: 4vh; max-width: 760px; }
+  .docs .toc { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 18px; }
+  .docs .toc a { color: var(--ion); }
+  .docs .feat-tag { font-size: .8em; opacity: .8; }
+  .docs table { border-collapse: collapse; width: 100%; max-width: 980px; }
+  .docs td, .docs th { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  .docs code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .92em; }
+</style>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to the docs</a>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="nav-brand" href="index.html" aria-label="ByteRush home"><img src="logo-mark.png" alt="" width="28" height="28"><span>ByteRush</span></a>
+  <nav aria-label="Main">
+    <a href="index.html#playground">Features</a>
+    <a href="#requirements">Requirements</a>
+    <a href="#troubleshooting">Troubleshooting</a>
+    <a href="#safety">Safety</a>
+    <a href="#report">Report a bug</a>
+  </nav>
+  <div class="nav-end"><a class="btn btn-small" href="index.html#download"><span>Download</span></a></div>
+</header>
+
+<main id="main">
+  <section class="chapter">
+    <div class="ch-head">
+      <p class="prompt mono">$ byterush --docs</p>
+      <h2>ByteRush docs</h2>
+      <p class="lede">Everything you need to install ByteRush, know what it needs, keep your work safe, and fix things when they go wrong.</p>
+      <div class="toc mono">
+        <a href="#next">New in 1.1</a><a href="#offline">What needs what</a><a href="#requirements">Requirements</a><a href="#safety">How code is run</a><a href="#data">Your data and backups</a><a href="#troubleshooting">Troubleshooting</a><a href="#history">Version history</a><a href="#report">Report a bug</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="next">
+    <div class="ch-head">
+      <p class="prompt mono">$ byterush --whats-new 1.1</p>
+      <h2>New in version 1.1</h2>
+      <p class="lede">What arrived in version 1.1, in short. The <a href="index.html#new">home page</a> shows each one recorded from the real app.</p>
+    </div>
+    <div class="priv">
+      <div class="priv-col">
+        <h3><span class="dot dot-local"></span>Write and run</h3>
+        <dl>
+          <div><dt>Projects with several files</dt><dd>A file explorer with folders, tabs (● marks unsaved files), rename, move, delete, search across files, ZIP import and export, and auto-save. Run the whole project in Java (packages), C, C++ (headers), Python (modules) and JavaScript (require). Projects are real folders in <code>ByteRush-Data/projects</code>.</dd></div>
+          <div><dt>A real debugger</dt><dd>Click left of a line number to set a breakpoint, then step over, into and out, see every variable (lists, arrays and objects open up), the call stack and the output as it happens. It uses each language's own debugger: Python's bdb, Node's inspector, Java's JDI, and lldb or gdb for C and C++. No guessing.</dd></div>
+          <div><dt>Dry-run tables</dt><dd>The debugger runs your program line by line and records a table of lines, variables (changes highlighted), function calls and output.</dd></div>
+          <div><dt>Stop button and time limit</dt><dd>Run turns into Stop while a program runs. Choose the time limit in Settings.</dd></div>
+          <div><dt>Code history</dt><dd>Automatic checkpoints before every run and every two minutes while you type, named checkpoints, a side-by-side diff and one-click restore.</dd></div>
+          <div><dt>Editor settings</dt><dd>Minimap, word wrap, font size, sticky scroll, coloured brackets, a resizable editor, and the command palette (F1).</dd></div>
+          <div><dt>Git and a terminal</dt><dd>For projects: commit, branches, diffs, and push / pull with your own GitHub sign-in. The terminal runs commands in the project folder inside a sandbox.</dd></div>
+        </dl>
+      </div>
+      <div class="priv-col">
+        <h3><span class="dot dot-online"></span>Learn and practise</h3>
+        <dl>
+          <div><dt>Algorithm visualiser</dt><dd>Sorting, searching, stacks, queues, linked lists, trees, BFS and DFS, recursion and backtracking, step by step, with the real code in Python, Java and C/C++ highlighted line by line. Offline.</dd></div>
+          <div><dt>Roadmaps</dt><dd>Step-by-step paths for Python, Java, C, C++, JavaScript, data structures and algorithms, and the web.</dd></div>
+          <div><dt>Daily challenge, mock interviews, revision</dt><dd>Built-in problems with tests checked against reference solutions; a daily challenge with its own streak; timed interviews; spaced repetition (1, 3, 7 and 14 days) for your Notebook questions; weak topics worked out from your own results.</dd></div>
+          <div><dt>AI on your code <span class="feat-tag">(your Gemini key)</span></dt><dd>Ask ByteRush about your code, a line-by-line review, generated test cases you can run, complexity estimates, and optional inline completion. Every change is shown as a diff first; nothing is applied until you press Apply.</dd></div>
+          <div><dt>A smarter Error Coach</dt><dd>It names the kind of error (syntax, compile, runtime, crash, time limit), jumps to the exact line and explains the idea behind it, without AI. The AI explanation, hints and fix are still there, and a fix can now be applied after you review it.</dd></div>
+          <div><dt>Backups</dt><dd>One file with everything (never your API key), plus daily automatic backups. See <a href="#data">Your data</a>.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="offline">
+    <div class="ch-head">
+      <p class="prompt mono">$ byterush --offline</p>
+      <h2>What needs what</h2>
+      <p class="lede">ByteRush runs on your computer. Most of it works with no internet.</p>
+    </div>
+    <table>
+      <tr><th>Works offline</th><td>Running code in every language, Stop, projects, the debugger and dry-run tables, code history, backups, the Notebook, Notes, question packs, revision, built-in problems, the daily challenge, mock interview tests, the visualiser, roadmaps, progress (XP, streaks, achievements, skill tree, analytics), the Error Coach's error type and line, the formatter, smart suggestions, themes, the focus timer, the terminal and Git commits.</td></tr>
+      <tr><th>Needs internet</th><td>Git push and pull; the update check; downloading ByteRush.</td></tr>
+      <tr><th>Needs your Gemini key (and internet)</th><td>Solutions, similar questions, the photo scanner, translation, Analyze and Visualize, Error Coach explanations and fixes, Ask ByteRush, AI review, the test generator, complexity estimates, inline completion and interview feedback.</td></tr>
+    </table>
+  </section>
+
+  <section class="chapter" id="requirements">
+    <div class="ch-head">
+      <p class="prompt mono">$ byterush --requirements</p>
+      <h2>System requirements</h2>
+    </div>
+    <table>
+      <tr><th>Computer</th><td>macOS 12 Monterey or later (Apple Silicon or Intel), or Windows 10 / 11 (64-bit).</td></tr>
+      <tr><th>Java</th><td>Built into the app. Nothing to install.</td></tr>
+      <tr><th>Python</th><td>Python 3 on your computer: <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a>, or Apple's Command Line Tools on a Mac.</td></tr>
+      <tr><th>C and C++</th><td>A compiler. Mac: open Terminal and run <code>xcode-select --install</code>. Windows: a GCC build such as <code>winget install BrechtSanders.WinLibs.POSIX.UCRT</code>.</td></tr>
+      <tr><th>JavaScript</th><td>Nothing to install.</td></tr>
+      <tr><th>Debugger</th><td>Python, JavaScript and Java work with the above. C and C++ use lldb (included in Apple's Command Line Tools) or gdb 14 or newer. Tested on macOS; Windows and Linux are untested.</td></tr>
+      <tr><th>Git</th><td>Git on your computer (Mac: <code>xcode-select --install</code>; Windows: <a href="https://git-scm.com/downloads" target="_blank" rel="noopener">git-scm.com</a>). Push and pull use your own SSH key or GitHub sign-in.</td></tr>
+      <tr><th>AI features</th><td>A free Gemini API key from <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>, and internet.</td></tr>
+    </table>
+  </section>
+
+  <section class="chapter" id="safety">
+    <div class="ch-head">
+      <p class="prompt mono">$ byterush --sandbox</p>
+      <h2>How your code is run</h2>
+      <p class="lede">Your programs run on your own computer, never on a server. ByteRush puts limits around them so a mistake in your code can't hurt your computer.</p>
+    </div>
+    <div class="priv">
+      <div class="priv-col">
+        <h3><span class="dot dot-local"></span>Limits on every run</h3>
+        <dl>
+          <div><dt>Time</dt><dd>A program is stopped after the time limit (5 seconds by default), or straight away when you press Stop.</dd></div>
+          <div><dt>CPU, files and processes</dt><dd>A CPU-time limit, a limit on how much a program can write, and a cap on how many processes it can start, so a fork bomb stops.</dd></div>
+          <div><dt>Memory</dt><dd>C, C++ and Python programs get a memory ceiling; Java gets a small heap.</dd></div>
+          <div><dt>Output</dt><dd>At most 64 KB of output is kept.</dd></div>
+          <div><dt>A clean environment</dt><dd>Programs run in a throw-away folder and never see ByteRush's secrets (such as your API key).</dd></div>
+        </dl>
+      </div>
+      <div class="priv-col">
+        <h3><span class="dot dot-online"></span>Extra walls, per system</h3>
+        <dl>
+          <div><dt>macOS</dt><dd>A sandbox with no network, where programs can only write to temporary folders. The terminal may also write to its own project. When you debug C or C++, the debugger can't run inside that sandbox, so only the limits above apply.</dd></div>
+          <div><dt>Linux</dt><dd>No network when the system allows it, plus the limits above.</dd></div>
+          <div><dt>Windows</dt><dd>Programs run with your own account, like running code in an IDE, with the time limit and Stop. The terminal is off on Windows.</dd></div>
+          <div><dt>The local server</dt><dd>ByteRush's built-in server only listens on your own computer and only answers requests addressed to <code>localhost</code>, so websites can't reach it.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="data">
+    <div class="ch-head">
+      <p class="prompt mono">$ ls ~/ByteRush-Data</p>
+      <h2>Your data and backups</h2>
+      <p class="lede">Questions, notebook, notes and settings live in the <code>ByteRush-Data</code> folder in your home folder. Updating or reinstalling ByteRush never touches it. XP, streaks and preferences are kept in the app's own storage.</p>
+    </div>
+    <div class="faq">
+      <details><summary>How do I back up everything?</summary><p>Settings → Backup &amp; restore → Download backup. You get one file with every language's questions, notebook, notes, code history, projects, progress and settings. Your API key is never included.</p></details>
+      <details><summary>Are there automatic backups?</summary><p>Yes. Once a day ByteRush saves a copy in <code>ByteRush-Data/backups</code> and keeps a week of them. A copy is also saved just before every restore, so a restore can be undone.</p></details>
+      <details><summary>How do I move to a new computer?</summary><p>Download a backup (Settings → Backup &amp; restore) and restore it on the new computer, or copy the whole <code>ByteRush-Data</code> folder to the new computer's home folder.</p></details>
+    </div>
+  </section>
+
+  <section class="chapter" id="troubleshooting">
+    <div class="ch-head">
+      <p class="prompt mono">$ byterush --doctor</p>
+      <h2>Troubleshooting</h2>
+    </div>
+    <div class="faq">
+      <details><summary>“ByteRush can't be opened” (Mac) or “Windows protected your PC”</summary><p>The app isn't signed yet. Follow the <a href="index.html#install">install steps</a>: on a Mac, right-click the app and choose Open; on Windows, choose More info → Run anyway.</p></details>
+      <details><summary>“RUNNER UNAVAILABLE” or “… isn't installed on this computer yet”</summary><p>That language's tools are missing. See <a href="#requirements">System requirements</a>, install them, then restart ByteRush. Java never needs this; it is built in.</p></details>
+      <details><summary>C or C++ fails to compile with “posix_spawn failed: Resource temporarily unavailable”</summary><p>In version 1.0.3, a safety limit on the number of processes counted every process on your computer, so a busy computer couldn't compile C or C++. Version 1.1 fixes this: update ByteRush.</p></details>
+      <details><summary>“Stopped after 5s (the time limit)”</summary><p>Your program didn't finish in time: usually a loop that never ends, or a program waiting for input that isn't in the Input tab. Add the input, check your loop conditions, or raise the limit in Settings → Running code.</p></details>
+      <details><summary>My program says it is waiting for input, or ends with NoSuchElementException / EOFError</summary><p>Type what your program reads into the <b>Input</b> tab before you press Run. Put each value on its own line or separate values with spaces.</p></details>
+      <details><summary>AI says the key was rejected, or the free limit is used up</summary><p>Open Settings → API key. A rejected key means it was mistyped, deleted or expired: paste a new one from Google AI Studio and press Test key. A used-up limit resets after a minute (per-minute limit) or by the next day (daily limit).</p></details>
+      <details><summary>The C/C++ debugger asks for permission, or won't start</summary><p>On a Mac, the debugger comes with Apple's Command Line Tools (<code>xcode-select --install</code>). The first time, macOS may ask to allow developer tools to control another process; allow it. Python, JavaScript and Java debugging don't need this.</p></details>
+      <details><summary>Git push or pull says it couldn't sign in</summary><p>ByteRush uses your own git setup and never asks for your password. Add an SSH key to GitHub, or sign in once with the GitHub CLI (<code>gh auth login</code>) or a git credential helper, then try again.</p></details>
+      <details><summary>My XP or settings seem to have disappeared</summary><p>Your questions, notebook and notes are safe in <code>ByteRush-Data</code>. From version 1.1, XP and settings are also copied there automatically and come back on their own; you can also restore a backup.</p></details>
+      <details><summary>Where are the logs?</summary><p>In <code>ByteRush-Data/byterush.log</code>. Attach the last lines when you report a bug (check them for anything private first).</p></details>
+    </div>
+  </section>
+
+  <section class="chapter" id="history">
+    <div class="ch-head">
+      <p class="prompt mono">$ git tag</p>
+      <h2>Version history</h2>
+      <p class="lede">Every release, with its downloads and notes, is on <a href="https://github.com/bondyhitesh03/byteRush/releases" target="_blank" rel="noopener">GitHub Releases</a>. The <a href="index.html#download">download section</a> shows the latest one, and from version 1.0.3 the app tells you when a new version is out.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="report">
+    <div class="ch-head">
+      <p class="prompt mono">$ byterush --feedback</p>
+      <h2>Report a bug or ask for a feature</h2>
+      <p class="lede">Open an issue on GitHub. For a bug, say what you did, what you expected, what happened, your ByteRush version (Settings) and your operating system. Never include your API key.</p>
+      <p><a class="btn btn-small" href="https://github.com/bondyhitesh03/byteRush/issues/new" target="_blank" rel="noopener"><span>Open an issue on GitHub</span></a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Made by Hitesh</span>
+  <span><a href="index.html">Home</a> · <a href="index.html#privacy">Privacy details</a> · <a href="index.html#faq">FAQ</a></span>
+</footer>
+</body>
+</html>

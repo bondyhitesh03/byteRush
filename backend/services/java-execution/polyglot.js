@@ -5,7 +5,8 @@ import { mkdtemp, writeFile, rm, chmod } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { localExec } from './local.js';
+import { localExec, cancelledResult, timeoutText } from './local.js';
+import { cleanFiles, writeFiles, parseCompilerErrors, parseScriptErrors, SIGNALS as SIGNAL_TEXT } from './workspace.js';
 
 const RUN_TIMEOUT = () => Number(process.env.RUN_TIMEOUT_MS || 5000);
 const COMPILE_TIMEOUT = () => Number(process.env.COMPILE_TIMEOUT_MS || 15000);
@@ -54,64 +55,84 @@ const unavailable = (lang) => ({
 });
 
 // ---------- turning raw output into a result ----------
-const SIGNALS = { SIGSEGV: 'segmentation fault (the program touched memory it should not)', SIGFPE: 'arithmetic error (for example dividing by zero)', SIGABRT: 'the program aborted', SIGKILL: 'the program was stopped (probably out of memory)', SIGBUS: 'bus error (bad memory access)' };
-const DOCKER_CODES = { 139: 'SIGSEGV', 136: 'SIGFPE', 134: 'SIGABRT', 137: 'SIGKILL', 135: 'SIGBUS' };
+const SIGNALS = SIGNAL_TEXT;
+const DOCKER_CODES = { 139: 'SIGSEGV', 136: 'SIGFPE', 134: 'SIGABRT', 137: 'SIGKILL', 135: 'SIGBUS', 132: 'SIGILL' };
 
-function parseErrors(lang, text) {
-  const out = [];
-  if (lang === 'python') {
-    const m = /File "(?:[^"]*[\/\\])?main\.py", line (\d+)/.exec(text);
-    const last = text.trim().split('\n').pop() ?? '';
-    if (m) out.push({ line: Number(m[1]), message: last.trim() });
-    return out;
-  }
-  if (lang === 'js') {
-    const m = /main\.js:(\d+)/.exec(text);
-    const msg = (/^\s*(SyntaxError.*)$/m.exec(text) || [])[1];
-    if (m && msg) out.push({ line: Number(m[1]), message: msg.trim() });
-    return out;
-  }
-  const re = /main\.(?:c|cpp):(\d+):(?:\d+:)?\s*(?:fatal )?error:\s*(.*)/g;
-  let m;
-  while ((m = re.exec(text))) out.push({ line: Number(m[1]), message: m[2] });
-  return out;
+function parseErrors(lang, text, fileNames) {
+  if (lang === 'python' || lang === 'js') return parseScriptErrors(lang, text, fileNames);
+  return parseCompilerErrors(text, !fileNames);
 }
-const compileResult = (lang, r) => ({ status: 'compile_error', stderr: r.stderr, errors: parseErrors(lang, r.stderr), timeMs: r.ms });
+const compileResult = (lang, r, names) => ({ status: 'compile_error', stderr: r.stderr, errors: parseErrors(lang, r.stderr, names), timeMs: r.ms });
 
-function classify(lang, r) {
+function classify(lang, r, runMs = RUN_TIMEOUT(), names) {
   if (r.spawnError) return unavailable(lang);
-  if (r.timedOut) return { status: 'timeout', phase: 'run', stdout: r.stdout, stderr: `Stopped after ${RUN_TIMEOUT() / 1000}s - possible infinite loop.`, timeMs: r.ms, truncated: r.truncated };
+  if (r.cancelled) return cancelledResult(r);
+  if (r.timedOut) return { status: 'timeout', phase: 'run', stdout: r.stdout, stderr: timeoutText(runMs), timeMs: r.ms, truncated: r.truncated };
   const signal = r.signal || DOCKER_CODES[r.code];
   if (signal) return { status: 'runtime_error', stdout: r.stdout, stderr: `${r.stderr}${r.stderr && !r.stderr.endsWith('\n') ? '\n' : ''}Program crashed: ${SIGNALS[signal] ?? signal}.`, timeMs: r.ms, truncated: r.truncated };
   if (r.code !== 0) {
     // Python reports syntax mistakes when it starts the program: show those like compile errors.
-    if ((lang === 'python' || lang === 'js') && /^\s*(SyntaxError|IndentationError|TabError)/m.test(r.stderr)) return compileResult(lang, r);
-    return { status: 'runtime_error', stdout: r.stdout, stderr: r.stderr, timeMs: r.ms, truncated: r.truncated };
+    if ((lang === 'python' || lang === 'js') && /^\s*(SyntaxError|IndentationError|TabError)/m.test(r.stderr)) return compileResult(lang, r, names);
+    return { status: 'runtime_error', stdout: r.stdout, stderr: r.stderr, timeMs: r.ms, truncated: r.truncated, exitCode: r.code, errors: parseErrors(lang, r.stderr, names) };
   }
   return { status: 'ok', stdout: r.stdout, stderr: r.stderr, timeMs: r.ms, truncated: r.truncated };
 }
 
+// ---------- one file or a project ----------
+const SOURCES = { c: /\.c$/, cpp: /\.(cpp|cc|cxx|c)$/ };
+// Writes the program into a fresh folder. Returns { dir, compile, run, names } or { error }.
+async function prepare(lang, source, opts, docker) {
+  const L = LANGUAGES[lang];
+  const dir = await mkdtemp(path.join(tmpdir(), 'byterush-'));
+  await chmod(dir, 0o777); // the unprivileged runner user must be able to write the compiled program here
+  const runCmd = docker ? L.dockerRun : L.localRun;
+  if (!opts?.files) {
+    await writeFile(path.join(dir, L.file), L.wrap ? L.wrap(source) : source, { mode: 0o644 });
+    return { dir, compile: L.compile, run: runCmd, names: undefined };
+  }
+  const c = cleanFiles(opts.files, opts.entry);
+  if (c.error) { rm(dir, { recursive: true, force: true }).catch(() => {}); return { error: c.error }; }
+  const files = c.files.map((f) => (f.path === c.entry && L.wrap ? { ...f, content: L.wrap(f.content) } : f));
+  await writeFiles(dir, files);
+  const names = c.files.map((f) => f.path.split('/').pop());
+  if (L.compile) {
+    const srcs = c.files.map((f) => f.path).filter((p) => SOURCES[lang].test(p));
+    if (!srcs.length) { rm(dir, { recursive: true, force: true }).catch(() => {}); return { error: `The project has no ${L.name} source files.` }; }
+    const incs = [...new Set(c.files.map((f) => f.path.split('/').slice(0, -1).join('/')).filter(Boolean))].flatMap((d) => ['-I', d]);
+    const compile = lang === 'c' ? ['gcc', '-O1', '-std=gnu17', '-I', '.', ...incs, '-o', 'main', ...srcs, '-lm'] : ['g++', '-O1', '-std=gnu++17', '-I', '.', ...incs, '-o', 'main', ...srcs];
+    return { dir, compile, run: runCmd, names: undefined /* compiler errors carry their own paths */, multi: true };
+  }
+  const entryArgs = runCmd.map((a) => (a === L.file ? c.entry : a));
+  return { dir, compile: null, run: entryArgs, names };
+}
+const runLimit = (opts) => (opts?.timeoutMs > 0 ? opts.timeoutMs : RUN_TIMEOUT());
+// Error messages mention the throw-away folder (/private/var/folders/.../byterush-x1y2/main.py): show just "main.py".
+// On macOS the temp folder has two names (/var/... and /private/var/...): strip both, the longer one first.
+const tidy = (r, dir) => { if (r && typeof r.stderr === 'string') { for (const d of [`/private${dir}`, dir]) r.stderr = r.stderr.split(d + path.sep).join(''); r.stderr = r.stderr.split('/work/').join(''); } return r; };
+const compileErrors = (lang, r, w) => (w.multi ? { status: 'compile_error', stderr: r.stderr, errors: parseCompilerErrors(r.stderr, false), timeMs: r.ms } : compileResult(lang, r, w.names));
+
 // ---------- local mode ----------
-async function runLocal(lang, source, stdin) {
+async function runLocal(lang, source, stdin, opts = {}) {
   const L = LANGUAGES[lang];
   if (!hasTool(lang)) return unavailable(lang);
-  const dir = await mkdtemp(path.join(tmpdir(), 'byterush-'));
+  const w = await prepare(lang, source, opts, false);
+  if (w.error) return { status: 'error', message: w.error };
+  const { signal } = opts; const runMs = runLimit(opts);
   try {
-    await chmod(dir, 0o777); // the unprivileged runner user must be able to write the compiled program here
-    await writeFile(path.join(dir, L.file), L.wrap ? L.wrap(source) : source, { mode: 0o644 });
-    if (L.compile) {
-      const c = await localExec(L.compile[0], L.compile.slice(1), { cwd: dir, timeoutMs: COMPILE_TIMEOUT(), limitMemory: true });
+    if (w.compile) {
+      const c = await localExec(w.compile[0], w.compile.slice(1), { cwd: w.dir, timeoutMs: COMPILE_TIMEOUT(), limitMemory: true, signal });
       if (c.spawnError) return unavailable(lang);
+      if (c.cancelled) return cancelledResult(c);
       if (c.timedOut) return { status: 'timeout', phase: 'compile', stdout: '', stderr: 'Compilation timed out.', timeMs: c.ms };
-      if (c.code !== 0) return compileResult(lang, c);
+      if (c.code !== 0) return compileErrors(lang, tidy(c, w.dir), w);
     }
-    return classify(lang, await localExec(L.localRun[0], L.localRun.slice(1), { cwd: dir, timeoutMs: RUN_TIMEOUT(), stdin, limitMemory: L.limitMemory }));
-  } finally { rm(dir, { recursive: true, force: true }).catch(() => {}); }
+    return classify(lang, tidy(await localExec(w.run[0], w.run.slice(1), { cwd: w.dir, timeoutMs: runMs, stdin, limitMemory: L.limitMemory, signal }), w.dir), runMs, w.names);
+  } finally { rm(w.dir, { recursive: true, force: true }).catch(() => {}); }
 }
 
 // ---------- docker mode ----------
 const LIMITS = ['--network', 'none', '--memory', '256m', '--memory-swap', '256m', '--cpus', '1', '--pids-limit', '64', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--user', '65534:65534'];
-function dockerExec(image, mount, cmd, timeoutMs, stdin) {
+function dockerExec(image, mount, cmd, timeoutMs, stdin, signal) {
   const name = `byterush-${randomUUID()}`;
   const args = ['run', '--rm', '--name', name, ...(stdin !== undefined ? ['-i'] : []), ...LIMITS, '--read-only', '--tmpfs', '/tmp:rw,size=32m', '-v', mount, '-w', '/work', image, ...cmd];
   return new Promise((resolve) => {
@@ -122,88 +143,106 @@ function dockerExec(image, mount, cmd, timeoutMs, stdin) {
     const add = (cur, d) => { if (cur.length >= MAX_OUT) { truncated = true; return cur; } return cur + d.toString('utf8'); };
     p.stdout.on('data', (d) => (stdout = add(stdout, d)));
     p.stderr.on('data', (d) => (stderr = add(stderr, d)));
-    const timer = setTimeout(() => { timedOut = true; spawn('docker', ['kill', name]).on('error', () => {}); }, timeoutMs);
-    p.on('error', (e) => { clearTimeout(timer); resolve({ spawnError: e.message, stdout, stderr }); });
-    p.on('close', (code) => { clearTimeout(timer); resolve({ code, stdout, stderr, timedOut, truncated, ms: Date.now() - started }); });
+    const stop = () => spawn('docker', ['kill', name]).on('error', () => {});
+    const timer = setTimeout(() => { timedOut = true; stop(); }, timeoutMs);
+    let cancelled = false;
+    const onAbort = () => { cancelled = true; stop(); };
+    if (signal) { if (signal.aborted) onAbort(); else signal.addEventListener('abort', onAbort, { once: true }); }
+    const done = () => { clearTimeout(timer); signal?.removeEventListener('abort', onAbort); };
+    p.on('error', (e) => { done(); resolve({ spawnError: e.message, stdout, stderr }); });
+    p.on('close', (code) => { done(); resolve({ code, stdout, stderr, timedOut: timedOut && !cancelled, cancelled, truncated, ms: Date.now() - started }); });
   });
 }
-async function runDocker(lang, source, stdin) {
+async function runDocker(lang, source, stdin, opts = {}) {
   const L = LANGUAGES[lang];
-  const dir = await mkdtemp(path.join(tmpdir(), 'byterush-'));
+  const w = await prepare(lang, source, opts, true);
+  if (w.error) return { status: 'error', message: w.error };
+  const { signal } = opts; const runMs = runLimit(opts);
   try {
-    await chmod(dir, 0o777);
-    await writeFile(path.join(dir, L.file), L.wrap ? L.wrap(source) : source, { mode: 0o644 });
     // Docker itself failing (not installed, daemon off, image can't be downloaded) is different from the program failing.
-    const down = (r) => r.spawnError || (/(docker: |Cannot connect to the Docker daemon|Unable to find image)/i.test(r.stderr) && !/main\.(c|cpp):\d+/.test(r.stderr));
-    if (L.compile) {
-      const c = await dockerExec(L.image, `${dir}:/work`, L.compile, COMPILE_TIMEOUT());
+    const down = (r) => r.spawnError || (/(docker: |Cannot connect to the Docker daemon|Unable to find image)/i.test(r.stderr) && !/\.(c|cpp|h|hpp):\d+/.test(r.stderr));
+    if (w.compile) {
+      const c = await dockerExec(L.image, `${w.dir}:/work`, w.compile, COMPILE_TIMEOUT(), undefined, signal);
+      if (c.cancelled) return cancelledResult(c);
       if (down(c)) return { status: 'unavailable', message: `Docker is not available: ${(c.spawnError || c.stderr).slice(0, 300)}` };
       if (c.timedOut) return { status: 'timeout', phase: 'compile', stdout: '', stderr: 'Compilation timed out.', timeMs: c.ms };
-      if (c.code !== 0) return compileResult(lang, c);
+      if (c.code !== 0) return compileErrors(lang, c, w);
     }
-    const r = await dockerExec(L.image, `${dir}:/work:ro`, L.dockerRun, RUN_TIMEOUT(), stdin);
+    const r = await dockerExec(L.image, `${w.dir}:/work:ro`, w.run, runMs, stdin, signal);
+    if (r.cancelled) return cancelledResult(r);
     if (down(r)) return { status: 'unavailable', message: `Docker is not available: ${(r.spawnError || r.stderr).slice(0, 300)}` };
-    return classify(lang, r);
-  } finally { rm(dir, { recursive: true, force: true }).catch(() => {}); }
+    return classify(lang, r, runMs, w.names);
+  } finally { rm(w.dir, { recursive: true, force: true }).catch(() => {}); }
 }
 
 export const isOtherLanguage = (lang) => Object.prototype.hasOwnProperty.call(LANGUAGES, lang);
-export function runOther(lang, source, stdin = '') {
-  return (process.env.RUNNER || 'docker') === 'local' ? runLocal(lang, source, stdin) : runDocker(lang, source, stdin);
+export function runOther(lang, source, stdin = '', opts = {}) {
+  return (process.env.RUNNER || 'docker') === 'local' ? runLocal(lang, source, stdin, opts) : runDocker(lang, source, stdin, opts);
 }
+export const toolAvailable = (lang) => hasTool(lang);
 
 // ---------- many inputs, one program (grading and test verification) ----------
-const asCase = (r) => ({ status: r.timedOut ? 'timeout' : r.code === 0 && !r.signal ? 'ok' : 'runtime_error', stdout: r.stdout ?? '', stderr: r.stderr ?? '', timeMs: r.ms });
+const asCase = (r) => {
+  const sig = r.signal || DOCKER_CODES[r.code];
+  const status = r.timedOut ? 'timeout' : r.code === 0 && !r.signal ? 'ok' : 'runtime_error';
+  return { status, stdout: r.stdout ?? '', stderr: (r.stderr ?? '') + (status === 'runtime_error' && sig ? `${r.stderr && !r.stderr.endsWith('\n') ? '\n' : ''}Program crashed: ${SIGNALS[sig] ?? sig}.` : ''), timeMs: r.ms };
+};
 const compileFail = (lang, r) => ({ status: 'compile_error', stderr: r.stderr, errors: parseErrors(lang, r.stderr) });
 
-async function casesLocal(lang, source, inputs) {
+const syntaxFirst = (lang, results, r) => !results.length && r.code !== 0 && (lang === 'python' || lang === 'js') && /^\s*(SyntaxError|IndentationError|TabError)/m.test(r.stderr);
+
+async function casesLocal(lang, source, inputs, opts = {}) {
   const L = LANGUAGES[lang];
   if (!hasTool(lang)) return { status: 'unavailable' };
-  const dir = await mkdtemp(path.join(tmpdir(), 'byterush-'));
+  const w = await prepare(lang, source, opts, false);
+  if (w.error) return { status: 'compile_error', stderr: w.error, errors: [] };
+  const { signal } = opts; const runMs = runLimit(opts);
   try {
-    await chmod(dir, 0o777);
-    await writeFile(path.join(dir, L.file), L.wrap ? L.wrap(source) : source, { mode: 0o644 });
-    if (L.compile) {
-      const c = await localExec(L.compile[0], L.compile.slice(1), { cwd: dir, timeoutMs: COMPILE_TIMEOUT(), limitMemory: true });
+    if (w.compile) {
+      const c = await localExec(w.compile[0], w.compile.slice(1), { cwd: w.dir, timeoutMs: COMPILE_TIMEOUT(), limitMemory: true, signal });
       if (c.spawnError) return { status: 'unavailable' };
+      if (c.cancelled) return { status: 'cancelled' };
       if (c.timedOut) return { status: 'compile_error', stderr: 'Compilation timed out.', errors: [] };
-      if (c.code !== 0) return compileFail(lang, c);
+      if (c.code !== 0) { const e = compileErrors(lang, c, w); return { status: 'compile_error', stderr: e.stderr, errors: e.errors }; }
     }
     const results = [];
     for (const input of inputs) {
-      const r = await localExec(L.localRun[0], L.localRun.slice(1), { cwd: dir, timeoutMs: RUN_TIMEOUT(), stdin: input, limitMemory: L.limitMemory });
+      const r = tidy(await localExec(w.run[0], w.run.slice(1), { cwd: w.dir, timeoutMs: runMs, stdin: input, limitMemory: L.limitMemory, signal }), w.dir);
       if (r.spawnError) return { status: 'unavailable' };
-      if (!results.length && r.code !== 0 && (lang === 'python' || lang === 'js') && /^\s*(SyntaxError|IndentationError|TabError)/m.test(r.stderr)) return compileFail(lang, r);
+      if (r.cancelled) return { status: 'cancelled' };
+      if (syntaxFirst(lang, results, r)) return compileFail(lang, r);
       results.push(asCase(r));
     }
     return { status: 'ok', results };
-  } finally { rm(dir, { recursive: true, force: true }).catch(() => {}); }
+  } finally { rm(w.dir, { recursive: true, force: true }).catch(() => {}); }
 }
 
-async function casesDocker(lang, source, inputs) {
+async function casesDocker(lang, source, inputs, opts = {}) {
   const L = LANGUAGES[lang];
-  const dir = await mkdtemp(path.join(tmpdir(), 'byterush-'));
+  const w = await prepare(lang, source, opts, true);
+  if (w.error) return { status: 'compile_error', stderr: w.error, errors: [] };
+  const { signal } = opts; const runMs = runLimit(opts);
   try {
-    await chmod(dir, 0o777);
-    await writeFile(path.join(dir, L.file), L.wrap ? L.wrap(source) : source, { mode: 0o644 });
-    const down = (r) => r.spawnError || (/(docker: |Cannot connect to the Docker daemon|Unable to find image)/i.test(r.stderr) && !/main\.(c|cpp):\d+/.test(r.stderr));
-    if (L.compile) {
-      const c = await dockerExec(L.image, `${dir}:/work`, L.compile, COMPILE_TIMEOUT());
+    const down = (r) => r.spawnError || (/(docker: |Cannot connect to the Docker daemon|Unable to find image)/i.test(r.stderr) && !/\.(c|cpp|h|hpp):\d+/.test(r.stderr));
+    if (w.compile) {
+      const c = await dockerExec(L.image, `${w.dir}:/work`, w.compile, COMPILE_TIMEOUT(), undefined, signal);
+      if (c.cancelled) return { status: 'cancelled' };
       if (down(c)) return { status: 'unavailable' };
       if (c.timedOut) return { status: 'compile_error', stderr: 'Compilation timed out.', errors: [] };
-      if (c.code !== 0) return compileFail(lang, c);
+      if (c.code !== 0) { const e = compileErrors(lang, c, w); return { status: 'compile_error', stderr: e.stderr, errors: e.errors }; }
     }
     const results = [];
     for (const input of inputs) {
-      const r = await dockerExec(L.image, `${dir}:/work:ro`, L.dockerRun, RUN_TIMEOUT(), input);
+      const r = await dockerExec(L.image, `${w.dir}:/work:ro`, w.run, runMs, input, signal);
+      if (r.cancelled) return { status: 'cancelled' };
       if (down(r)) return { status: 'unavailable' };
-      if (!results.length && r.code !== 0 && (lang === 'python' || lang === 'js') && /^\s*(SyntaxError|IndentationError|TabError)/m.test(r.stderr)) return compileFail(lang, r);
+      if (syntaxFirst(lang, results, r)) return compileFail(lang, r);
       results.push(asCase(r));
     }
     return { status: 'ok', results };
-  } finally { rm(dir, { recursive: true, force: true }).catch(() => {}); }
+  } finally { rm(w.dir, { recursive: true, force: true }).catch(() => {}); }
 }
 
-export function runOtherCases(lang, source, inputs) {
-  return (process.env.RUNNER || 'docker') === 'local' ? casesLocal(lang, source, inputs) : casesDocker(lang, source, inputs);
+export function runOtherCases(lang, source, inputs, opts = {}) {
+  return (process.env.RUNNER || 'docker') === 'local' ? casesLocal(lang, source, inputs, opts) : casesDocker(lang, source, inputs, opts);
 }

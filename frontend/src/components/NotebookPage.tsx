@@ -7,12 +7,15 @@ import ErrorCoach from './ErrorCoach';
 import SimilarList from './SimilarList';
 import NotesLinkButton from './NotesLinkButton';
 import NoteLinker from './NoteLinker';
+import RevisionControl from './RevisionControl';
 import { ImportPack, SharePack } from './QuestionPack';
 import { formatCode } from '../utils/formatCode';
 import type { PgQuestion } from './PlaygroundQuestion';
 import { useLinkedNotes } from '../hooks/useLinkedNotes';
 import type { NoteLink } from '../types/notes';
-import { analyzeNote, createFolder, createNote, deleteFolder, deleteNote, getNote, listNotes, renameFolder, runCode, setNoteMeta, similarNotes, traceCode, updateNote } from '../services/api';
+import { analyzeNote, createFolder, createNote, deleteFolder, deleteNote, getNote, listNotes, renameFolder, setNoteMeta, similarNotes, traceCode, updateNote } from '../services/api';
+import { useRun } from '../hooks/useRun';
+import RunButton from './RunButton';
 import type { RunResult } from '../types/run';
 import type { Trace } from '../types/practice';
 import type { Folder, Note, NoteSummary } from '../types/notebook';
@@ -50,7 +53,7 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
   const [saving, setSaving] = useState(false);
 
   const [result, setResult] = useState<RunResult | null>(null);
-  const [running, setRunning] = useState(false);
+  const { running, run: exec, stop } = useRun();
   const [busy, setBusy] = useState<'analyze' | 'similar' | null>(null);
   const [aErr, setAErr] = useState('');
   const [aCode, setACode] = useState('');
@@ -87,6 +90,24 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
   };
 
   useEffect(() => { if (target) void openNote(target.id); }, [target?.n]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Crash recovery: an unsaved page is kept in this browser while you type, and offered back after a crash or reload.
+  const draftKey = `byterush-nb-draft-${lang}`;
+  type Draft = { noteId: string | null; question: string; code: string; stdin: string; at: string };
+  const [draft, setDraft] = useState<Draft | null>(() => { try { const d = JSON.parse(localStorage.getItem(draftKey) ?? 'null') as Draft | null; return d && (d.question.trim() || d.code.trim()) ? d : null; } catch { return null; } });
+  useEffect(() => {
+    if (draft) return; // don't overwrite the draft you have not decided about yet
+    const id = setTimeout(() => {
+      try { if (dirty) localStorage.setItem(draftKey, JSON.stringify({ noteId: note?.id ?? null, question, code, stdin, at: new Date().toISOString() })); else localStorage.removeItem(draftKey); } catch { /* storage full */ }
+    }, 800);
+    return () => clearTimeout(id);
+  }, [dirty, question, code, stdin, note?.id, draft, draftKey]);
+  const recoverDraft = async () => {
+    const d = draft; if (!d) return;
+    const n = d.noteId ? await getNote(d.noteId) : null;
+    load(n); setQuestion(d.question); setCode(d.code); setStdin(d.stdin); setDraft(null);
+  };
+  const dropDraft = () => { try { localStorage.removeItem(draftKey); } catch { /* ignore */ } setDraft(null); };
   const [linkNonce, setLinkNonce] = useState(0);
   const [packDialog, setPackDialog] = useState<'share' | 'import' | null>(null);
   const linked = useLinkedNotes('notebook', note?.id, active, linkNonce);
@@ -127,9 +148,8 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
     if (running) return;
     setTab('output');
     if (!code.trim()) return setResult({ status: 'error', message: 'The editor is empty - write some Java first.' });
-    setRunning(true);
-    const r = await runCode(lang, code, stdin);
-    setResult(r); setRunning(false); onRunStatus(r.status, code);
+    const r = await exec(lang, code, stdin);
+    setResult(r); onRunStatus(r.status, code);
   };
 
   const analyze = async (force = false) => {
@@ -221,6 +241,8 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
     </div>
   );
   const starredItems = list.filter((i) => i.starred);
+  const [search, setSearch] = useState('');
+  const found = search.trim() ? list.filter((i) => `q${i.number} ${i.title}`.toLowerCase().includes(search.trim().toLowerCase().replace(/^#/, ''))) : null;
 
   const highlightLine = tab === 'dry' && trace && traceFor === traceKey ? trace.steps[Math.min(tStep, trace.steps.length - 1)]?.line ?? null : null;
   const tabBtn = (t: Tab, label: string) => <button className={`tab ${tab === t ? 'on' : ''}`} onClick={() => setTab(t)}>{label}</button>;
@@ -233,6 +255,8 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
           <button onClick={() => setPackDialog('share')} disabled={!list.length} title="Save questions as a pack file to send to a friend">📤 Share pack</button>
           <button onClick={() => setPackDialog('import')} title="Add questions from a pack file someone sent you">📥 Import pack</button>
         </div>
+        <input className="notes-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search questions (title or Q number)" aria-label="Search questions" />
+        {found && <div className="nb-found">{found.length ? found.map(item) : <p className="muted small nb-hint">No questions match “{search}”.</p>}</div>}
 
         <div className="nb-fhead star">
           <button className="nb-fbtn" onClick={() => toggleSection('starred')} aria-expanded={!isClosed('starred')}>
@@ -271,6 +295,8 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
 
       <div className="scroll"><div className="nb-page">
         <div className="nb-spiral" aria-hidden="true" />
+        {draft && <div className="hint nb-draft">🛟 You have an unsaved {draft.noteId ? 'change to a question' : 'new question'} from {new Date(draft.at).toLocaleString()} (ByteRush or the computer closed before it was saved).
+          <span className="row" style={{ margin: '6px 0 0' }}><button className="primary" onClick={() => void recoverDraft()}>Recover it</button><button onClick={dropDraft}>Discard</button></span></div>}
         <div className="nb-head">
           <h2>{note ? <><span className="nb-num big">Q{note.number}</span> Question {note.number}</> : '✏️ New question'} <span className="qlang">{LANGS[lang].icon} {LANGS[lang].name}</span></h2>
           <span className={dirty ? 'warn' : 'ok'}>{dirty ? '● Unsaved changes' : msg}</span>
@@ -281,6 +307,7 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
             {folders.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label>
           {note && <NotesLinkButton notes={linked} link={{ kind: 'notebook', id: note.id, title: `Q${note.number}: ${note.title}` }} seedBody={`## Question\n\n${note.question.trim().split('\n').map((l) => `> ${l}`).join('\n').slice(0, 1200)}\n\n## My notes\n\n`} onOpen={onOpenNotes} />}
           {note && <NoteLinker link={{ kind: 'notebook', id: note.id, title: `Q${note.number}: ${note.title}` }} linked={linked} onChanged={() => setLinkNonce((n) => n + 1)} onOpenNote={onOpenNote} />}
+          {note && <RevisionControl key={note.id} lang={lang} id={note.id} title={`Q${note.number}: ${note.title}`} />}
         </div>
 
         <label className="nb-label" htmlFor="nb-q">📌 The question</label>
@@ -297,7 +324,7 @@ export default function NotebookPage({ lang, theme, onOpenSettings, onRunStatus,
 
         <div className="nb-toolbar">
           <button className="primary" onClick={() => void save()} disabled={saving}>{saving ? 'Saving…' : '💾 Save'}</button>
-          <button onClick={() => void run()} disabled={running}>{running ? 'Running…' : '▶ Run'}</button>
+          <RunButton primary={false} running={running} onRun={() => void run()} onStop={stop} />
           <button onClick={() => setCode(formatCode(code, lang))} title="Tidy indentation and spacing (Shift+Alt+F)">🧹 Format</button>
           <button onClick={() => void toPlayground()} disabled={saving} title="Open this question in the Playground to practise it with the full editor">🧪 Practice in Playground</button>
           <button onClick={() => void analyze(false)} disabled={busy !== null} title="One AI request">{busy === 'analyze' ? 'Analyzing…' : '✨ Analyze'}</button>

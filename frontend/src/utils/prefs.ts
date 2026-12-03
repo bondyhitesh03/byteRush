@@ -40,4 +40,14 @@ export const PREF = {
   focusState: 'byterush-focus-state',
   updateCheck: 'byterush-update-check',
   updateDismissed: 'byterush-update-dismissed',
+  // Editor (Settings → Editor)
+  fontSize: 'byterush-editor-font',
+  minimap: 'byterush-editor-minimap',
+  wordWrap: 'byterush-editor-wrap',
+  stickyScroll: 'byterush-editor-sticky',
+  bracketColors: 'byterush-editor-brackets',
+  autoSave: 'byterush-editor-autosave',
+  inlineAi: 'byterush-inline-ai',
+  split: 'byterush-split',
+  runLimit: 'byterush-run-limit',
 } as const;

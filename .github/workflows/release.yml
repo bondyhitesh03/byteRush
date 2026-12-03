@@ -37,11 +37,12 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Bundle a small Java (javac + java)
+      - name: Bundle a small Java (javac + java + the debugger modules)
         shell: bash
         run: |
+          # jdk.jdi + jdk.jdwp.agent: the Java debugger in the Playground (JDI). jdk.attach is used by JDI's launcher.
           "$JAVA_HOME/bin/jlink" \
-            --add-modules java.base,java.compiler,jdk.compiler,jdk.zipfs,java.logging,java.xml,java.sql \
+            --add-modules java.base,java.compiler,jdk.compiler,jdk.zipfs,java.logging,java.xml,java.sql,jdk.jdi,jdk.jdwp.agent,jdk.attach \
             --strip-debug --no-man-pages --no-header-files --compress=zip-6 \
             --output desktop/jdk
           ls desktop/jdk/bin

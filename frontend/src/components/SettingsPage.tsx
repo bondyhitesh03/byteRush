@@ -2,12 +2,33 @@ import { useEffect, useState } from 'react';
 import type { Theme } from '../hooks/useTheme';
 import SuggestToggle from './SuggestToggle';
 import { UpdateSettings } from './Updates';
+import BackupSettings from './BackupSettings';
 import { THEMES } from '../utils/themes';
 import { PREF, usePref } from '../utils/prefs';
 import { getHealth, quitApp, getSettings, removeKey, saveKey, saveModel, testKey, type ActionResult, type AiSettings } from '../services/api';
 import { clearKey, getKey, getModel, KEY_RE, MODEL_RE, setKey as storeKey, setModel as storeModel } from '../utils/clientStore';
 
 const KEY_URL = 'https://aistudio.google.com/app/apikey';
+const FEATURES: [string, 'offline' | 'internet' | 'ai'][] = [
+  ['Run code (Java, Python, C, C++, JavaScript, HTML/CSS), Stop, time limit', 'offline'],
+  ['Projects with several files, ZIP import/export, search', 'offline'],
+  ['Debugger and dry-run table', 'offline'],
+  ['Code history, backups and restore', 'offline'],
+  ['Notebook, Notes, question packs, revision', 'offline'],
+  ['Daily challenge, built-in problems, mock interview tests', 'offline'],
+  ['Algorithm visualiser and roadmaps', 'offline'],
+  ['Progress, XP, streaks, achievements, skill tree, analytics', 'offline'],
+  ['Error Coach: error type, line and concept', 'offline'],
+  ['Formatter, smart suggestions, themes, focus timer', 'offline'],
+  ['Terminal and Git commits / branches (on this computer)', 'offline'],
+  ['Git push and pull', 'internet'],
+  ['Update check', 'internet'],
+  ['Error Coach explanations, hints and fixes', 'ai'],
+  ['Ask ByteRush, AI review, test generator, complexity', 'ai'],
+  ['Inline AI completion', 'ai'],
+  ['Solutions, similar questions, photo scanner, translator', 'ai'],
+  ['Mock interview feedback, Visualize trace, Analyze', 'ai'],
+];
 const done = (ok: boolean, message: string): Promise<ActionResult> => Promise.resolve({ ok, message });
 
 export default function SettingsPage({ theme, onTheme, onChanged, onShowShortcuts }: { theme: Theme; onTheme: (t: Theme) => void; onChanged?: () => void; onShowShortcuts?: () => void }) {
@@ -23,6 +44,16 @@ export default function SettingsPage({ theme, onTheme, onChanged, onShowShortcut
   const [focusMin, setFocusMin] = usePref(PREF.focusMinutes, 25);
   const [breakMin, setBreakMin] = usePref(PREF.breakMinutes, 5);
   const [focusSound, setFocusSound] = usePref(PREF.focusSound, true);
+  const [fontSize, setFontSize] = usePref(PREF.fontSize, 14);
+  const [minimap, setMinimap] = usePref(PREF.minimap, false);
+  const [wrap, setWrap] = usePref(PREF.wordWrap, false);
+  const [sticky, setSticky] = usePref(PREF.stickyScroll, false);
+  const [brackets, setBrackets] = usePref(PREF.bracketColors, true);
+  const [autoSave, setAutoSave] = usePref(PREF.autoSave, true);
+  const [inlineAi, setInlineAi] = usePref(PREF.inlineAi, false);
+  const [runLimit, setRunLimit] = usePref(PREF.runLimit, 5);
+  const [publicMode, setPublicMode] = useState(false);
+  useEffect(() => { void getHealth().then((h) => setPublicMode(h.publicMode)); }, []);
   const [s, setS] = useState<AiSettings | null>(null);
   const [key, setKey] = useState('');
   const [model, setModel] = useState('');
@@ -32,7 +63,7 @@ export default function SettingsPage({ theme, onTheme, onChanged, onShowShortcut
 
   const load = async () => {
     const r = await getSettings();
-    if (r) { setS(r); setModel(r.publicMode ? getModel() : r.model); } else setMsg({ ok: false, message: "Can't reach the backend. Is it running on port 3001?" });
+    if (r) { setS(r); setModel(r.publicMode ? getModel() : r.model); } else setMsg({ ok: false, message: "Can't reach ByteRush's server. Is ByteRush still running? Try opening it again." });
   };
   useEffect(() => { void load(); }, []);
 
@@ -93,11 +124,41 @@ export default function SettingsPage({ theme, onTheme, onChanged, onShowShortcut
         <SuggestToggle />
       </div>
       <div className="card">
+        <h3>📝 Editor</h3>
+        <p className="muted">How every code editor looks and behaves. The editor also has a command palette (<kbd>F1</kbd>), find and replace (<kbd>Ctrl/⌘</kbd> + <kbd>F</kbd> / <kbd>H</kbd>), several cursors (<kbd>Alt</kbd> + click), folding and bracket matching.</p>
+        <div className="focus-settings">
+          <label>Font size <select value={fontSize} onChange={(e) => setFontSize(Number(e.target.value))}>{[12, 13, 14, 15, 16, 18, 20, 22].map((n) => <option key={n} value={n}>{n} px</option>)}</select></label>
+        </div>
+        <label className="switchrow"><input type="checkbox" checked={minimap} onChange={(e) => setMinimap(e.target.checked)} /> Show the minimap (a small overview of the whole file)</label>
+        <label className="switchrow"><input type="checkbox" checked={wrap} onChange={(e) => setWrap(e.target.checked)} /> Wrap long lines</label>
+        <label className="switchrow"><input type="checkbox" checked={sticky} onChange={(e) => setSticky(e.target.checked)} /> Sticky scroll (keep the current function or class header visible)</label>
+        <label className="switchrow"><input type="checkbox" checked={brackets} onChange={(e) => setBrackets(e.target.checked)} /> Colour matching brackets</label>
+        <label className="switchrow"><input type="checkbox" checked={autoSave} onChange={(e) => setAutoSave(e.target.checked)} /> Auto-save project files (otherwise save with <kbd>Ctrl/⌘</kbd> + <kbd>S</kbd>)</label>
+        <label className="switchrow"><input type="checkbox" checked={inlineAi} onChange={(e) => setInlineAi(e.target.checked)} /> ✨ Inline AI completion: when you pause typing at the end of a line, a grey suggestion appears. <kbd>Tab</kbd> accepts, <kbd>Esc</kbd> dismisses.</label>
+        {inlineAi && <p className="muted small">Needs internet and your Gemini key. Each pause is one small AI request (at most one every few seconds), so it uses your free daily limit faster. Turn it off to practise on your own.</p>}
+      </div>
+      <div className="card">
+        <h3>▶ Running code</h3>
+        <p className="muted">How long a program may run before ByteRush stops it (an infinite loop, or a program waiting for input it never gets). You can always press <b>■ Stop</b> sooner.{publicMode ? ' This site allows up to 10 seconds.' : ''}</p>
+        <div className="focus-settings">
+          <label>Time limit <select value={runLimit} onChange={(e) => setRunLimit(Number(e.target.value))}>{[2, 5, 10, 20, 30].filter((n) => !publicMode || n <= 10).map((n) => <option key={n} value={n}>{n} seconds{n === 5 ? ' (default)' : ''}</option>)}</select></label>
+        </div>
+      </div>
+      <div className="card">
         <h3>⌨️ Keyboard shortcuts</h3>
         <p className="muted">Press <kbd>?</kbd> anywhere (outside the code editor) to see every shortcut.</p>
         <button onClick={onShowShortcuts}>Show shortcuts</button>
       </div>
       <UpdateSettings />
+      <BackupSettings publicMode={publicMode} />
+      <div className="card">
+        <h3>🧭 What needs what</h3>
+        <p className="muted">ByteRush runs on your computer. Most features work with no internet at all.</p>
+        <table className="an-table feat-table"><tbody>
+          {FEATURES.map(([name, need]) => <tr key={name}><td>{name}</td><td><span className={`chip feat-${need}`}>{need === 'offline' ? '✓ Offline' : need === 'internet' ? '🌐 Internet' : '🔑 Gemini key + internet'}</span></td></tr>)}
+        </tbody></table>
+        <p className="muted small">{publicMode ? 'On this website, projects, the debugger, the terminal and Git are not available (they need the desktop app).' : 'Projects, the debugger, the terminal and Git run on this computer only.'}</p>
+      </div>
       {canQuit && (
         <div className="card">
           <h3>⏻ Running in the background</h3>

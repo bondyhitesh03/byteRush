@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import CodeEditor from './CodeEditor';
 import SuggestToggle from './SuggestToggle';
 import TranslateButton from './TranslateButton';
 import { formatCode } from '../utils/formatCode';
@@ -7,10 +6,22 @@ import type { QLang } from '../utils/languages';
 import OutputPanel from './OutputPanel';
 import InputPanel from './InputPanel';
 import ErrorCoach from './ErrorCoach';
-import { runCode } from '../services/api';
+import { useRun } from '../hooks/useRun';
+import RunButton from './RunButton';
 import { downloadViaLink } from '../utils/download';
 import { starterFor } from '../utils/languages';
 import type { RunResult } from '../types/run';
+import WorkspaceEditor from './WorkspaceEditor';
+import ToolButton from './ToolButton';
+import CodeHistory, { useAutoCheckpoint } from './CodeHistory';
+import { useWorkspace } from '../hooks/useWorkspace';
+import { useHealth } from '../hooks/useHealth';
+import DebugPanel from './DebugPanel';
+import AiPanel from './AiPanel';
+import type { AiMarker } from './CodeEditor';
+import { useEditorRef } from '../hooks/useEditorRef';
+import { runCases } from '../services/api';
+import { useDebugger, useDebugEditor } from '../hooks/useDebugger';
 
 type Lang = 'c' | 'cpp' | 'python';
 const SPEC: Record<Lang, { name: string; monaco: string; file: string; mime: string; starter: string; hint: ReactNode }> = {
@@ -21,7 +32,6 @@ const SPEC: Record<Lang, { name: string; monaco: string; file: string; mime: str
   python: { name: 'Python', monaco: 'python', file: 'main.py', mime: 'text/x-python', starter: '',
     hint: <>This is what <code>input()</code> reads, one line per call. Leave it empty if your script needs no input.</> },
 };
-const NO_ERRORS: { line: number; message: string }[] = [];
 
 // A Java-style playground for C, C++ and Python: write code, run it, type input, see output and errors.
 interface Props {
@@ -36,50 +46,73 @@ export default function CodePlayground({ lang, theme, onRunStatus, onLive, onOpe
   const [stdin, setStdin] = useState(() => { try { return localStorage.getItem(stdinKey) ?? ''; } catch { return ''; } });
   useEffect(() => { try { localStorage.setItem(stdinKey, stdin); } catch { /* storage unavailable */ } }, [stdin, stdinKey]);
   useEffect(() => { onLive?.(code, stdin); }, [code, stdin]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [tab, setTab] = useState<'input' | 'output'>('output');
+  const [tab, setTab] = useState<'input' | 'output' | 'debug' | 'ai'>('output');
   const [result, setResult] = useState<RunResult | null>(null);
-  const [running, setRunning] = useState(false);
+  const { running, run: exec, stop } = useRun();
+  const [showHistory, setShowHistory] = useState(false);
+  const health = useHealth();
+  const ws = useWorkspace({ lang, code, setCode, enabled: health.loaded && !health.publicMode });
+  const checkpoint = useAutoCheckpoint(ws.editorKey, ws.code);
+  const dbg = useDebugger(lang);
+  const dbgEd = useDebugEditor(dbg, ws);
+  const canDebug = health.loaded && !health.publicMode;
+  const edRef = useEditorRef();
+  const [aiMarks, setAiMarks] = useState<AiMarker[]>([]);
+  useEffect(() => { setAiMarks([]); }, [ws.editorKey]); // review marks belong to one file
 
   useEffect(() => { const id = setTimeout(() => { try { localStorage.setItem(store, code); } catch { /* storage unavailable */ } }, 300); return () => clearTimeout(id); }, [code, store]);
 
   const run = async () => {
     if (running) return;
     setTab('output');
-    if (!code.trim()) { setResult({ status: 'error', message: 'The editor is empty - write some code first.' }); return; }
-    setRunning(true);
-    const r = await runCode(lang, code, stdin);
-    setResult(r); setRunning(false); onRunStatus(r.status, code);
+    const files = ws.runFiles();
+    if (!files && !code.trim()) { setResult({ status: 'error', message: 'The editor is empty - write some code first.' }); return; }
+    checkpoint('run');
+    if (files && ws.dirty.length) void ws.saveAll();
+    const r = files ? await exec(lang, '', stdin, files) : await exec(lang, code, stdin);
+    setResult(r); onRunStatus(r.status, files ? files.files.map((f) => f.content).join('\n') : code);
   };
 
-  const markers = useMemo(() => (result?.status === 'compile_error' ? result.errors ?? NO_ERRORS : NO_ERRORS), [result]);
+  const markers = useMemo(() => (result?.status === 'compile_error' || result?.status === 'runtime_error' ? ws.errorsFor(result.status === 'compile_error' ? result.errors : result.errors?.slice(0, 1)) : []), [result, ws.active, ws.project?.name]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fileName = ws.project ? ws.active.split('/').pop() || spec.file : spec.file;
 
   return (
     <main>
-      <section className="editor"><CodeEditor language={spec.monaco} theme={theme} value={code} onChange={setCode} onRun={run} errors={markers} /></section>
+      <WorkspaceEditor ws={ws} lang={lang} theme={theme} playgroundCode={code} editorProps={{ onRun: run, errors: markers, aiMarkers: aiMarks, onEditor: edRef.onEditor, ...(canDebug ? dbgEd.editorProps : {}) }} />
       <section className="side">
         <div className="actions split">
           <div className="act-main">
-            <button className="primary" onClick={run} disabled={running}>{running ? 'Running…' : '▶ Run'}</button>
+            <RunButton running={running} onRun={run} onStop={stop} label={ws.project ? '▶ Run project' : '▶ Run'} />
           </div>
           <div className="act-tools">
-            <button onClick={() => setCode(formatCode(code, lang))} title="Tidy indentation and spacing (Shift+Alt+F)">Format</button>
-            <TranslateButton lang={lang} code={code} stdin={stdin} onOpen={onOpenTranslated} onOpenSettings={onOpenSettings} />
-            <button onClick={() => downloadViaLink(spec.file, code, spec.mime)} title={`Download your code as ${spec.file}`}>Download</button>
+            <ToolButton icon="{ }" label="Format" onClick={() => { checkpoint('format'); ws.setCode(formatCode(ws.code, lang)); }} title="Tidy indentation and spacing (Shift+Alt+F)" />
+            <TranslateButton lang={lang} code={ws.code} stdin={stdin} onOpen={onOpenTranslated} onOpenSettings={onOpenSettings} />
+            <ToolButton icon="🕘" label="History" onClick={() => setShowHistory(true)} title="Checkpoints of this file: compare and restore" />
+            <ToolButton icon="⬇" label="Download" onClick={() => downloadViaLink(fileName, ws.code, spec.mime)} title={`Download this file as ${fileName}`} />
             <span className="act-sep" aria-hidden="true" />
-            <button onClick={() => setResult(null)}>Clear output</button>
-            <button onClick={() => { setCode(spec.starter); setResult(null); }} title="Go back to the starting template (Undo brings your code back)">Clear</button>
+            <ToolButton icon="⌫" label="Clear output" onClick={() => setResult(null)} disabled={!result} />
+            {!ws.project && <ToolButton icon="↺" label="Clear" onClick={() => { checkpoint('restore'); setCode(spec.starter); setResult(null); }} title="Go back to the starting template (Undo or 🕘 History brings your code back)" />}
             <SuggestToggle />
           </div>
         </div>
         <div className="ptabs">
           <button className={`tab ${tab === 'input' ? 'on' : ''}`} onClick={() => setTab('input')}>{stdin.trim() ? 'Input •' : 'Input'}</button>
           <button className={`tab ${tab === 'output' ? 'on' : ''}`} onClick={() => setTab('output')}>Output</button>
+          {canDebug && <button className={`tab ${tab === 'debug' ? 'on' : ''}`} onClick={() => setTab('debug')}>{dbg.active ? 'Debug •' : 'Debug'}</button>}
+          <button className={`tab ${tab === 'ai' ? 'on' : ''}`} onClick={() => setTab('ai')} title="Ask about your code, review, tests, complexity (your Gemini key)">✨ AI</button>
         </div>
         {tab === 'input'
           ? <InputPanel value={stdin} onChange={setStdin} hint={spec.hint} onRun={run} />
+          : tab === 'debug' ? <DebugPanel dbg={dbg} lang={lang} program={dbgEd.program} stdin={stdin} onOpenLocation={dbgEd.openLocation} onReveal={edRef.reveal} />
+          : tab === 'ai' ? <AiPanel lang={lang} code={ws.code} file={fileName} files={ws.runFiles()?.files} stdin={stdin} theme={theme} monacoLang={ws.monacoLang} showComplexity
+              getSelection={edRef.getSelection} onApply={(c) => { checkpoint('ai'); ws.setCode(c); }} onNewFile={ws.project ? (n, c) => ws.createFile(n, c) : undefined}
+              onReveal={edRef.reveal} onMarkers={setAiMarks} onOpenSettings={onOpenSettings}
+              runInputs={(inputs) => { const f = ws.runFiles(); return runCases(lang, f ? '' : ws.code, inputs, f ?? {}); }} />
           : <OutputPanel result={result} running={running}
-              extra={result ? <ErrorCoach key={`${result.status}|${result.stderr}|${code.length}`} code={code} result={result} language={lang} /> : null} />}
+              extra={result ? <ErrorCoach key={`${result.status}|${result.stderr}|${ws.code.length}`} code={ws.code} result={result} language={lang} theme={theme} onReveal={edRef.reveal} onApply={(c) => { checkpoint('ai'); ws.setCode(c); }} /> : null} />}
       </section>
+      {showHistory && <CodeHistory storeKey={ws.editorKey} code={ws.code} language={ws.monacoLang} theme={theme} title={ws.project ? `${ws.project.name}/${ws.active}` : `${spec.name} playground`}
+        onRestore={(c) => ws.setCode(c)} onClose={() => setShowHistory(false)} />}
     </main>
   );
 }

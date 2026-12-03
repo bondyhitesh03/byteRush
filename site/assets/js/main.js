@@ -320,7 +320,7 @@ onScroll();
 
 // active section in the nav and the call stack
 const navLinks = $$('.nav nav a'), stackLinks = $$('.stack a');
-const FEATURES = ['tour', 'playground', 'suggest', 'coach', 'photo', 'grading', 'notebook', 'tools', 'progress', 'offline'];
+const FEATURES = ['tour', 'playground', 'projects', 'suggest', 'coach', 'debugger', 'assist', 'photo', 'grading', 'practice', 'notebook', 'learn', 'tools', 'undo', 'progress', 'offline'];
 const sectionIO = new IntersectionObserver((entries) => {
   for (const e of entries) {
     if (!e.isIntersecting) continue;

@@ -24,7 +24,7 @@ export default function TranslateButton({ lang, code, stdin, onOpen, onOpenSetti
   const targets = (Object.keys(LANGS) as QLang[]).filter((l) => l !== lang);
 
   return (<>
-    <button onClick={start} disabled={!code.trim()} title="Translate this program into another language (one AI request)">Translate</button>
+    <button type="button" onClick={start} disabled={!code.trim()} title="Translate this program into another language (one AI request)" aria-label="Translate"><span className="ti" aria-hidden="true">🔁</span><span className="tl">Translate</span></button>
     {open && (
       <Modal title={`🔁 Translate from ${LANGS[lang].icon} ${LANGS[lang].name}`} onClose={() => setOpen(false)} wide={st.phase === 'done'}>
         {st.phase === 'pick' && (<>
