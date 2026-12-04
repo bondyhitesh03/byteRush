@@ -386,7 +386,7 @@ export async function recordDryRun(body: { language: string; code?: string; file
 
 // ---- Git and terminal for projects (desktop / local mode) ----
 export interface GitFile { path: string; index: string; worktree: string }
-export interface GitStatus { available: boolean; message?: string; repo?: boolean; branch?: string; ahead?: number; behind?: number; files?: GitFile[]; branches?: string[]; log?: { hash: string; author: string; when: string; message: string }[]; remote?: string; hasIdentity?: boolean }
+export interface GitStatus { available: boolean; message?: string; repo?: boolean; branch?: string; ahead?: number; behind?: number; files?: GitFile[]; branches?: string[]; log?: { hash: string; author: string; when: string; message: string }[]; remote?: string; upstream?: boolean; hasIdentity?: boolean }
 const G = (name: string) => `/api/git/${encodeURIComponent(name)}`;
 export async function gitStatus(name: string): Promise<GitStatus | Fail> { const r = await req('GET', `${G(name)}/status`); return r.ok ? (r.data as unknown as GitStatus) : r; }
 export const gitAction = (name: string, action: 'init' | 'stage' | 'unstage' | 'discard' | 'commit' | 'branch' | 'remote' | 'push' | 'pull', body: Record<string, unknown> = {}) => req('POST', `${G(name)}/${action}`, body);
