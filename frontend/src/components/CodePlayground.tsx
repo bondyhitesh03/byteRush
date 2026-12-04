@@ -6,6 +6,7 @@ import type { QLang } from '../utils/languages';
 import OutputPanel from './OutputPanel';
 import InputPanel from './InputPanel';
 import ErrorCoach from './ErrorCoach';
+import IntelRelated from './intel/IntelRelated';
 import { useRun } from '../hooks/useRun';
 import RunButton from './RunButton';
 import { downloadViaLink } from '../utils/download';
@@ -78,7 +79,7 @@ export default function CodePlayground({ lang, theme, onRunStatus, onLive, onOpe
 
   return (
     <main>
-      <WorkspaceEditor ws={ws} lang={lang} theme={theme} playgroundCode={code} editorProps={{ onRun: run, errors: markers, aiMarkers: aiMarks, onEditor: edRef.onEditor, ...(canDebug ? dbgEd.editorProps : {}) }} />
+      <WorkspaceEditor ws={ws} lang={lang} theme={theme} playgroundCode={code} editorProps={{ onRun: run, errors: markers, aiMarkers: aiMarks, onEditor: edRef.onEditor, ...(canDebug ? dbgEd.editorProps : {}) }} debug={canDebug ? { bps: dbg.bps, toggle: dbg.toggleBreakpoint } : undefined} />
       <section className="side">
         <div className="actions split">
           <div className="act-main">
@@ -109,7 +110,8 @@ export default function CodePlayground({ lang, theme, onRunStatus, onLive, onOpe
               onReveal={edRef.reveal} onMarkers={setAiMarks} onOpenSettings={onOpenSettings}
               runInputs={(inputs) => { const f = ws.runFiles(); return runCases(lang, f ? '' : ws.code, inputs, f ?? {}); }} />
           : <OutputPanel result={result} running={running}
-              extra={result ? <ErrorCoach key={`${result.status}|${result.stderr}|${ws.code.length}`} code={ws.code} result={result} language={lang} theme={theme} onReveal={edRef.reveal} onApply={(c) => { checkpoint('ai'); ws.setCode(c); }} /> : null} />}
+              extra={result ? <ErrorCoach key={`${result.status}|${result.stderr}|${ws.code.length}`} code={ws.code} result={result} language={lang} theme={theme} onReveal={edRef.reveal} onApply={(c) => { checkpoint('ai'); ws.setCode(c); }}
+                related={ws.project ? (file, line) => <IntelRelated project={ws.project?.name} file={file ?? ws.active} line={line} onOpen={(f, l) => { ws.openFile(f); if (l) setTimeout(() => edRef.reveal(l), 80); }} /> : undefined} /> : null} />}
       </section>
       {showHistory && <CodeHistory storeKey={ws.editorKey} code={ws.code} language={ws.monacoLang} theme={theme} title={ws.project ? `${ws.project.name}/${ws.active}` : `${spec.name} playground`}
         onRestore={(c) => ws.setCode(c)} onClose={() => setShowHistory(false)} />}

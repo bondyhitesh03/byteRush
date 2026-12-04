@@ -35,6 +35,9 @@ test('git: init, status, commit (asks for an identity once), branch', { skip: !h
   for (const name of ['-evil', 'a..b', 'x y']) assert.equal((await srv.call('POST', '/api/git/Repo/branch', { name, create: true }, H)).status, 'error', name);
   assert.equal((await srv.call('POST', '/api/git/Repo/remote', { url: '--upload-pack=evil' }, H)).status, 'error');
   assert.equal((await srv.call('POST', '/api/git/Repo/remote', { url: 'https://github.com/example/repo.git' }, H)).status, 'ok');
+  const st3 = await srv.call('GET', '/api/git/Repo/status', undefined, H);
+  assert.equal(st3.remote, 'https://github.com/example/repo.git');
+  assert.equal(st3.upstream, false); // connected but never uploaded: the panel says "not uploaded" instead of "up to date"
 });
 
 test('terminal: runs in the project folder and can change its files', async (t) => {

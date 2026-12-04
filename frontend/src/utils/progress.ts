@@ -7,7 +7,7 @@ import { QUEST_BONUS, questStates, questsFor } from './quests';
 import { SKILLS, detectSkills, matchSkills, skillState, type SkillLabel } from './skills';
 export { levelInfo, todayKey, dayDiff };
 
-export type XpKind = 'run_ok' | 'analyze' | 'question' | 'solve';
+export type XpKind = 'run_ok' | 'analyze' | 'question' | 'solve' | 'learn';
 export interface Stats { runsOk: number; analyses: number; questions: number; solved: number; bugsFixed: number; bestScore: number; lastRunFailed: boolean; questsDone: number; questDays: number }
 // Everything that happened on one calendar day. Drives the daily goal, the quests, the week view and the activity map.
 export interface DayLog {
@@ -29,7 +29,8 @@ export type GameEvent =
   | { type: 'run_ok'; lang?: string; code?: string } | { type: 'run_fail'; lang?: string } | { type: 'question'; lang?: string }
   | { type: 'analyze'; concepts: string[]; lang?: string }
   | { type: 'solve'; key: string; concepts: string[]; lang?: string }
-  | { type: 'score'; score: number };
+  | { type: 'score'; score: number }
+  | { type: 'learn'; key: string; lang?: string }; // finished an algorithm lesson in Learn
 
 // Real actions only; each is capped per day so XP can't be farmed by spamming.
 export const XP_RULES: Record<XpKind, { xp: number; cap: number }> = {
@@ -37,6 +38,7 @@ export const XP_RULES: Record<XpKind, { xp: number; cap: number }> = {
   analyze: { xp: 10, cap: 5 },
   question: { xp: 10, cap: 5 },
   solve: { xp: 40, cap: 5 },
+  learn: { xp: 10, cap: 4 },
 };
 export const DAILY_GOAL = 30;
 export const WEEKLY_DAYS_GOAL = 5; // days with any XP, out of 7
@@ -149,6 +151,7 @@ export function applyEvent(p0: Progress, ev: GameEvent, today: string): { next: 
         award('solve'); grant(matchSkills(ev.concepts), 2);
       }
       break;
+    case 'learn': award('learn'); break;
     case 'score': n.stats.bestScore = Math.max(n.stats.bestScore, Math.round(ev.score)); break;
   }
   if (actionXp > 0) toasts.push({ text: `+${actionXp} XP`, tone: 'xp' });
