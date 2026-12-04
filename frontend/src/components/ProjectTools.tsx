@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { gitAction, gitDiff, gitStatus, terminalRun, terminalSupport, type GitFile, type GitStatus, type TermSupport } from '../services/api';
 import Modal from './Modal';
+import { impactOf, indexModel, useIntelModel } from '../utils/intel';
 import { getPref, setPref } from '../utils/prefs';
 
 // ⌨ Terminal: one command at a time in the project folder, sandboxed (no network; it can only change this project's files).
@@ -98,7 +99,7 @@ function GitGuide() {
 
 // 🔀 Git, as three plain steps: review what changed, save a snapshot (commit), upload to GitHub (push).
 type GitStep = 'review' | 'save' | 'upload' | 'history';
-function Git({ project, onChanged }: { project: string; onChanged: () => void }) {
+function Git({ project, onChanged, onOpen }: { project: string; onChanged: () => void; onOpen?: (file: string, line?: number) => void }) {
   const [st, setSt] = useState<GitStatus | null>(null);
   const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(''); const [err, setErr] = useState(''); const [info, setInfo] = useState('');
   const [diff, setDiff] = useState<{ path: string; text: string } | null>(null);
@@ -198,6 +199,7 @@ function Git({ project, onChanged }: { project: string; onChanged: () => void })
                 {f.worktree !== '?' && f.index !== 'A' && <button className="git-undo" onClick={() => { if (window.confirm(`Undo your changes to ${f.path} and go back to the last snapshot? This cannot be undone (🕘 History may still have them).`)) void act('discard', 'discard', { paths: [f.path] }, true, `Changes to ${f.path} undone.`); }} title="Throw away the changes since the last snapshot" disabled={!!busy}>↺ Undo</button>}
               </li>); })}
           </ul> : <p className="git-empty small">✓ Nothing new. Edit and save a file and it shows up here.</p>}
+          {files.length > 0 && <GitImpact project={project} paths={files.map((f) => f.path)} onOpen={onOpen} />}
           {files.length > 0 && <div className="git-foot"><span className="muted small">{picked.length ? `${plural(picked.length, 'file')} ticked` : files.length === 1 ? 'This file will be saved' : `All ${files.length} files will be saved`}</span>{next('save', 'Next: save a snapshot')}</div>}
         </section>}
 
@@ -264,8 +266,40 @@ function Git({ project, onChanged }: { project: string; onChanged: () => void })
   );
 }
 
+// Project Intelligence inside Git: what the changed files could affect, from the latest analysis.
+function GitImpact({ project, paths, onOpen }: { project: string; paths: string[]; onOpen?: (file: string, line?: number) => void }) {
+  const model = useIntelModel(project);
+  const [open, setOpen] = useState(false);
+  const res = useMemo(() => {
+    if (!model) return null;
+    const ix = indexModel(model);
+    const changed = new Set(paths);
+    const confirmed = new Map<string, string>(); const possible = new Map<string, string>(); const tests = new Set<string>();
+    for (const p of paths) {
+      if (!ix.files.has(p)) continue;
+      const im = impactOf(model, ix, { file: p });
+      for (const i of im.confirmed) if (!changed.has(i.file)) confirmed.set(i.file, `${i.reason} · from ${p}`);
+      for (const i of im.possible) if (!changed.has(i.file) && !confirmed.has(i.file)) possible.set(i.file, i.reason);
+      for (const t of im.tests) tests.add(t.file);
+    }
+    return { confirmed: [...confirmed], possible: [...possible], tests: [...tests] };
+  }, [model, paths.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!res) return <p className="muted small git-impact-hint">🧠 Open <b>Project Intelligence</b> once to see which other files these changes could affect.</p>;
+  const n = res.confirmed.length + res.possible.length;
+  return (
+    <div className="git-impact">
+      <button className="linkbtn small" onClick={() => setOpen(!open)} aria-expanded={open}>🧠 {n ? `These changes could affect ${n} other file${n === 1 ? '' : 's'}` : 'No other file depends on these changes'}{res.tests.length ? ` · ${res.tests.length} test${res.tests.length === 1 ? '' : 's'} to run` : ''} {n || res.tests.length ? (open ? '▴' : '▾') : ''}</button>
+      {open && <ul className="small">
+        {res.confirmed.map(([f, why]) => <li key={f}><button className="linkbtn" onClick={() => onOpen?.(f)}>{f}</button> <span className="muted">uses it ({why})</span></li>)}
+        {res.possible.map(([f, why]) => <li key={f}><button className="linkbtn" onClick={() => onOpen?.(f)}>{f}</button> <span className="muted">possibly: {why}</span></li>)}
+        {res.tests.map((f) => <li key={f}>🧪 <button className="linkbtn" onClick={() => onOpen?.(f)}>{f}</button></li>)}
+      </ul>}
+    </div>
+  );
+}
+
 // The panel under the editor when a project is open.
-export default function ProjectTools({ project, tab, onTab, onClose, onChanged }: { project: string; tab: 'terminal' | 'git'; onTab: (t: 'terminal' | 'git') => void; onClose: () => void; onChanged: () => void }) {
+export default function ProjectTools({ project, tab, onTab, onClose, onChanged, onOpen }: { project: string; tab: 'terminal' | 'git'; onTab: (t: 'terminal' | 'git') => void; onClose: () => void; onChanged: () => void; onOpen?: (file: string, line?: number) => void }) {
   return (
     <div className="ptools">
       <div className="ptools-head">
@@ -273,7 +307,7 @@ export default function ProjectTools({ project, tab, onTab, onClose, onChanged }
         <button className={`tab ${tab === 'git' ? 'on' : ''}`} onClick={() => onTab('git')}>🔀 Git</button>
         <button className="iconbtn ptools-x" onClick={onClose} aria-label="Close the panel">✕</button>
       </div>
-      <div className="ptools-body">{tab === 'terminal' ? <Terminal key={project} project={project} onChanged={onChanged} /> : <Git key={project} project={project} onChanged={onChanged} />}</div>
+      <div className="ptools-body">{tab === 'terminal' ? <Terminal key={project} project={project} onChanged={onChanged} /> : <Git key={project} project={project} onChanged={onChanged} onOpen={onOpen} />}</div>
     </div>
   );
 }

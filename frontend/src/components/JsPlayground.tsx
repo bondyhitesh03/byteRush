@@ -94,7 +94,7 @@ export default function JsPlayground({ theme, onRunStatus, onLive, onOpenTransla
 
   return (
     <main>
-      <WorkspaceEditor ws={ws} lang="js" theme={theme} playgroundCode={code} editorProps={{ onRun: run, errors: markers, aiMarkers: aiMarks, onEditor: edRef.onEditor, ...(canDebug ? dbgEd.editorProps : {}) }} />
+      <WorkspaceEditor ws={ws} lang="js" theme={theme} playgroundCode={code} editorProps={{ onRun: run, errors: markers, aiMarkers: aiMarks, onEditor: edRef.onEditor, ...(canDebug ? dbgEd.editorProps : {}) }} debug={canDebug ? { bps: dbg.bps, toggle: dbg.toggleBreakpoint } : undefined} />
       <section className="side">
         <div className="actions split">
           <div className="act-main">

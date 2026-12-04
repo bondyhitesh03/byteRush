@@ -47,7 +47,7 @@ const guessMain = (lang: QLang, paths: string[]) => {
 };
 
 // 📁 Files: pick or create a project, then a file tree with new / rename / move / delete, ZIP import and export, and search.
-export default function ProjectExplorer({ ws, lang, playgroundCode, onReveal, onTool, onCollapse }: { ws: Workspace; lang: QLang; playgroundCode: string; onReveal: (path: string, line: number, column: number) => void; onTool?: (t: 'terminal' | 'git') => void; onCollapse?: () => void }) {
+export default function ProjectExplorer({ ws, lang, playgroundCode, onReveal, onTool, onCollapse, intelHint }: { ws: Workspace; lang: QLang; playgroundCode: string; onReveal: (path: string, line: number, column: number) => void; onTool?: (t: 'terminal' | 'git' | 'intel') => void; onCollapse?: () => void; intelHint?: string }) {
   const p = ws.project;
   const [closed, setClosed] = useState<Record<string, boolean>>({});
   const [searchOn, setSearchOn] = useState(false);
@@ -160,6 +160,9 @@ export default function ProjectExplorer({ ws, lang, playgroundCode, onReveal, on
             </div>
             {onTool && <button className="px-git" title="Open Git: save snapshots of your work and upload the project to GitHub" onClick={() => onTool('git')}>
               <span className="px-git-icon" aria-hidden>🔀</span><span className="px-git-text"><b>Git &amp; GitHub</b><small>Save snapshots, upload online</small></span>
+            </button>}
+            {onTool && <button className="px-git px-intel" title="Project Intelligence: a map of how your files connect, problems with reasons, and what a change could affect" onClick={() => onTool('intel')}>
+              <span className="px-git-icon" aria-hidden>🧠</span><span className="px-git-text"><b>Project Intelligence</b><small>{intelHint ?? 'Map, problems, change impact'}</small></span>
             </button>}
           </div>
           <div className="px-group">

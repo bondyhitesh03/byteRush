@@ -397,3 +397,26 @@ export async function terminalRun(name: string, command: string): Promise<{ ok: 
   const r = await req('POST', `/api/terminal/${encodeURIComponent(name)}/run`, { command });
   return r.ok ? { ok: true, output: String(r.data.output ?? ''), exitCode: r.data.exitCode as number | null, timedOut: Boolean(r.data.timedOut), truncated: Boolean(r.data.truncated), ms: Number(r.data.ms) || 0 } : r;
 }
+
+// ---- Project Intelligence (desktop / local mode) ----
+export type IntelSeverity = 'critical' | 'high' | 'medium' | 'low' | 'info';
+export interface IntelSymbol { id: string; name: string; qual: string; kind: string; line: number; endLine?: number; params?: string[]; returns?: string; parent?: string; scope?: string; bases?: string[]; implements?: string[]; complexity?: number; doc?: string; recursive?: 'direct' | 'mutual'; type?: string; modifiers?: string; definition?: boolean; async?: boolean }
+export interface IntelImport { module: string; names?: string[]; bound?: string[]; line: number; kind: 'local' | 'std' | 'external' | 'missing'; resolved?: string; package?: string; system?: boolean }
+export interface IntelFile { path: string; lang: string; kind: 'source' | 'header' | 'test' | 'config' | 'doc' | 'asset' | 'other'; size: number; lines: number; entry: boolean; isMain: boolean; doc: string; package?: string;
+  imports: IntelImport[]; exports: string[]; symbols: IntelSymbol[]; parseError: { line: number; message: string } | null; structure: string; note: string; compiler?: string;
+  purpose: { text: string; from: 'comment' | 'structure' }; counts: { functions: number; classes: number; imports: number; variables: number; issues: number } }
+export interface IntelEdge { from: string; to: string; kind: 'import' | 'include' | 'uses'; lines: number[]; names: string[] }
+export interface IntelCall { from: string; to: string; file: string; line: number; kind: 'call' | 'creates'; confidence: 'confirmed' | 'inferred' }
+export interface IntelIssue { id: string; rule: string; severity: IntelSeverity; file: string; line: number; title: string; message: string; why: string; fix: string; confidence: 'confirmed' | 'likely' | 'possible'; source: string; name?: string; files?: string[]; related?: { file: string; line: number } }
+export interface IntelModel { project: string; lang: string; excludes: string[]; analyzedAt: string; fingerprint: string; files: IntelFile[]; folders: string[]; edges: IntelEdge[]; calls: IntelCall[];
+  externals: { name: string; kind: 'std' | 'external'; files: string[] }[]; issues: IntelIssue[]; refIndex: Record<string, [string, number][]>;
+  capabilities: Record<string, { level: 'full' | 'limited' | 'none'; tool: string; note?: string }>; problems: string[];
+  stats: { files: number; sourceFiles: number; symbols: number; dependencies: number; calls: number; externals: number; issues: number; bySeverity: Record<IntelSeverity, number> }; cached?: boolean; reparsed?: number; tookMs?: number }
+export interface IntelStatus { analysed: boolean; upToDate: boolean; analyzedAt: string; changed: { path: string; change: 'added' | 'modified' | 'deleted' }[]; files: number }
+const I = (name: string) => `/api/intel/${encodeURIComponent(name)}`;
+export async function intelStatus(name: string, exclude: string[]): Promise<({ ok: true } & IntelStatus) | Fail> { const r = await req('GET', `${I(name)}/status?exclude=${encodeURIComponent(exclude.join(','))}`); return r.ok ? { ok: true, ...(r.data as unknown as IntelStatus) } : r; }
+export async function intelAnalyze(name: string, exclude: string[], force = false): Promise<{ ok: true; model: IntelModel } | Fail> { const r = await req('POST', `${I(name)}/analyze`, { exclude, force }); return r.ok ? { ok: true, model: r.data.model as unknown as IntelModel } : r; }
+export async function intelExplain(name: string, body: { scope: 'project' | 'folder' | 'file'; target?: string; level: 'beginner' | 'advanced'; question?: string }): Promise<{ ok: true; answer: string; unknowns: string[]; mentioned: string[] } | Fail> {
+  const r = await req('POST', `${I(name)}/explain`, body);
+  return r.ok ? { ok: true, answer: String(r.data.answer ?? ''), unknowns: (r.data.unknowns as string[]) ?? [], mentioned: (r.data.mentioned as string[]) ?? [] } : r;
+}
