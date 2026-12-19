@@ -47,7 +47,7 @@ const guessMain = (lang: QLang, paths: string[]) => {
 };
 
 // 📁 Files: pick or create a project, then a file tree with new / rename / move / delete, ZIP import and export, and search.
-export default function ProjectExplorer({ ws, lang, playgroundCode, onReveal, onTool, onCollapse }: { ws: Workspace; lang: QLang; playgroundCode: string; onReveal: (path: string, line: number, column: number) => void; onTool?: (t: 'terminal' | 'git') => void; onCollapse?: () => void }) {
+export default function ProjectExplorer({ ws, lang, playgroundCode, onReveal, onTool, onCollapse, intelHint }: { ws: Workspace; lang: QLang; playgroundCode: string; onReveal: (path: string, line: number, column: number) => void; onTool?: (t: 'terminal' | 'git' | 'intel') => void; onCollapse?: () => void; intelHint?: string }) {
   const p = ws.project;
   const [closed, setClosed] = useState<Record<string, boolean>>({});
   const [searchOn, setSearchOn] = useState(false);
@@ -139,18 +139,39 @@ export default function ProjectExplorer({ ws, lang, playgroundCode, onReveal, on
       {!p ? (
         <div className="px-empty">
           <p className="muted small">A project keeps several files together (classes, headers, modules) and runs them as one program. Files are saved in your ByteRush-Data folder.</p>
+          <p className="muted small">Projects also get a terminal and 🔀 Git, to save snapshots of your work and upload it to GitHub.</p>
           <div className="row"><button className="primary" onClick={() => void newProject()}>＋ New project</button><button onClick={() => zipIn.current?.click()}>⬆ Import .zip</button></div>
         </div>
       ) : (<>
         <div className="px-tools" role="toolbar" aria-label="Project actions">
-          <button title="New file" aria-label="New file" onClick={() => void newFile()}>📄＋</button>
-          <button title="New folder" aria-label="New folder" onClick={() => void newFolder()}>📁＋</button>
-          <button title="Search in all files" aria-label="Search in all files" className={searchOn ? 'on' : ''} onClick={() => setSearchOn((s) => !s)}>🔍</button>
-          <button title="Add files from your computer" aria-label="Add files" onClick={() => addIn.current?.click()}>📎</button>
-          <button title="Download the project as .zip" aria-label="Export zip" onClick={exportZip}>⬇.zip</button>
-          <button title="Import a .zip as a new project" aria-label="Import zip" onClick={() => zipIn.current?.click()}>⬆.zip</button>
-          {onTool && <button title="Run commands in this project (sandboxed)" aria-label="Terminal" onClick={() => onTool('terminal')}>⌨</button>}
-          {onTool && <button title="Git: commits, branches, push and pull" aria-label="Git" onClick={() => onTool('git')}>🔀</button>}
+          <div className="px-group">
+            <div className="px-glabel">Add</div>
+            <div className="px-grid three">
+              <button title="Create a new, empty file in this project" onClick={() => void newFile()}><span aria-hidden>📄</span>File</button>
+              <button title="Create a new folder in this project" onClick={() => void newFolder()}><span aria-hidden>📁</span>Folder</button>
+              <button title="Copy files from your computer into this project" onClick={() => addIn.current?.click()}><span aria-hidden>📎</span>Upload</button>
+            </div>
+          </div>
+          <div className="px-group">
+            <div className="px-glabel">Tools</div>
+            <div className="px-grid">
+              <button title="Find text in every file of this project" className={searchOn ? 'on' : ''} aria-pressed={searchOn} onClick={() => setSearchOn((s) => !s)}><span aria-hidden>🔍</span>Search</button>
+              {onTool && <button title="Run commands in this project's folder (sandboxed)" onClick={() => onTool('terminal')}><span aria-hidden>⌨️</span>Terminal</button>}
+            </div>
+            {onTool && <button className="px-git" title="Open Git: save snapshots of your work and upload the project to GitHub" onClick={() => onTool('git')}>
+              <span className="px-git-icon" aria-hidden>🔀</span><span className="px-git-text"><b>Git &amp; GitHub</b><small>Save snapshots, upload online</small></span>
+            </button>}
+            {onTool && <button className="px-git px-intel" title="Project Intelligence: a map of how your files connect, problems with reasons, and what a change could affect" onClick={() => onTool('intel')}>
+              <span className="px-git-icon" aria-hidden>🧠</span><span className="px-git-text"><b>Project Intelligence</b><small>{intelHint ?? 'Map, problems, change impact'}</small></span>
+            </button>}
+          </div>
+          <div className="px-group">
+            <div className="px-glabel">Zip file</div>
+            <div className="px-grid">
+              <button title="Download this whole project as one .zip file" onClick={exportZip}><span aria-hidden>⬇️</span>Download</button>
+              <button title="Make a new project from a .zip file on your computer" onClick={() => zipIn.current?.click()}><span aria-hidden>⬆️</span>Import</button>
+            </div>
+          </div>
         </div>
         {searchOn && (
           <div className="px-search">
@@ -161,6 +182,7 @@ export default function ProjectExplorer({ ws, lang, playgroundCode, onReveal, on
               {matches.length >= 300 && <p className="muted small">Showing the first 300 matches.</p>}</div>}
           </div>
         )}
+        <div className="px-glabel px-tree-label">Files <span className="px-hint">· ▶ marks the file Run starts from</span></div>
         <div className="px-tree" role="tree">{tree.length ? tree.map((n) => row(n, 0)) : <p className="muted small px-pad">No files yet.</p>}</div>
         <div className="px-foot">
           <button onClick={() => { const n = ask('Rename the project:', p.name); if (n && n !== p.name) void ws.renameProject(n); }}>Rename</button>

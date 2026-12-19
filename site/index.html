@@ -4,34 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ByteRush · Learn. Code. Debug. Level Up.</title>
-<meta name="description" content="ByteRush is a free coding-practice app that runs on your own computer. Java, Python, C, C++, JavaScript and HTML, fully offline.">
+<meta name="description" content="ByteRush is a free desktop app for learning and practising code: write, run and debug Java, Python, C, C++, JavaScript and HTML on your own computer, even offline.">
 <meta name="theme-color" content="#060812">
 <meta property="og:title" content="ByteRush">
 <meta property="og:description" content="A coding-practice app that runs on your own computer. Write, run and level up, even offline.">
-<meta property="og:image" content="media/playground-run.webp">
+<meta property="og:image" content="https://bondyhitesh03.github.io/byteRush/media/playground-run-1200.webp">
 <link rel="icon" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600;800&family=Unbounded:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css?v=__V__">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="is-loading">
-<a class="skip" href="#playground">Skip to features</a>
+<a class="skip" href="#code">Skip to features</a>
 
 <canvas id="universe" aria-hidden="true"></canvas>
 <div class="vignette" aria-hidden="true"></div>
 <div class="cursor" aria-hidden="true"><span></span></div>
 
 <header class="nav" id="nav">
-  <a class="nav-brand" href="#top" aria-label="ByteRush, back to top"><img src="logo-mark.png" alt="" width="28" height="28"><span>ByteRush</span></a>
+  <a class="nav-brand" href="#top" aria-label="ByteRush, back to top"><img src="logo-mark-256.png" alt="" width="28" height="28"><span>ByteRush</span></a>
   <nav aria-label="Main">
-    <a href="#new">What's new</a>
-    <a href="#playground">Features</a>
-    <a href="#languages">Languages</a>
-    <a href="#demo">Try it</a>
+    <a href="#tour">Overview</a>
+    <a href="#code">Coding</a>
+    <a href="#ai">AI</a>
+    <a href="#learn">Learning</a>
+    <a href="#dev">Developer</a>
+    <a href="#demo">Demo</a>
     <a href="#download">Download</a>
-    <a href="#faq">FAQ</a>
     <a href="docs.html">Docs</a>
   </nav>
   <div class="nav-end">
@@ -43,35 +45,21 @@
 <!-- Where you are on the page, shown as a call stack -->
 <aside class="stack" aria-label="Page sections">
   <ol>
-    <li><a href="#top" data-stack="top">main()</a></li>
-    <li><a href="#playground" data-stack="playground">run()</a></li>
-    <li><a href="#projects" data-stack="projects">files()</a></li>
-    <li><a href="#suggest" data-stack="suggest">suggest()</a></li>
-    <li><a href="#coach" data-stack="coach">debug()</a></li>
-    <li><a href="#debugger" data-stack="debugger">step()</a></li>
-    <li><a href="#assist" data-stack="assist">ask()</a></li>
-    <li><a href="#photo" data-stack="photo">read()</a></li>
-    <li><a href="#grading" data-stack="grading">grade()</a></li>
-    <li><a href="#practice" data-stack="practice">daily()</a></li>
-    <li><a href="#notebook" data-stack="notebook">save()</a></li>
-    <li><a href="#learn" data-stack="learn">learn()</a></li>
-    <li><a href="#tools" data-stack="tools">tools()</a></li>
-    <li><a href="#undo" data-stack="undo">undo()</a></li>
-    <li><a href="#progress" data-stack="progress">levelUp()</a></li>
-    <li><a href="#offline" data-stack="offline">offline()</a></li>
-    <li><a href="#ai" data-stack="ai">ai()</a></li>
-    <li><a href="#privacy" data-stack="privacy">privacy()</a></li>
-    <li><a href="#languages" data-stack="languages">lang()</a></li>
+    <li><a href="#top" data-stack="top-hero">main()</a></li>
+    <li><a href="#tour" data-stack="tour">tour()</a></li>
+    <li><a href="#code" data-stack="code">code()</a></li>
+    <li><a href="#ai" data-stack="ai">ask()</a></li>
+    <li><a href="#learn" data-stack="learn">step()</a></li>
+    <li><a href="#practice" data-stack="practice">levelUp()</a></li>
+    <li><a href="#dev" data-stack="dev">local()</a></li>
     <li><a href="#demo" data-stack="demo">demo()</a></li>
-    <li><a href="#new" data-stack="new">new()</a></li>
     <li><a href="#download" data-stack="download">install()</a></li>
-    <li><a href="#faq" data-stack="faq">faq()</a></li>
   </ol>
 </aside>
 
 <main id="top">
-  <!-- HERO -->
-  <section class="hero" data-scene="logo" data-scene-x="0" data-scene-y="0.9" data-scene-scale="1">
+  <!-- 1. HERO -->
+  <section class="hero" id="top-hero" data-scene="logo" data-scene-x="0" data-scene-y="1.3" data-scene-scale="1">
     <div class="hud hud-tl" aria-hidden="true">
       <span>javac 21 bundled</span><span>runs offline</span>
     </div>
@@ -83,611 +71,544 @@
         <span class="line">Debug. Level Up.</span>
       </h1>
       <div class="hero-foot">
-        <p class="hero-sub" data-reveal>A coding-practice app that runs on your own computer. Write code, press Run, and see the output right beside it. Running code, your notebook and notes keep working with the Wi-Fi off.</p>
+        <p class="hero-sub" data-reveal>A free desktop app for learning and practising code. Write and run six languages, step through them with a real debugger, get hints when you’re stuck, and watch your skills grow. It all runs on your own computer, even with the Wi-Fi off.</p>
         <div class="hero-cta" data-reveal>
           <a class="btn" data-magnetic data-dl="primary" href="#download"><span data-dl-label>Download ByteRush</span></a>
-          <a class="link-quiet" href="#playground">See it run</a>
+          <a class="link-quiet" href="#code">Explore features</a>
         </div>
-        <p class="hero-meta mono" data-reveal><span id="hero-meta">Version 1.1.0, free for Mac and Windows</span><span class="hero-key">AI features use your own free Gemini key. <a href="#ai">How that works</a></span></p>
+        <p class="hero-meta mono" data-reveal><span id="hero-meta">Version 1.1.0, free for Mac and Windows</span><span class="hero-key">AI features use your own free Gemini key. <a href="#key">How that works</a></span></p>
       </div>
     </div>
-    <a class="scroll-cue mono" href="#playground" aria-label="Scroll to the features"><span class="scroll-line"></span>scroll to run</a>
   </section>
 
-  <!-- PRODUCT TOUR -->
-  <section class="chapter ch-tour" id="tour" data-scene="field">
-    <div class="ch-head">
-      <p class="prompt mono" data-type>$ byterush --tour</p>
-      <h2 data-split>The whole app in under 90 seconds.</h2>
-      <p class="lede" data-reveal>Real recordings of ByteRush, stitched together: opening it, writing and running code, the Error Coach, a photo question, the notebook and your progress.</p>
-    </div>
-    <div class="tour" data-tour>
-      <figure class="frame frame-video tour-frame">
-        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Tour</span><button class="frame-fs mono" type="button" data-fullscreen>fullscreen</button></div>
-        <video class="tour-video" src="media/tour.mp4" poster="media/tour-poster.jpg" controls muted playsinline preload="none" aria-label="Product tour recorded from the real ByteRush app"></video>
-      </figure>
-      <ol class="tour-chapters" aria-label="Jump to a part of the tour">
-        <li><button type="button" data-t="0">Open ByteRush</button></li>
-        <li><button type="button" data-t="6.6">Write and run code</button></li>
-        <li><button type="button" data-t="20.8">Error Coach</button></li>
-        <li><button type="button" data-t="36.6">Photo question</button></li>
-        <li><button type="button" data-t="52.6">Notebook</button></li>
-        <li><button type="button" data-t="69.4">Progress</button></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- 1. PLAYGROUND -->
-  <section class="chapter ch-playground" id="playground" data-scene="brackets" data-scene-x="5.2" data-scene-scale="0.7" data-ember="0.5">
-    <div class="ch-head">
-      <p class="prompt mono" data-type>$ byterush run Main.java</p>
-      <h2 data-split>Write it. Run it. See&nbsp;it.</h2>
-      <p class="lede" data-reveal>Type your program, give it input, press Run. Output shows up right next to your code, compile errors are marked on the exact line, and crashes come with an explanation.</p>
-    </div>
-    <div class="stage" data-tilt>
-      <figure class="frame frame-video">
-        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Playground</span></div>
-        <video class="feature-video" src="media/playground.mp4" poster="media/playground-poster.jpg" muted loop playsinline preload="metadata" aria-label="Recording: writing a Fibonacci program in Java, giving it 12 as input and running it"></video>
-        <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
-      </figure>
-      <div class="run-log mono" aria-label="Real output from the recording">
-        <div class="run-line"><span class="dim">input</span> 12</div>
-        <div class="run-line" data-type data-type-speed="38">0 1 1 2 3 5 8 13 21 34 55 89</div>
-        <div class="run-line ok">✓ Executed successfully</div>
-      </div>
-    </div>
-    <ul class="facts">
-      <li><b>Input tab</b><span>Type what your program reads, just like a terminal.</span></li>
-      <li><b>Output</b><span>Results land beside your code the moment it finishes.</span></li>
-      <li><b>Line markers</b><span>Compile errors point at the exact line that broke.</span></li>
-      <li><b>Crash notes</b><span>Runtime errors are explained in plain language.</span></li>
-    </ul>
-    <a class="next mono" href="#projects"><span class="dim">next</span> files()</a>
-  </section>
-
-  <!-- NEW IN 1.1: PROJECTS -->
-  <section class="chapter ch-projects" id="projects" data-scene="field">
-    <div class="ch-head">
-      <p class="prompt mono"><span data-type>$ byterush run --project Gradebook</span> <span class="new-tag">new in 1.1</span></p>
-      <h2 data-split>Real projects, many&nbsp;files.</h2>
-      <p class="lede" data-reveal>Keep classes, headers and modules together, open them in tabs, and run the whole project at once. Java packages, C and C++ headers, Python modules and JavaScript <code>require()</code> all work. Projects are real folders on your computer, so Git and a terminal come along too.</p>
-    </div>
-    <div class="stage stage-wide" data-tilt>
-      <figure class="frame frame-video">
-        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Projects</span></div>
-        <video class="feature-video" src="media/projects.mp4" poster="media/projects-poster.jpg" muted loop playsinline preload="metadata" aria-label="Recording: opening the Gradebook project from the left edge of the editor, opening Stats.java and Student.java in tabs, and running the project. It prints Average: 84.67 and Top: Asha."></video>
-        <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
-      </figure>
-    </div>
-    <ul class="facts">
-      <li><b>File explorer</b><span>Folders, new files, rename, move and delete, all from the left edge.</span></li>
-      <li><b>Tabs</b><span>Open several files; a dot marks unsaved ones, and saving is automatic.</span></li>
-      <li><b>Run project</b><span>One button compiles and runs every file together.</span></li>
-      <li><b>ZIP in and out</b><span>Import a project from a .zip, or download yours as one.</span></li>
-    </ul>
-    <div class="nb-extras">
-      <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/git.webp" alt="The Git panel under a Python project: branch main, three new files ready to commit, and the diff of main.py" loading="lazy">
-        <figcaption><b>Git, built in.</b> Commit, branch, see diffs, and push or pull to GitHub with your own sign-in. ByteRush never asks for your password.</figcaption></figure>
-      <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/terminal.webp" alt="The sandboxed terminal under the Word stats project: python3 main.py prints the three most common words" loading="lazy">
-        <figcaption><b>A sandboxed terminal.</b> Run commands in the project folder. On a Mac it has no network and can only change that project’s files.</figcaption></figure>
-    </div>
-    <a class="next mono" href="#suggest"><span class="dim">next</span> suggest()</a>
-  </section>
-
-  <!-- 1b. SMART SUGGESTIONS -->
-  <section class="chapter ch-suggest" id="suggest" data-scene="glyph:sout" data-scene-x="-6.2" data-scene-y="1.4" data-scene-scale="0.5">
-    <div class="ch-head ch-head-right">
-      <p class="prompt mono"><span data-type>$ byterush suggest --on</span></p>
-      <h2 data-split>Type sout. Get the whole&nbsp;line.</h2>
-      <p class="lede" data-reveal>Smart suggestions know Java, Python, C, C++ and JavaScript. Short snippets grow into full code, and typing a dot lists what that library can do. One switch turns them off when you want to practise from memory.</p>
-    </div>
-    <div class="suggest-split" data-scene="field">
+  <!-- 2. PRODUCT SHOWCASE -->
+  <section class="chapter ch-tour" id="tour" data-scene="field" aria-labelledby="tour-h">
+    <div data-tour>
       <div class="stage" data-tilt>
-        <figure class="frame frame-video">
-          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Smart suggestions</span></div>
-          <video class="feature-video" src="media/suggest.mp4" poster="media/suggest-poster.jpg" muted loop playsinline preload="metadata" aria-label="Recording: typing Math. shows max, min, abs and more; picking max; typing sou and pressing Enter writes System.out.println; the program prints max = 7; then suggestions are switched off and typing Math. shows nothing"></video>
-          <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
+        <figure class="frame frame-video tour-frame">
+          <div class="frame-bar"><i></i><i></i><i></i><span class="mono">ByteRush · Tour</span><button class="frame-fs mono" type="button" data-fullscreen>fullscreen</button></div>
+          <video class="tour-video" src="media/tour.mp4" poster="media/tour-poster-1200.webp" width="1440" height="900" controls muted playsinline preload="none" aria-label="Product tour recorded from the real ByteRush app"></video>
         </figure>
       </div>
-      <dl class="snips mono" aria-label="A few of the snippets ByteRush knows">
-        <div><dt>sout</dt><dd>System.out.println();</dd></div>
-        <div><dt>fori</dt><dd>for (int i = 0; i &lt; n; i++) { }</dd></div>
-        <div><dt>scanner</dt><dd>Scanner sc = new Scanner(System.in);</dd></div>
-        <div><dt>readlist</dt><dd>arr = list(map(int, input().split()))</dd></div>
-        <div><dt>fastio</dt><dd>ios::sync_with_stdio(false);</dd></div>
-        <div><dt>Math.</dt><dd>max · min · abs · pow · sqrt …</dd></div>
-        <div><dt>math.</dt><dd>pi · sqrt · floor · gcd · factorial …</dd></div>
-        <div><dt>#include &lt;</dt><dd>stdio.h · string.h · vector · algorithm …</dd></div>
-      </dl>
-    </div>
-    <ul class="facts" data-scene="field">
-      <li><b>Snippets</b><span>Loops, input reading and printing, written for you in each language.</span></li>
-      <li><b>After a dot</b><span>Math., Arrays., math., std:: and friends list their functions.</span></li>
-      <li><b>No AI needed</b><span>Built into the app, so it works offline and instantly.</span></li>
-      <li><b>One switch</b><span>Turn it off in the Playground or Settings. ByteRush remembers.</span></li>
-    </ul>
-    <a class="next mono" href="#coach"><span class="dim">next</span> debug()</a>
-  </section>
-
-  <!-- 2. ERRORS + ERROR COACH -->
-  <section class="chapter ch-coach" id="coach" data-scene="shatter" data-scene-x="-6.6" data-scene-y="2.2" data-scene-scale="0.55" data-ember="1">
-    <div class="ch-head ch-head-right">
-      <p class="prompt mono" data-type>$ javac Main.java</p>
-      <h2 data-split>Red lines become lessons.</h2>
-      <p class="lede" data-reveal>A missing semicolon or a misspelled variable stops the compile. ByteRush shows what broke, where, and why. Drag the handle to watch the same program get fixed.</p>
-    </div>
-    <div class="compare" data-compare>
-      <img width="2400" height="1500" decoding="async" src="media/playground-fixed.webp" srcset="media/playground-fixed-1200.webp 1200w, media/playground-fixed.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="The same program fixed and running: Average: 79, executed successfully" loading="lazy" class="compare-after">
-      <div class="compare-before"><img width="2400" height="1500" decoding="async" src="media/playground-compile-error.webp" srcset="media/playground-compile-error-1200.webp 1200w, media/playground-compile-error.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="ByteRush showing a compilation error: line 4, ';' expected, with the line marked in the editor" loading="lazy"></div>
-      <input type="range" min="0" max="100" value="62" aria-label="Compare the broken and the fixed program">
-      <div class="compare-handle" aria-hidden="true"><span class="mono">broken</span><i></i><span class="mono">fixed</span></div>
-    </div>
-    <div class="coach-row">
-      <div class="err-print mono" aria-label="The real compiler message">
-        <div data-type data-type-speed="30" class="err">Main.java:4: error: ';' expected</div>
-        <div data-type data-type-speed="30" class="err dim">        int total = 0</div>
-        <div data-type data-type-speed="30">Your code couldn't compile yet. Let's figure out why.</div>
-      </div>
-      <ol class="ladder" aria-label="How the Error Coach helps, step by step">
-        <li><b>Explanation</b><span>What the error means</span></li>
-        <li><b>Hint</b><span>Where to look</span></li>
-        <li><b>Stronger hint</b><span>What to change</span></li>
-        <li><b>The fix</b><span>Only when you ask for it</span></li>
-      </ol>
-    </div>
-    <div class="coach-quote" data-reveal>
-      <p class="mono dim">What the Error Coach said about this exact program</p>
-      <blockquote>“Take a close look at the line where <code>total</code> is created and given a starting value of 0.”</blockquote>
-      <blockquote>“Check the very end of line 4. Is something missing that every other similar line has?”</blockquote>
-    </div>
-    <div class="duo">
-      <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/playground-crash.webp" srcset="media/playground-crash-1200.webp 1200w, media/playground-crash.webp 2400w" sizes="(max-width: 900px) 92vw, 600px" alt="A runtime crash: ArrayIndexOutOfBoundsException, index 3 out of bounds for length 3, with the Explain this error button" loading="lazy"><figcaption>Crashes show the output up to the failure, the exact exception, and an <i>Explain this error</i> button.</figcaption></figure>
-      <figure class="frame frame-video coach-video">
-        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Error Coach</span></div>
-        <video class="feature-video" src="media/coach.mp4" poster="media/coach-poster.jpg" muted loop playsinline preload="metadata" aria-label="Recording: pressing Explain this error, then Give me a hint, Stronger hint and Reveal the fix. The explanation and hints are real Gemini answers."></video>
-        <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
-      </figure>
-    </div>
-    <div class="notes-block">
-      <div class="notes-copy">
-        <h3 data-split>Know the error before you ask.</h3>
-        <p data-reveal>New in 1.1, without any AI: the Error Coach names the kind of error (syntax, compile, runtime, crash or time limit), jumps to the exact line, and explains the idea behind it. When you do ask for a fix, you review it as a diff before it is applied.</p>
-      </div>
-      <figure class="shot shot-float" data-zoom><img width="2400" height="1500" decoding="async" src="media/coach-kind.webp" alt="A Python IndexError: the Error Coach labels it a runtime error on line 3 and explains that list indexes run from 0 to length minus 1, before offering the AI explanation" loading="lazy"></figure>
-    </div>
-    <a class="next mono" href="#debugger"><span class="dim">next</span> step()</a>
-  </section>
-
-  <!-- NEW IN 1.1: DEBUGGER -->
-  <section class="chapter ch-debugger" id="debugger" data-scene="field">
-    <div class="ch-head">
-      <p class="prompt mono"><span data-type>$ byterush debug main.py</span> <span class="new-tag">new in 1.1</span></p>
-      <h2 data-split>Step through it, line by&nbsp;line.</h2>
-      <p class="lede" data-reveal>A real debugger for Python, JavaScript, Java, C and C++. Click beside a line number to set a breakpoint, then step over, into or out, and watch every variable change. It uses each language’s own debugger, so what you see is what your program really does.</p>
-    </div>
-    <div class="stage stage-wide" data-tilt>
-      <figure class="frame frame-video">
-        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Debugger</span></div>
-        <video class="feature-video" src="media/debugger.mp4" poster="media/debugger-poster.jpg" muted loop playsinline preload="metadata" aria-label="Recording: a Python program paused at a breakpoint on line 4. The variables xs, s and x are shown, the list xs is expanded, two steps over update s and x, then Continue runs to the next stop."></video>
-        <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
-      </figure>
-    </div>
-    <ul class="facts">
-      <li><b>Breakpoints</b><span>Click left of a line number, or press F9.</span></li>
-      <li><b>Step over, into, out</b><span>F10, F11 and Shift+F11, just like an IDE.</span></li>
-      <li><b>Variables</b><span>Lists, arrays and objects open up to show what is inside.</span></li>
-      <li><b>Call stack</b><span>Pick a frame to see that function’s variables.</span></li>
-    </ul>
-    <div class="notes-block">
-      <div class="notes-copy">
-        <h3 data-split>A dry-run table, recorded for real.</h3>
-        <p data-reveal>One click runs your program under the debugger and writes down every line it runs, the value of each variable (changes highlighted), the depth of each function call and what was printed. Perfect for loops and recursion.</p>
-      </div>
-      <figure class="shot shot-float" data-zoom><img width="2400" height="1500" decoding="async" src="media/dryrun.webp" alt="A dry-run table for a recursive factorial in Python: each row shows the line, the code indented by call depth, the variables n and x, and the output fact 4 = 24" loading="lazy"></figure>
-    </div>
-    <a class="next mono" href="#assist"><span class="dim">next</span> ask()</a>
-  </section>
-
-  <!-- NEW IN 1.1: AI ON YOUR CODE -->
-  <section class="chapter ch-assist" id="assist" data-scene="field">
-    <div class="ch-head">
-      <p class="prompt mono"><span data-type>$ byterush ask --find-bugs</span> <span class="new-tag">new in 1.1</span></p>
-      <h2 data-split>An AI that shows its&nbsp;work.</h2>
-      <p class="lede" data-reveal>Ask about your code, get a line-by-line review, or generate test cases and run them. Every change the AI suggests is shown as a diff first; nothing touches your code until you press Apply. It uses your own free Gemini key.</p>
-    </div>
-    <div class="stage stage-wide" data-tilt>
-      <figure class="frame frame-video">
-        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · AI</span></div>
-        <video class="feature-video" src="media/ai-ask.mp4" poster="media/ai-ask-poster.jpg" muted loop playsinline preload="metadata" aria-label="Recording: pressing Find bugs on a Python average function. Gemini (a real answer) explains that the loop skips the first number and that an empty list would divide by zero. The fix is reviewed as a side-by-side diff, then applied."></video>
-        <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
-      </figure>
-    </div>
-    <ul class="facts">
-      <li><b>Ask</b><span>Explain, find bugs, optimise, document, convert, or ask anything.</span></li>
-      <li><b>Review</b><span>Comments pinned to lines, kept apart from real compiler errors.</span></li>
-      <li><b>Tests</b><span>Normal, edge, boundary, invalid and stress cases, run on your program.</span></li>
-      <li><b>Inline completion</b><span>Optional grey suggestions: Tab to accept, Esc to dismiss.</span></li>
-    </ul>
-    <div class="nb-extras">
-      <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/ai-review.webp" alt="AI review of a Python function: blue squiggles in the editor on lines 5 to 7, and comments on readability and performance, labelled as suggestions" loading="lazy">
-        <figcaption><b>Review, marked on the lines.</b> Suggestions appear as blue and yellow underlines, labelled as AI suggestions, never as red errors.</figcaption></figure>
-      <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/ai-tests.webp" alt="Generated test cases for the average function: normal, edge and boundary cases run against the real program, each marked pass or fail" loading="lazy">
-        <figcaption><b>Tests you can run.</b> Generated cases run against your real program. Expected outputs are the AI’s prediction, and the page says so.</figcaption></figure>
-    </div>
-    <a class="next mono" href="#photo"><span class="dim">next</span> read()</a>
-  </section>
-
-  <!-- 3. QUESTIONS FROM A PHOTO -->
-  <section class="chapter ch-photo" id="photo" data-scene="lens" data-scene-x="5" data-scene-scale="0.8">
-    <div class="ch-head">
-      <p class="prompt mono" data-type>$ byterush read question.jpg</p>
-      <h2 data-split>Snap the question. Skip the typing.</h2>
-      <p class="lede" data-reveal>Upload a photo of a question, paste a screenshot, or drop an image into the box. ByteRush reads it into text, writes a solution in your language, and checks it against test cases before showing it to you. The photo is sent to Google's Gemini API to be read; ByteRush doesn't keep it.</p>
-    </div>
-    <div class="viewfinder" data-tilt>
-      <span class="vf-corner tl"></span><span class="vf-corner tr"></span><span class="vf-corner bl"></span><span class="vf-corner br"></span>
-      <div class="vf-scan" aria-hidden="true"></div>
-      <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/photo-read.webp" srcset="media/photo-read-1200.webp 1200w, media/photo-read.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="A photo of a Pascal's triangle worksheet question, read into the question box, with the solution appearing below" loading="lazy"></figure>
-    </div>
-    <ol class="flow mono">
-      <li><span>upload, paste or drop</span></li>
-      <li><span>read into text</span></li>
-      <li><span>solve in your language</span></li>
-      <li><span>verify with tests</span></li>
-    </ol>
-    <div class="stage stage-wide" data-tilt>
-      <figure class="frame frame-video">
-        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Questions</span></div>
-        <video class="feature-video" src="media/photo.mp4" poster="media/photo-poster.jpg" muted loop playsinline preload="metadata" aria-label="Recording: uploading a photo of a worksheet question about Pascal's triangle. ByteRush reads it into text, then writes a solution checked against 5 tests."></video>
-        <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
-      </figure>
-    </div>
-    <a class="next mono" href="#grading"><span class="dim">next</span> grade()</a>
-  </section>
-
-  <!-- 4. PRACTICE & GRADING -->
-  <section class="chapter ch-grading" id="grading" data-scene="bars" data-scene-x="6.2" data-scene-y="0.6" data-scene-scale="0.62">
-    <div class="ch-head">
-      <p class="prompt mono" data-type>$ byterush submit</p>
-      <h2 data-split>Graded like the real&nbsp;thing.</h2>
-      <p class="lede" data-reveal>Run your solution with your own input, or submit it against hidden tests that never leave your computer. You get a score out of 100.</p>
-    </div>
-    <div class="score" data-score>
-      <svg viewBox="0 0 200 200" aria-hidden="true">
-        <circle class="track" cx="100" cy="100" r="84"/>
-        <circle class="seg seg-a" cx="100" cy="100" r="84" pathLength="100" style="--len:70;--off:0"/>
-        <circle class="seg seg-b" cx="100" cy="100" r="84" pathLength="100" style="--len:14;--off:70"/>
-        <circle class="seg seg-c" cx="100" cy="100" r="84" pathLength="100" style="--len:14;--off:84"/>
-      </svg>
-      <div class="score-total"><span class="num" data-count="98">98</span><span class="mono">out of 100</span></div>
-      <dl class="score-parts">
-        <div><dt><span class="sw sw-a"></span>Correctness</dt><dd><span data-count="70">70</span> of 70: all 5 hidden tests passed</dd></div>
-        <div><dt><span class="sw sw-b"></span>Efficiency</dt><dd><span data-count="14">14</span> of 15: rated “Excellent”, O(n²) time</dd></div>
-        <div><dt><span class="sw sw-c"></span>Code quality</dt><dd><span data-count="14">14</span> of 15: “clean, well-structured”</dd></div>
-      </dl>
-    </div>
-    <p class="score-sum mono">5 / 5 tests passed  →  70 + 14 + 14 = 98</p>
-    <p class="note">This is a real submission for the Pascal's triangle question above. Correctness comes from the hidden tests; efficiency and code quality are rated by the AI in one request and scale with the share of tests passed.</p>
-    <div class="stage stage-wide" data-tilt>
-      <figure class="frame frame-video">
-        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Practice</span></div>
-        <video class="feature-video" src="media/grading.mp4" poster="media/grading-poster.jpg" muted loop playsinline preload="metadata" aria-label="Recording: typing a solution, pressing Submit, all 5 tests passing for 70 of 70, then adding efficiency and code quality for a final 98 out of 100"></video>
-        <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
-      </figure>
-    </div>
-    <a class="next mono" href="#practice"><span class="dim">next</span> daily()</a>
-  </section>
-
-  <!-- NEW IN 1.1: DAILY CHALLENGE, INTERVIEWS, REVISION -->
-  <section class="chapter ch-practice" id="practice" data-scene="field">
-    <div class="ch-head ch-head-right">
-      <p class="prompt mono"><span data-type>$ byterush daily</span> <span class="new-tag">new in 1.1</span></p>
-      <h2 data-split>A problem a day. Interviews on a&nbsp;timer.</h2>
-      <p class="lede" data-reveal>Thirty-three built-in problems, each with tests checked against a reference solution, work offline in every language. Keep a daily-challenge streak, sit timed mock interviews, and let ByteRush bring questions back when it is time to revise.</p>
-    </div>
-    <div class="nb-extras">
-      <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/practice-hub.webp" alt="Progress, Daily and interviews tab: today’s daily challenge Two Sum with its topics, and the mock interview card with length and level" loading="lazy">
-        <figcaption><b>Daily challenge and interviews.</b> The same problem for everyone each day, and timed interviews that submit your answer when time runs out.</figcaption></figure>
-      <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/mock-interview.webp" alt="A mock interview in progress: the problem statement, a countdown timer, and the editor with hidden tests" loading="lazy">
-        <figcaption><b>Interview mode.</b> A countdown, hidden tests and no AI help, then a summary and optional AI interviewer feedback.</figcaption></figure>
-    </div>
-    <ul class="facts">
-      <li><b>Daily challenge</b><span>A new problem every day, with its own streak.</span></li>
-      <li><b>Mock interviews</b><span>15 to 60 minutes, Easy, Medium, Hard or mixed.</span></li>
-      <li><b>Revision</b><span>Notebook questions come back after 1, 3, 7 and 14 days.</span></li>
-      <li><b>Weak topics</b><span>Worked out from the tests you actually pass and fail.</span></li>
-    </ul>
-    <a class="next mono" href="#notebook"><span class="dim">next</span> save()</a>
-  </section>
-
-  <!-- 5. NOTEBOOK & NOTES -->
-  <section class="chapter ch-notebook" id="notebook" data-scene="folders" data-scene-x="5.6" data-scene-y="2.6" data-scene-scale="0.6">
-    <div class="ch-head">
-      <p class="prompt mono" data-type>$ byterush save --folder Arrays</p>
-      <h2 data-split>A notebook that runs.</h2>
-      <p class="lede" data-reveal>Paste a question and your code onto a ruled page and save it as Q1, Q2, Q3. Sort them into folders, star the important ones, and run any of them again with one click.</p>
-    </div>
-    <div class="nb-split">
-      <div class="stage" data-tilt>
-        <figure class="frame frame-video">
-          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Notebook</span></div>
-          <video class="feature-video" src="media/notebook.mp4" poster="media/notebook-poster.jpg" muted loop playsinline preload="metadata" aria-label="Recording: creating an Arrays folder, saving a two-sum question as Q1, then a Strings folder and a starred Q2"></video>
-          <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
-        </figure>
-      </div>
-      <div class="filing" aria-label="Questions filed into folders">
-        <div class="folder"><span class="mono">📂 Arrays</span><div class="slot-q"><span class="qcard" style="--d:0s"><b>Q1</b> Given an array of integers…</span></div></div>
-        <div class="folder"><span class="mono">📂 Strings</span><div class="slot-q"><span class="qcard star" style="--d:.5s"><b>Q2</b> Reverse the words… ★</span></div></div>
-        <div class="folder"><span class="mono">⭐ Starred</span><div class="slot-q"><span class="qcard star" style="--d:1s"><b>Q2</b> Reverse the words…</span></div></div>
-      </div>
-    </div>
-    <div class="notes-block">
-      <div class="notes-copy">
-        <h3 data-split>Notes, with code you can run.</h3>
-        <p data-reveal>Write what you learned in Markdown, tag it, pin it, and keep a runnable template right beside it.</p>
-      </div>
-      <figure class="shot shot-float" data-zoom><img width="2400" height="1500" decoding="async" src="media/notes.webp" srcset="media/notes-1200.webp 1200w, media/notes.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="A note titled Two pointers with Markdown preview, tags arrays and patterns, and a Java template that ran and printed 4 + 6 = 10" loading="lazy"></figure>
-    </div>
-    <div class="nb-extras">
-      <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/nb-practice.webp" srcset="media/nb-practice-1200.webp 1200w, media/nb-practice.webp 2400w" sizes="(max-width: 900px) 92vw, 600px" alt="A notebook question, Two Sum, opened in the Playground: the question is shown above the editor, the solution ran and printed 0 1, and it was saved back to Q1" loading="lazy">
-        <figcaption><b>Practise in the Playground.</b> Open any notebook question in the full Playground. The question stays on top, and one click saves your code back to the page.</figcaption></figure>
-      <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/nb-link.webp" srcset="media/nb-link-1200.webp 1200w, media/nb-link.webp 2400w" sizes="(max-width: 900px) 92vw, 600px" alt="Linking a note to notebook question Q2: a list of your notes with tags, ready to pick" loading="lazy">
-        <figcaption><b>Link a note.</b> Tie any of your notes to a question, then open it from that page whenever you revisit it.</figcaption></figure>
-    </div>
-    <a class="next mono" href="#learn"><span class="dim">next</span> learn()</a>
-  </section>
-
-  <!-- NEW IN 1.1: LEARN -->
-  <section class="chapter ch-learn" id="learn" data-scene="field">
-    <div class="ch-head">
-      <p class="prompt mono"><span data-type>$ byterush learn quick-sort</span> <span class="new-tag">new in 1.1</span></p>
-      <h2 data-split>Watch algorithms&nbsp;think.</h2>
-      <p class="lede" data-reveal>Sorting, searching, stacks, queues, linked lists, trees, BFS and DFS, recursion and backtracking, step by step. Play, pause, step back, change the speed or use your own numbers, while the real code in Python, Java or C/C++ highlights the line that is running.</p>
-    </div>
-    <div class="stage stage-wide" data-tilt>
-      <figure class="frame frame-video">
-        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Learn</span></div>
-        <video class="feature-video" src="media/visualiser.mp4" poster="media/visualiser-poster.jpg" muted loop playsinline preload="metadata" aria-label="Recording: the algorithm visualiser playing quick sort on 38, 27, 43, 3, 9, 82, 10. Bars are compared and swapped around a pivot while the matching line of Python code is highlighted."></video>
-        <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
-      </figure>
-    </div>
-    <div class="notes-block">
-      <div class="notes-copy">
-        <h3 data-split>Roadmaps that point the way.</h3>
-        <p data-reveal>Step-by-step paths for Python, Java, C, C++, JavaScript, data structures and algorithms, and the web. Tick off each step, practise it with a built-in problem, or open it in the visualiser.</p>
-      </div>
-      <figure class="shot shot-float" data-zoom><img width="2400" height="1500" decoding="async" src="media/roadmap.webp" alt="The data structures and algorithms roadmap: numbered steps such as Big-O, searching and sorting, each with a practice problem or a visualise button" loading="lazy"></figure>
-    </div>
-    <a class="next mono" href="#tools"><span class="dim">next</span> tools()</a>
-  </section>
-
-  <!-- 5b. TOOLS -->
-  <section class="chapter ch-tools" id="tools" data-scene="field">
-    <div class="ch-head">
-      <p class="prompt mono"><span data-type>$ byterush --tools</span></p>
-      <h2 data-split>The small things, done&nbsp;properly.</h2>
-      <p class="lede" data-reveal>A one-click formatter, a translator between languages, question packs to share with friends, calm themes, a focus timer and a shortcut for almost everything.</p>
-    </div>
-    <div class="tools">
-      <article class="tool tool-wide">
-        <div class="tool-copy"><h3>Format in one click</h3><p>Tidy indentation, spacing and braces in Java, Python, C, C++ and JavaScript, without changing what the code does. Press Format or Shift + Alt + F. Drag the handle.</p></div>
-        <div class="compare" data-compare>
-          <img width="2400" height="1500" decoding="async" src="media/format-after.webp" srcset="media/format-after-1200.webp 1200w, media/format-after.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="The same Java program after Format: four-space indentation, spaces around operators, one statement per line" loading="lazy" class="compare-after">
-          <div class="compare-before"><img width="2400" height="1500" decoding="async" src="media/format-before.webp" srcset="media/format-before-1200.webp 1200w, media/format-before.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="A messy Java program with no indentation and no spaces around operators" loading="lazy"></div>
-          <input type="range" min="0" max="100" value="62" aria-label="Compare the messy and the formatted program">
-          <div class="compare-handle" aria-hidden="true"><span class="mono">messy</span><i></i><span class="mono">formatted</span></div>
+      <div class="tour-foot">
+        <div>
+          <p class="prompt mono" data-type>$ byterush --tour</p>
+          <h2 id="tour-h" data-split>The whole app in under 90 seconds.</h2>
         </div>
-      </article>
-      <article class="tool tool-wide tool-flip">
-        <div class="tool-copy"><h3>Translate code</h3><p>Turn a program into Python, C, C++ or JavaScript with the same logic and the same input and output. ByteRush explains anything that works differently, then opens it in that language's Playground, ready to run. Uses your Gemini key.</p>
-          <p class="tool-steps mono"><span>Java</span><i>→</i><span>Translate</span><i>→</i><span>Python</span><i>→</i><span>Run</span></p></div>
-        <figure class="frame frame-video">
-          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Translate</span></div>
-          <video class="feature-video" src="media/translate.mp4" poster="media/translate-poster.jpg" muted loop playsinline preload="none" aria-label="Recording: a Java program that counts vowels prints ByteRush is fun has 4 vowels. Translate turns it into Python with notes on what differs, Open in Python Playground, Run, and the Python version prints the same line."></video>
-          <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
-        </figure>
-      </article>
-      <article class="tool">
-        <figure class="shot" data-zoom><img width="2400" height="1500" src="media/pack-share.webp" srcset="media/pack-share-1200.webp 1200w, media/pack-share.webp 2400w" sizes="(max-width: 900px) 92vw, 600px" alt="Share a question pack: a pack named Array basics with three questions from the Arrays folder selected" loading="lazy" decoding="async"></figure>
-        <h3>Question packs</h3><p>Pick questions or whole folders, save them as one file and send it to a friend. They see every question before importing it into their notebook.</p>
-      </article>
-      <article class="tool">
-        <figure class="shot" data-zoom><img width="2400" height="1500" src="media/shortcuts.webp" srcset="media/shortcuts-1200.webp 1200w, media/shortcuts.webp 2400w" sizes="(max-width: 900px) 92vw, 600px" alt="The keyboard shortcuts panel: run, format, save, switch tabs, find, multi-cursor and more" loading="lazy" decoding="async"></figure>
-        <h3>Keyboard shortcuts</h3><p>Press <kbd>?</kbd> to see them all: run, format, save, switch tabs with Alt + 1 to 6, and the editor's own shortcuts.</p>
-      </article>
-      <article class="tool tool-wide">
-        <div class="tool-copy"><h3>Calm themes</h3><p>Dark and Light, plus Slate, Nord, Sage, Paper and Mist: soft colours for long sessions. Pick one in Settings and the whole app changes with it, code editor included.</p></div>
-        <figure class="frame frame-video">
-          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Themes</span></div>
-          <video class="feature-video" src="media/themes.mp4" poster="media/themes-poster.jpg" muted loop playsinline preload="none" aria-label="Recording: in Settings, choosing Slate, Nord, Sage, Paper and Mist recolours the whole app; back in the Playground the code editor and output follow the theme."></video>
-          <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
-        </figure>
-      </article>
-      <article class="tool">
-        <figure class="shot shot-strip"><img width="1280" height="128" src="media/focus-header.webp" alt="The focus timer in the top bar, counting down from 25 minutes" loading="lazy" decoding="async"></figure>
-        <h3>Focus timer</h3><p>Turn it on in Settings: focus, then take a short break. It chimes when time is up and counts your sessions for the day.</p>
-      </article>
-      <article class="tool">
-        <figure class="shot shot-strip"><img width="1752" height="518" src="media/update-check.webp" alt="The Updates card in Settings: You have ByteRush v1.0.3, check for updates automatically, Check now, You're on the latest version" loading="lazy" decoding="async"></figure>
-        <h3>Update check</h3><p>When a new version is out, ByteRush shows a small banner with a download link. Only the version number is fetched from GitHub, and you can switch it off.</p>
-      </article>
+        <ol class="tour-chapters" aria-label="Jump to a part of the tour">
+          <li><button type="button" data-t="0">Open ByteRush</button></li>
+          <li><button type="button" data-t="6.6">Write and run code</button></li>
+          <li><button type="button" data-t="20.8">Error Coach</button></li>
+          <li><button type="button" data-t="36.6">Photo question</button></li>
+          <li><button type="button" data-t="52.6">Notebook</button></li>
+          <li><button type="button" data-t="69.4">Progress</button></li>
+        </ol>
+      </div>
     </div>
-    <ul class="facts">
-      <li><b>Calmer toolbar</b><span>Format, Translate and Clear sit quietly under Run.</span></li>
-      <li><b>Clear</b><span>Puts back the starting template, and Undo brings your code back.</span></li>
-      <li><b>Remembers</b><span>Theme, timer and suggestions stay the way you left them.</span></li>
-      <li><b>Offline</b><span>Everything here works without internet, except Translate.</span></li>
-    </ul>
-    <a class="next mono" href="#undo"><span class="dim">next</span> undo()</a>
-  </section>
-
-  <!-- NEW IN 1.1: CODE HISTORY AND BACKUPS -->
-  <section class="chapter ch-undo" id="undo" data-scene="field">
-    <div class="ch-head ch-head-right">
-      <p class="prompt mono"><span data-type>$ byterush history --restore</span> <span class="new-tag">new in 1.1</span></p>
-      <h2 data-split>Undo anything. Lose&nbsp;nothing.</h2>
-      <p class="lede" data-reveal>ByteRush saves a checkpoint before every run and every couple of minutes while you type. Compare any checkpoint with your code side by side and restore it in one click. A backup of everything is saved every day, and an unsaved page comes back after a crash.</p>
-    </div>
-    <div class="nb-extras">
-      <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/history.webp" alt="Code history for the Python playground: a checkpoint from before a run compared with the current code, one added line highlighted, and a Restore this version button" loading="lazy">
-        <figcaption><b>Code history.</b> Automatic and named checkpoints, a side-by-side diff, and Restore. Your current code is kept as a checkpoint first.</figcaption></figure>
-      <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/backup.webp" alt="Settings, Backup and restore: download one backup file, restore from a file, and a list of automatic daily backups" loading="lazy">
-        <figcaption><b>Backup and restore.</b> One file with your questions, notebook, notes, projects and progress (never your API key), plus a week of automatic daily backups.</figcaption></figure>
-    </div>
-    <a class="next mono" href="#progress"><span class="dim">next</span> levelUp()</a>
-  </section>
-
-  <!-- 6. PROGRESS -->
-  <section class="chapter ch-progress" id="progress" data-scene="tree" data-scene-x="-5" data-scene-scale="0.75">
-    <div class="ch-head ch-head-right">
-      <p class="prompt mono" data-type>$ byterush stats</p>
-      <h2 data-split>Watch yourself level&nbsp;up.</h2>
-      <p class="lede" data-reveal>XP comes only from real practice and is capped per day. Streaks forgive a missed day. Skills grow as you use them, and achievements unlock along the way.</p>
-    </div>
-    <div class="xp" data-xp>
-      <div class="xp-num"><span data-count="65">65</span><span class="mono">XP earned while recording this page</span></div>
-      <div class="xp-bar"><i style="--to:.65"></i></div>
-    </div>
-    <div class="fan" data-fan>
-      <figure class="shot" data-zoom style="--i:0"><img width="2400" height="1500" decoding="async" src="media/progress-overview.webp" srcset="media/progress-overview-1200.webp 1200w, media/progress-overview.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="Progress overview: level 1, 65 XP, a 1-day streak, daily goal complete, 2 of 3 quests done" loading="lazy"></figure>
-      <figure class="shot" data-zoom style="--i:1"><img width="2400" height="1500" decoding="async" src="media/progress-skills.webp" srcset="media/progress-skills-1200.webp 1200w, media/progress-skills.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="The skill tree: Variables and Types, If/Else, Loops, Strings, Arrays and Lists, Functions" loading="lazy"></figure>
-      <figure class="shot" data-zoom style="--i:2"><img width="2400" height="1500" decoding="async" src="media/progress-achievements.webp" srcset="media/progress-achievements-1200.webp 1200w, media/progress-achievements.webp 2400w" sizes="(max-width: 900px) 92vw, 1180px" alt="Achievements: First Program and Bug Hunter unlocked, 5 of 23 unlocked" loading="lazy"></figure>
-    </div>
-    <ul class="badges" aria-label="Achievements unlocked while recording this page">
-      <li class="badge" style="--d:0s">🏆<b>First Program</b><span>Run a program successfully</span></li>
-      <li class="badge" style="--d:.25s">🐛<b>Bug Hunter</b><span>Get a failing program to run</span></li>
-      <li class="badge" style="--d:.5s">🧭<b>Explorer</b><span>Practice 3 different skills</span></li>
-      <li class="badge locked" style="--d:.75s">✨<b>3 Day Streak</b><span>Practice 3 days in a row</span></li>
-    </ul>
-    <a class="next mono" href="#offline"><span class="dim">next</span> offline()</a>
-  </section>
-
-  <!-- 7. OFFLINE -->
-  <section class="chapter ch-offline" id="offline" data-scene="globe" data-scene-x="4.6" data-scene-scale="0.85">
-    <p class="prompt mono" data-type>$ wifi off</p>
-    <h2 class="huge" data-split>Wi-Fi off. Still compiling.</h2>
-    <div class="offline-grid">
-      <p class="lede" data-reveal>ByteRush runs your code on your own computer, with Java built in. Planes, trains and patchy hostel Wi-Fi are all fine.</p>
-      <ul class="checks">
-        <li>Run code in every language</li>
-        <li>Open your notebook</li>
-        <li>Read and write notes</li>
-        <li>Track XP, streaks and skills</li>
-        <li>Smart suggestions and formatting</li>
-        <li class="needs">AI features need internet and a free Gemini key</li>
+    <div class="new-strip" id="new">
+      <p class="mono"><span class="new-tag">new in 1.1</span></p>
+      <ul>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#debugger">Debugger</a></li>
+        <li><a href="#assist">AI with diffs</a></li>
+        <li><a href="#coach">Smarter Error Coach</a></li>
+        <li><a href="#visualiser">Algorithm visualiser</a></li>
+        <li><a href="#daily">Daily challenge</a></li>
+        <li><a href="#undo">Code history</a></li>
+        <li><a href="#dryrun">Dry-run tables</a></li>
       </ul>
     </div>
   </section>
 
-  <!-- AI KEY -->
-  <section class="chapter ch-ai" id="ai" data-scene="glyph:AI" data-scene-x="5.6" data-scene-y="2.6" data-scene-scale="0.5">
+  <!-- 3. THE CODING EXPERIENCE -->
+  <section class="chapter ch-code" id="code" data-scene="brackets" data-scene-x="5.2" data-scene-scale="0.7">
     <div class="ch-head">
-      <p class="prompt mono" data-type>$ byterush settings --key</p>
-      <h2 data-split>AI features use your own free key.</h2>
-      <p class="lede" data-reveal>ByteRush's AI answers come from Google's Gemini. ByteRush doesn't run an AI server of its own, so each person adds a free Gemini key from Google. Google's free tier has daily limits; if you reach one, ByteRush tells you.</p>
+      <p class="prompt mono" data-type>$ byterush run Main.java</p>
+      <h2 data-split>Write it. Run it. See&nbsp;it.</h2>
+      <p class="lede" data-reveal>One editor for Java, Python, C, C++, JavaScript and HTML. Pick a feature to see it running in the real app.</p>
     </div>
-    <div class="ai-grid">
-      <div class="ai-col">
-        <h3>Needs a key</h3>
-        <ul class="ticks ticks-key">
-          <li>Solutions in Questions, typed or from a photo</li>
-          <li>Reading photos of questions</li>
-          <li>Similar questions and LeetCode picks</li>
-          <li>Error Coach explanations and hints</li>
-          <li>Analyze, Visualize and Dry run</li>
-          <li>Efficiency and code quality scores in Practice</li>
-          <li>Translating code into another language</li>
-        </ul>
+    <div class="ex ex-tree" data-explorer>
+      <div class="ex-tabs" role="tablist" aria-label="Coding features">
+        <button role="tab" id="t-playground" aria-controls="playground" aria-selected="true"><b>run()</b><span>Playground</span></button>
+        <button role="tab" id="t-projects" aria-controls="projects" aria-selected="false"><b>files()</b><span>Projects</span></button>
+        <button role="tab" id="t-suggest" aria-controls="suggest" aria-selected="false"><b>suggest()</b><span>Smart suggestions</span></button>
+        <button role="tab" id="t-coach" aria-controls="coach" aria-selected="false"><b>debug()</b><span>Error Coach</span></button>
+        <button role="tab" id="t-format" aria-controls="format" aria-selected="false"><b>format()</b><span>Formatter</span></button>
+        <button role="tab" id="t-undo" aria-controls="undo" aria-selected="false"><b>undo()</b><span>Code history</span></button>
+        <button role="tab" id="t-languages" aria-controls="languages" aria-selected="false"><b>lang()</b><span>Languages</span></button>
       </div>
-      <div class="ai-col">
-        <h3>Works without a key</h3>
-        <ul class="ticks">
-          <li>Running code in all six languages</li>
-          <li>Compile errors on the exact line, and crash output</li>
-          <li>Notebook and notes</li>
-          <li>XP, streaks, skills and achievements</li>
-          <li>Submitting to hidden tests, once a question has them</li>
-          <li>HTML, CSS and JavaScript with live preview</li>
-          <li>Smart suggestions, Format, themes and the focus timer</li>
-        </ul>
+      <div class="ex-body">
+
+        <div class="ex-panel on" id="playground" role="tabpanel" aria-labelledby="t-playground" data-shape="brackets" data-ember="0.5">
+          <figure class="frame frame-video ex-media">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Playground</span></div>
+            <video class="feature-video" src="media/playground.mp4" data-poster="media/playground-poster-1200.webp" muted loop playsinline preload="none" aria-label="Recording: writing a Fibonacci program in Java, giving it 12 as input and running it"></video>
+            <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
+          </figure>
+          <div class="ex-info">
+            <div>
+              <h3>Type, press Run, read the output</h3>
+              <p>Results land beside your code the moment a run ends. Compile errors are marked on the exact line and crashes are explained in plain language. Run turns into Stop, so an endless loop is never a problem.</p>
+            </div>
+            <div class="run-log mono" aria-label="Real output from the recording">
+              <div class="run-line"><span class="dim">input</span> 12</div>
+              <div class="run-line" data-type data-type-speed="38">0 1 1 2 3 5 8 13 21 34 55 89</div>
+              <div class="run-line ok">✓ Executed successfully</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ex-panel" id="projects" role="tabpanel" aria-labelledby="t-projects" data-shape="folders">
+          <figure class="frame frame-video ex-media">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Projects</span></div>
+            <video class="feature-video" src="media/projects.mp4" data-poster="media/projects-poster-1200.webp" muted loop playsinline preload="none" aria-label="Recording: opening the Gradebook project from the left edge of the editor, opening Stats.java and Student.java in tabs, and running the project. It prints Average: 84.67 and Top: Asha."></video>
+            <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
+          </figure>
+          <div class="ex-info">
+            <div>
+              <h3>Real projects, many files</h3>
+              <p>Folders, tabs, auto-save and one button that runs every file together. Java packages, C and C++ headers, Python modules and JavaScript <code>require()</code> all work, and whole projects go in and out as a ZIP.</p>
+            </div>
+            <ul class="mini">
+              <li>Real folders on your computer</li>
+              <li><a href="#git">Git and a sandboxed terminal</a> built in</li>
+              <li>Search across files, rename, move, delete</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ex-panel" id="suggest" role="tabpanel" aria-labelledby="t-suggest" data-shape="glyph:sout">
+          <figure class="frame frame-video ex-media">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Smart suggestions</span></div>
+            <video class="feature-video" src="media/suggest.mp4" data-poster="media/suggest-poster-1200.webp" muted loop playsinline preload="none" aria-label="Recording: typing Math. shows max, min, abs and more; picking max; typing sou and pressing Enter writes System.out.println; the program prints max = 7; then suggestions are switched off and typing Math. shows nothing"></video>
+            <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
+          </figure>
+          <div class="ex-info">
+            <div>
+              <h3>Type sout. Get the whole line.</h3>
+              <p>Snippets grow into full code and a dot lists what a library can do, in Java, Python, C, C++ and JavaScript. No AI and no internet needed. One switch turns them off when you want to practise from memory.</p>
+            </div>
+            <dl class="snips mono" aria-label="A few of the snippets ByteRush knows">
+              <div><dt>fori</dt><dd>for (int i = 0; i &lt; n; i++) { }</dd></div>
+              <div><dt>readlist</dt><dd>arr = list(map(int, input().split()))</dd></div>
+              <div><dt>fastio</dt><dd>ios::sync_with_stdio(false);</dd></div>
+              <div><dt>Math.</dt><dd>max · min · abs · pow · sqrt …</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="ex-panel" id="coach" role="tabpanel" aria-labelledby="t-coach" data-shape="shatter" data-ember="1">
+          <div class="compare ex-media" data-compare>
+            <img width="2400" height="1500" decoding="async" src="media/playground-fixed.webp" srcset="media/playground-fixed-1200.webp 1200w, media/playground-fixed.webp 2400w" sizes="(max-width: 900px) 92vw, 960px" alt="The same program fixed and running: Average: 79, executed successfully" loading="lazy" class="compare-after">
+            <div class="compare-before"><img width="2400" height="1500" decoding="async" src="media/playground-compile-error.webp" srcset="media/playground-compile-error-1200.webp 1200w, media/playground-compile-error.webp 2400w" sizes="(max-width: 900px) 92vw, 960px" alt="ByteRush showing a compilation error: line 4, ';' expected, with the line marked in the editor" loading="lazy"></div>
+            <input type="range" min="0" max="100" value="62" aria-label="Compare the broken and the fixed program">
+            <div class="compare-handle" aria-hidden="true"><span class="mono">broken</span><i></i><span class="mono">fixed</span></div>
+          </div>
+          <div class="ex-info">
+            <div>
+              <h3>Red lines become lessons</h3>
+              <p>The Error Coach names the kind of error (syntax, compile, runtime, crash or time limit), jumps to the line and explains the idea behind it, without any AI. Still stuck? <a href="#hints">Ask it for hints</a>.</p>
+              <div class="thumbs">
+                <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/coach-kind.webp" srcset="media/coach-kind-640.webp 640w, media/coach-kind.webp 2400w" sizes="170px" alt="A Python IndexError: the Error Coach labels it a runtime error on line 3 and explains that list indexes run from 0 to length minus 1, before offering the AI explanation" loading="lazy"></figure>
+                <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/playground-crash.webp" srcset="media/playground-crash-640.webp 640w, media/playground-crash.webp 2400w" sizes="170px" alt="A runtime crash: ArrayIndexOutOfBoundsException, index 3 out of bounds for length 3, with the Explain this error button" loading="lazy"></figure>
+              </div>
+            </div>
+            <div class="err-print mono" aria-label="The real compiler message">
+              <div data-type data-type-speed="30" class="err">Main.java:4: error: ';' expected</div>
+              <div data-type data-type-speed="30" class="err dim">        int total = 0</div>
+              <div data-type data-type-speed="30">Your code couldn't compile yet. Let's figure out why.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ex-panel" id="format" role="tabpanel" aria-labelledby="t-format" data-shape="brackets">
+          <div class="compare ex-media" data-compare>
+            <img width="2400" height="1500" decoding="async" src="media/format-after.webp" srcset="media/format-after-1200.webp 1200w, media/format-after.webp 2400w" sizes="(max-width: 900px) 92vw, 960px" alt="The same Java program after Format: four-space indentation, spaces around operators, one statement per line" loading="lazy" class="compare-after">
+            <div class="compare-before"><img width="2400" height="1500" decoding="async" src="media/format-before.webp" srcset="media/format-before-1200.webp 1200w, media/format-before.webp 2400w" sizes="(max-width: 900px) 92vw, 960px" alt="A messy Java program with no indentation and no spaces around operators" loading="lazy"></div>
+            <input type="range" min="0" max="100" value="62" aria-label="Compare the messy and the formatted program">
+            <div class="compare-handle" aria-hidden="true"><span class="mono">messy</span><i></i><span class="mono">formatted</span></div>
+          </div>
+          <div class="ex-info">
+            <div>
+              <h3>Format in one click</h3>
+              <p>Tidy indentation, spacing and braces in Java, Python, C, C++ and JavaScript without changing what the code does. Drag the handle to compare.</p>
+            </div>
+            <ul class="mini">
+              <li><kbd>Shift</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd>, or the Format button</li>
+              <li>Works offline</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ex-panel" id="undo" role="tabpanel" aria-labelledby="t-undo" data-shape="folders">
+          <figure class="shot ex-media" data-zoom><img width="2400" height="1500" decoding="async" src="media/history.webp" srcset="media/history-1200.webp 1200w, media/history.webp 2400w" sizes="(max-width: 900px) 92vw, 960px" alt="Code history for the Python playground: a checkpoint from before a run compared with the current code, one added line highlighted, and a Restore this version button" loading="lazy"></figure>
+          <div class="ex-info">
+            <div>
+              <h3>Undo anything</h3>
+              <p>ByteRush saves a checkpoint before every run and every couple of minutes while you type. Compare any of them side by side and restore it in one click; your current code is kept as a checkpoint first.</p>
+            </div>
+            <ul class="mini">
+              <li>Automatic and named checkpoints</li>
+              <li>An unsaved page comes back after a crash</li>
+              <li>Daily <a href="#backup">backups</a> of everything</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ex-panel" id="languages" role="tabpanel" aria-labelledby="t-languages" data-shape="glyph:{ }">
+          <figure class="shot ex-media lang-shot" data-zoom><img width="2400" height="1500" decoding="async" id="lang-img" src="media/playground-run.webp" srcset="media/playground-run-1200.webp 1200w, media/playground-run.webp 2400w" sizes="(max-width: 900px) 92vw, 960px" alt="Java: a Fibonacci program printing 0 1 1 2 3 5 8 13 21 34 55 89" loading="lazy"></figure>
+          <div class="ex-info ex-info-lang">
+            <div class="langs" role="tablist" aria-label="Supported languages">
+              <button role="tab" aria-selected="true" data-glyph="Java" data-shot="media/playground-run" data-alt="Java: a Fibonacci program printing 0 1 1 2 3 5 8 13 21 34 55 89">Java</button>
+              <button role="tab" aria-selected="false" data-glyph="py" data-shot="media/lang-python" data-alt="Python: a prime-number program printing the primes below 50">Python</button>
+              <button role="tab" aria-selected="false" data-glyph="C" data-shot="media/lang-c" data-alt="C: a Hello, ByteRush! program compiled and run, printing Hello, ByteRush! and Executed successfully">C</button>
+              <button role="tab" aria-selected="false" data-glyph="C++" data-shot="media/lang-cpp" data-alt="C++: sorting a vector and printing the maximum, 88">C++</button>
+              <button role="tab" aria-selected="false" data-glyph="JS" data-shot="media/lang-js" data-alt="The JavaScript playground with a console">JavaScript</button>
+              <button role="tab" aria-selected="false" data-glyph="&lt;/&gt;" data-shot="media/lang-web" data-alt="The HTML, CSS and JS playground with a live preview of a card and a button clicked 3 times">HTML &amp; CSS</button>
+            </div>
+            <p>Each language keeps its own history, notebook and notes. Java comes built in; Python, C and C++ use the tools <a href="docs.html#requirements">installed on your computer</a>. HTML, CSS and JavaScript get a live preview.</p>
+          </div>
+        </div>
       </div>
+    </div>
+  </section>
+
+  <!-- 4. AI -->
+  <section class="chapter ch-ai" id="ai" data-scene="glyph:AI" data-scene-x="5.4" data-scene-y="1.2" data-scene-scale="0.5">
+    <div class="ch-head">
+      <p class="prompt mono"><span data-cmd-line>$ byterush ask --find-bugs</span></p>
+      <h2 data-split>An AI that shows its&nbsp;work.</h2>
+      <p class="lede" data-reveal>Every change it suggests is a diff you approve first. The AI features need internet and <a href="#key">your own free Gemini key</a>; everything else in ByteRush works without one.</p>
+    </div>
+    <div class="ex ex-cmd" data-explorer>
+      <div class="ex-tabs" role="tablist" aria-label="AI features">
+        <button role="tab" id="t-assist" aria-controls="assist" aria-selected="true" data-cmd="$ byterush ask --find-bugs"><span>Ask</span></button>
+        <button role="tab" id="t-review" aria-controls="review" aria-selected="false" data-cmd="$ byterush review average.py"><span>Review</span></button>
+        <button role="tab" id="t-tests" aria-controls="tests" aria-selected="false" data-cmd="$ byterush test --generate"><span>Tests</span></button>
+        <button role="tab" id="t-photo" aria-controls="photo" aria-selected="false" data-cmd="$ byterush read question.jpg"><span>Photo scanner</span></button>
+        <button role="tab" id="t-translate" aria-controls="translate" aria-selected="false" data-cmd="$ byterush translate --to python"><span>Translate</span></button>
+        <button role="tab" id="t-hints" aria-controls="hints" aria-selected="false" data-cmd="$ byterush explain --hint"><span>Hints</span></button>
+      </div>
+      <div class="ex-body">
+        <div class="ex-panel on" id="assist" role="tabpanel" aria-labelledby="t-assist" data-shape="glyph:AI">
+          <figure class="frame frame-video ex-media">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · AI</span></div>
+            <video class="feature-video" src="media/ai-ask.mp4" data-poster="media/ai-ask-poster-1200.webp" muted loop playsinline preload="none" aria-label="Recording: pressing Find bugs on a Python average function. Gemini (a real answer) explains that the loop skips the first number and that an empty list would divide by zero. The fix is reviewed as a side-by-side diff, then applied."></video>
+            <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
+          </figure>
+          <div class="ex-info">
+            <h3>Ask about your own code</h3>
+            <p>Explain it, find bugs, optimise, document, convert, or ask anything. Nothing touches your code until you press Apply.</p>
+            <ul class="mini">
+              <li>Fixes arrive as a side-by-side diff</li>
+              <li>Estimates the time and space complexity</li>
+              <li>Optional inline completion: <kbd>Tab</kbd> accepts, <kbd>Esc</kbd> dismisses</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ex-panel" id="review" role="tabpanel" aria-labelledby="t-review" data-shape="lens">
+          <figure class="shot ex-media" data-zoom><img width="2400" height="1500" decoding="async" src="media/ai-review.webp" srcset="media/ai-review-1200.webp 1200w, media/ai-review.webp 2400w" sizes="(max-width: 900px) 92vw, 780px" alt="AI review of a Python function: blue squiggles in the editor on lines 5 to 7, and comments on readability and performance, labelled as suggestions" loading="lazy"></figure>
+          <div class="ex-info">
+            <h3>Review, marked on the lines</h3>
+            <p>Comments are pinned to the lines they talk about, as blue and yellow underlines. They are labelled as AI suggestions and never shown as red errors, so you always know what the compiler said and what the AI thinks.</p>
+          </div>
+        </div>
+        <div class="ex-panel" id="tests" role="tabpanel" aria-labelledby="t-tests" data-shape="bars">
+          <figure class="shot ex-media" data-zoom><img width="2400" height="1500" decoding="async" src="media/ai-tests.webp" srcset="media/ai-tests-1200.webp 1200w, media/ai-tests.webp 2400w" sizes="(max-width: 900px) 92vw, 780px" alt="Generated test cases for the average function: normal, edge and boundary cases run against the real program, each marked pass or fail" loading="lazy"></figure>
+          <div class="ex-info">
+            <h3>Tests you can run</h3>
+            <p>Generate normal, edge, boundary, invalid and stress cases, then run them against your real program. Expected outputs are the AI’s prediction, and the page says so.</p>
+          </div>
+        </div>
+        <div class="ex-panel" id="photo" role="tabpanel" aria-labelledby="t-photo" data-shape="lens">
+          <div class="viewfinder ex-media">
+            <span class="vf-corner tl"></span><span class="vf-corner tr"></span><span class="vf-corner bl"></span><span class="vf-corner br"></span>
+            <div class="vf-scan" aria-hidden="true"></div>
+            <figure class="frame frame-video">
+              <video class="feature-video" src="media/photo.mp4" data-poster="media/photo-poster-1200.webp" muted loop playsinline preload="none" aria-label="Recording: uploading a photo of a worksheet question about Pascal's triangle. ByteRush reads it into text, then writes a solution checked against 5 tests."></video>
+              <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
+            </figure>
+          </div>
+          <div class="ex-info">
+            <h3>Snap the question, skip the typing</h3>
+            <p>Upload a photo, paste a screenshot or drop in an image. The photo goes to Google’s Gemini API to be read; ByteRush doesn’t keep it.</p>
+            <ol class="flow mono">
+              <li><span>upload, paste or drop</span></li>
+              <li><span>read into text</span></li>
+              <li><span>solve in your language</span></li>
+              <li><span>verify with tests</span></li>
+            </ol>
+            <div class="thumbs"><figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/photo-read.webp" srcset="media/photo-read-640.webp 640w, media/photo-read.webp 2400w" sizes="170px" alt="A photo of a Pascal's triangle worksheet question, read into the question box, with the solution appearing below" loading="lazy"></figure></div>
+          </div>
+        </div>
+        <div class="ex-panel" id="translate" role="tabpanel" aria-labelledby="t-translate" data-shape="glyph:py">
+          <figure class="frame frame-video ex-media">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Translate</span></div>
+            <video class="feature-video" src="media/translate.mp4" data-poster="media/translate-poster-1200.webp" muted loop playsinline preload="none" aria-label="Recording: a Java program that counts vowels prints ByteRush is fun has 4 vowels. Translate turns it into Python with notes on what differs, Open in Python Playground, Run, and the Python version prints the same line."></video>
+            <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
+          </figure>
+          <div class="ex-info">
+            <h3>Same logic, another language</h3>
+            <p>Turn a program into Python, C, C++ or JavaScript with the same input and output. ByteRush explains what works differently, then opens it in that language’s Playground.</p>
+            <p class="tool-steps mono"><span>Java</span><i>→</i><span>Translate</span><i>→</i><span>Python</span><i>→</i><span>Run</span></p>
+          </div>
+        </div>
+        <div class="ex-panel" id="hints" role="tabpanel" aria-labelledby="t-hints" data-shape="shatter" data-ember="1">
+          <figure class="frame frame-video ex-media">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Error Coach</span></div>
+            <video class="feature-video" src="media/coach.mp4" data-poster="media/coach-poster-1200.webp" muted loop playsinline preload="none" aria-label="Recording: pressing Explain this error, then Give me a hint, Stronger hint and Reveal the fix. The explanation and hints are real Gemini answers."></video>
+            <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
+          </figure>
+          <div class="ex-info">
+            <h3>Help, one rung at a time</h3>
+            <ol class="ladder" aria-label="How the Error Coach helps, step by step">
+              <li><b>Explanation</b><span>What the error means</span></li>
+              <li><b>Hint</b><span>Where to look</span></li>
+              <li><b>Stronger hint</b><span>What to change</span></li>
+              <li><b>The fix</b><span>Only when you ask for it</span></li>
+            </ol>
+            <blockquote class="quote">“Check the very end of line 4. Is something missing that every other similar line has?”</blockquote>
+          </div>
+        </div>
+      </div>
+    </div>
+    <details class="fold" id="key">
+      <summary>Get your free Gemini key in three steps, and see what needs one</summary>
       <ol class="ai-steps">
         <li><b>Get a key.</b> Open <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>, sign in with a Google account and create an API key. It's free.</li>
         <li><b>Paste it into ByteRush.</b> Open the <b>Settings</b> tab, paste the key and press <b>Test key</b>.</li>
         <li><b>That's it.</b> The key is saved on your computer and used only to talk to Gemini.</li>
       </ol>
-    </div>
-  </section>
-
-  <!-- PRIVACY -->
-  <section class="chapter ch-privacy" id="privacy" data-scene="field">
-    <div class="ch-head">
-      <p class="prompt mono" data-type>$ byterush --where-is-my-data</p>
-      <h2 data-split>What stays on your computer, and what goes online.</h2>
-    </div>
-    <div class="priv">
-      <div class="priv-col">
-        <h3><span class="dot dot-local"></span>Stays on your computer</h3>
-        <dl>
-          <div><dt>Your code, and running it</dt><dd>Programs compile and run on your own computer, not on a server.</dd></div>
-          <div><dt>Questions, notebook, notes and settings</dt><dd>Saved as files in the <code>ByteRush-Data</code> folder in your home folder.</dd></div>
-          <div><dt>XP, streaks and achievements</dt><dd>Kept in the app's own storage on your computer, with a copy in <code>ByteRush-Data</code> from version 1.1.</dd></div>
-          <div><dt>Projects, code history and backups</dt><dd>Projects are folders in <code>ByteRush-Data/projects</code>; checkpoints and daily backups stay in <code>ByteRush-Data</code> too.</dd></div>
-          <div><dt>Your Gemini key</dt><dd>Saved in <code>ByteRush-Data/settings.json</code> and sent only to Google with AI requests.</dd></div>
-        </dl>
+      <div class="ai-grid">
+        <div class="ai-col">
+          <h3>Needs a key</h3>
+          <ul class="ticks ticks-key">
+            <li>Ask, review, test generation and inline completion</li>
+            <li>Solutions in Questions, typed or from a photo</li>
+            <li>Similar questions and LeetCode picks</li>
+            <li>Error Coach explanations and hints</li>
+            <li>The AI versions of Analyze, Visualize and Dry run</li>
+            <li>Efficiency and code quality scores in Practice</li>
+            <li>Translating code into another language</li>
+          </ul>
+        </div>
+        <div class="ai-col">
+          <h3>Works without a key</h3>
+          <ul class="ticks">
+            <li>Running code in all six languages, and projects</li>
+            <li>The debugger, dry-run tables and the visualiser</li>
+            <li>Compile errors on the exact line, and crash output</li>
+            <li>Daily challenges, mock interviews and their tests</li>
+            <li>Notebook, notes, code history and backups</li>
+            <li>XP, streaks, skills and achievements</li>
+            <li>Smart suggestions, Format, themes and the focus timer</li>
+          </ul>
+        </div>
       </div>
-      <div class="priv-col">
-        <h3><span class="dot dot-online"></span>Goes online: AI features, and one update check</h3>
-        <dl>
-          <div><dt>What is sent</dt><dd>The question text or photo, and the code and error message you ask about. For Practice scores, your code.</dd></div>
-          <div><dt>Where it goes</dt><dd>Straight from ByteRush on your computer to Google's Gemini API, with your key. Google handles it under the <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API terms</a>.</dd></div>
-          <div><dt>Photos</dt><dd>Sent to be read into text. ByteRush doesn't save them.</dd></div>
-          <div><dt>Update check</dt><dd>When the app starts, it asks GitHub for the latest version number. Nothing about you is sent, and you can turn it off in Settings.</dd></div>
-          <div><dt>Git push and pull</dt><dd>Only when you press them, straight to the repository you chose, with your own git sign-in.</dd></div>
-          <div><dt>Nothing else</dt><dd>No account, no sign-up and no analytics in the app.</dd></div>
-        </dl>
+      <p class="note">ByteRush doesn't run an AI server of its own, so each person uses their own key. Google's free tier has daily limits; if you reach one, ByteRush tells you.</p>
+    </details>
+  </section>
+
+  <!-- 5. DEBUGGING & LEARNING -->
+  <section class="chapter ch-learn" id="learn" data-scene="bars" data-scene-x="5.8" data-scene-y="0.8" data-scene-scale="0.6">
+    <div class="ch-head">
+      <p class="prompt mono" data-type>$ byterush debug sort.py</p>
+      <h2 data-split>Watch algorithms&nbsp;think.</h2>
+      <p class="lede" data-reveal>Press Step. This little replay shows what ByteRush does with your own programs: pause on a line, look inside every variable, and keep a record of the run.</p>
+    </div>
+    <div class="bench" data-bench>
+      <div class="bench-bar">
+        <div class="bench-ctl" role="group" aria-label="Debugger controls">
+          <button type="button" class="bench-btn primary" data-b="step">Step</button>
+          <button type="button" class="bench-btn" data-b="play">Continue</button>
+          <button type="button" class="bench-btn" data-b="reset">Restart</button>
+        </div>
+        <p class="mono bench-status" aria-live="polite">Paused on line 1. Click a line number to set a breakpoint.</p>
+      </div>
+      <div class="bench-grid">
+        <ol class="bench-code mono" aria-label="Bubble sort in Python">
+          <li><button type="button" aria-label="Breakpoint on line 1" aria-pressed="false">1</button><code>xs = [5, 2, 8, 1, 4]</code></li>
+          <li><button type="button" aria-label="Breakpoint on line 2" aria-pressed="false">2</button><code>for i in range(len(xs) - 1):</code></li>
+          <li><button type="button" aria-label="Breakpoint on line 3" aria-pressed="false">3</button><code>    for j in range(len(xs) - 1 - i):</code></li>
+          <li><button type="button" aria-label="Breakpoint on line 4" aria-pressed="false">4</button><code>        if xs[j] &gt; xs[j + 1]:</code></li>
+          <li><button type="button" aria-label="Breakpoint on line 5" aria-pressed="false">5</button><code>            xs[j], xs[j+1] = xs[j+1], xs[j]</code></li>
+          <li><button type="button" aria-label="Breakpoint on line 6" aria-pressed="false">6</button><code>print(xs)</code></li>
+        </ol>
+        <div class="bench-view">
+          <div class="bench-bars" aria-hidden="true"></div>
+          <p class="bench-out mono"><span class="dim">output</span> <span data-out></span></p>
+        </div>
+        <div class="bench-table">
+          <table class="mono"><caption class="dim">dry run</caption><thead><tr><th scope="col">line</th><th scope="col">i</th><th scope="col">j</th><th scope="col">xs</th></tr></thead><tbody></tbody></table>
+        </div>
       </div>
     </div>
-    <p class="note">Two exceptions to know about: this website loads its fonts from Google Fonts and its release details from GitHub. And in the online demo, your code runs on the demo server and anything saved there is temporary.</p>
+    <ul class="new-grid">
+      <li id="debugger"><button type="button" class="new-card" data-video="media/debugger.mp4" data-alt="Recording: a Python program paused at a breakpoint on line 4. The variables xs, s and x are shown, the list xs is expanded, two steps over update s and x, then Continue runs to the next stop."><span class="new-thumb"><img width="640" height="400" src="media/debugger-poster-640.webp" style="--z:1.7;--o:100% 45%" alt="" loading="lazy" decoding="async"><i class="new-play" aria-hidden="true">▶</i></span><b>A real debugger</b><span>Breakpoints, step over, into and out, variables and the call stack in Python, JavaScript, Java, C and C++. It uses each language’s own debugger.</span></button></li>
+      <li id="dryrun"><button type="button" class="new-card" data-image="media/dryrun.webp" data-alt="A dry-run table for a recursive factorial in Python: each row shows the line, the code indented by call depth, the variables n and x, and the output fact 4 = 24"><span class="new-thumb"><img width="640" height="400" src="media/dryrun-640.webp" style="--z:1.9;--o:100% 72%" alt="" loading="lazy" decoding="async"></span><b>Dry-run tables</b><span>One click records every line your program runs: each variable, call depth and what was printed. Made for loops and recursion.</span></button></li>
+      <li id="visualiser"><button type="button" class="new-card" data-video="media/visualiser.mp4" data-alt="Recording: the algorithm visualiser playing quick sort on 38, 27, 43, 3, 9, 82, 10. Bars are compared and swapped around a pivot while the matching line of Python code is highlighted."><span class="new-thumb"><img width="640" height="400" src="media/visualiser-poster-640.webp" style="--z:1.6;--o:18% 42%" alt="" loading="lazy" decoding="async"><i class="new-play" aria-hidden="true">▶</i></span><b>Algorithm visualiser</b><span>Sorting, searching, stacks, queues, trees, BFS, DFS and backtracking on your own numbers, with the real code beside them.</span></button></li>
+      <li id="roadmaps"><button type="button" class="new-card" data-image="media/roadmap.webp" data-alt="The data structures and algorithms roadmap: numbered steps such as Big-O, searching and sorting, each with a practice problem or a visualise button"><span class="new-thumb"><img width="640" height="400" src="media/roadmap-640.webp" style="--z:1.35;--o:30% 30%" alt="" loading="lazy" decoding="async"></span><b>Learning roadmaps</b><span>Paths for five languages, data structures and algorithms, and the web. Tick off a step, practise it, or open it in the visualiser.</span></button></li>
+    </ul>
   </section>
 
-  <!-- LANGUAGES -->
-  <section class="chapter ch-languages" id="languages" data-scene="glyph:{ }" data-scene-x="-6.4" data-scene-y="-0.6" data-scene-scale="0.5">
+  <!-- 6. PRACTICE & PROGRESS -->
+  <section class="chapter ch-practice" id="practice" data-scene="tree" data-scene-x="5.2" data-scene-scale="0.75">
     <div class="ch-head">
-      <p class="prompt mono" data-type>$ byterush --lang</p>
-      <h2 data-split>Pick your language.</h2>
-      <p class="lede" data-reveal>Each language keeps its own history, notebook and notes. Questions and practice tests are written in the language you choose. Java comes built in; Python, C and C++ use the tools installed on your computer.</p>
+      <p class="prompt mono" data-type>$ byterush daily --submit</p>
+      <h2 data-split>Watch yourself level&nbsp;up.</h2>
+      <p class="lede" data-reveal>One loop: solve a problem, get it graded, keep it in your notebook, earn XP. ByteRush brings it back when it’s time to revise.</p>
     </div>
-    <div class="langs" role="tablist" aria-label="Supported languages">
-      <button role="tab" aria-selected="true" data-lang="java" data-glyph="Java" data-shot="media/playground-run.webp" data-alt="Java: a Fibonacci program printing 0 1 1 2 3 5 8 13 21 34 55 89">Java</button>
-      <button role="tab" aria-selected="false" data-lang="python" data-glyph="py" data-shot="media/lang-python.webp" data-alt="Python: a prime-number program printing the primes below 50">Python</button>
-      <button role="tab" aria-selected="false" data-lang="c" data-glyph="C" data-shot="media/lang-c.webp" data-alt="C: a Hello, ByteRush! program compiled and run, printing Hello, ByteRush! and Executed successfully">C</button>
-      <button role="tab" aria-selected="false" data-lang="cpp" data-glyph="C++" data-shot="media/lang-cpp.webp" data-alt="C++: sorting a vector and printing the maximum, 88">C++</button>
-      <button role="tab" aria-selected="false" data-lang="js" data-glyph="JS" data-shot="media/lang-js.webp" data-alt="The JavaScript playground with a console">JavaScript</button>
-      <button role="tab" aria-selected="false" data-lang="web" data-glyph="</>" data-shot="media/lang-web.webp" data-alt="The HTML, CSS and JS playground with a live preview of a card and a button clicked 3 times">HTML &amp; CSS</button>
+    <div class="ex ex-pipe" data-explorer>
+      <div class="ex-tabs" role="tablist" aria-label="The practice loop">
+        <button role="tab" id="t-daily" aria-controls="daily" aria-selected="true"><b>daily()</b><span>Solve</span></button>
+        <button role="tab" id="t-grading" aria-controls="grading" aria-selected="false"><b>submit()</b><span>Get graded</span></button>
+        <button role="tab" id="t-notebook" aria-controls="notebook" aria-selected="false"><b>save()</b><span>Keep it</span></button>
+        <button role="tab" id="t-progress" aria-controls="progress" aria-selected="false"><b>levelUp()</b><span>Grow</span></button>
+      </div>
+      <div class="ex-body">
+        <div class="ex-panel on" id="daily" role="tabpanel" aria-labelledby="t-daily" data-shape="tree">
+          <figure class="shot ex-media" data-zoom><img width="2400" height="1500" decoding="async" src="media/practice-hub.webp" srcset="media/practice-hub-1200.webp 1200w, media/practice-hub.webp 2400w" sizes="(max-width: 900px) 92vw, 780px" alt="Progress, Daily and interviews tab: today’s daily challenge Two Sum with its topics, and the mock interview card with length and level" loading="lazy"></figure>
+          <div class="ex-info">
+            <h3>A problem a day, interviews on a timer</h3>
+            <p>Thirty-three built-in problems, each with tests checked against a reference solution, work offline in every language.</p>
+            <ul class="mini">
+              <li>Daily challenge with its own streak</li>
+              <li>Mock interviews, 15 to 60 minutes, hidden tests, no AI help</li>
+              <li>Weak topics, worked out from the tests you pass and fail</li>
+            </ul>
+            <div class="thumbs"><figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/mock-interview.webp" srcset="media/mock-interview-640.webp 640w, media/mock-interview.webp 2400w" sizes="170px" alt="A mock interview in progress: the problem statement, a countdown timer, and the editor with hidden tests" loading="lazy"></figure></div>
+          </div>
+        </div>
+        <div class="ex-panel" id="grading" role="tabpanel" aria-labelledby="t-grading" data-shape="bars">
+          <figure class="frame frame-video ex-media">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Practice</span></div>
+            <video class="feature-video" src="media/grading.mp4" data-poster="media/grading-poster-1200.webp" muted loop playsinline preload="none" aria-label="Recording: typing a solution, pressing Submit, all 5 tests passing for 70 of 70, then adding efficiency and code quality for a final 98 out of 100"></video>
+            <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
+          </figure>
+          <div class="ex-info">
+            <h3>Graded like the real thing</h3>
+            <div class="score" data-score>
+              <div class="score-ring">
+                <svg viewBox="0 0 200 200" aria-hidden="true">
+                  <circle class="track" cx="100" cy="100" r="84"/>
+                  <circle class="seg seg-a" cx="100" cy="100" r="84" pathLength="100" style="--len:70;--off:0"/>
+                  <circle class="seg seg-b" cx="100" cy="100" r="84" pathLength="100" style="--len:14;--off:70"/>
+                  <circle class="seg seg-c" cx="100" cy="100" r="84" pathLength="100" style="--len:14;--off:84"/>
+                </svg>
+                <div class="score-total"><span class="num" data-count="98">98</span><span class="mono">of 100</span></div>
+              </div>
+              <dl class="score-parts">
+                <div><dt><span class="sw sw-a"></span>Correctness</dt><dd><span data-count="70">70</span>/70</dd></div>
+                <div><dt><span class="sw sw-b"></span>Efficiency</dt><dd><span data-count="14">14</span>/15</dd></div>
+                <div><dt><span class="sw sw-c"></span>Code quality</dt><dd><span data-count="14">14</span>/15</dd></div>
+              </dl>
+            </div>
+            <p>A real submission. Correctness comes from hidden tests that never leave your computer. Efficiency and code quality are rated by the AI, with your key.</p>
+          </div>
+        </div>
+        <div class="ex-panel" id="notebook" role="tabpanel" aria-labelledby="t-notebook" data-shape="folders">
+          <figure class="frame frame-video ex-media">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Notebook</span></div>
+            <video class="feature-video" src="media/notebook.mp4" data-poster="media/notebook-poster-1200.webp" muted loop playsinline preload="none" aria-label="Recording: creating an Arrays folder, saving a two-sum question as Q1, then a Strings folder and a starred Q2"></video>
+            <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
+          </figure>
+          <div class="ex-info">
+            <h3>A notebook that runs</h3>
+            <p>File questions into folders, star them, run them again with one click, and write Markdown notes with runnable code. Questions come back for revision after 1, 3, 7 and 14 days.</p>
+            <div class="filing" aria-label="Questions filed into folders">
+              <div class="folder"><span class="mono">📂 Arrays</span><span class="qcard" style="--d:0s"><b>Q1</b> Given an array of integers…</span></div>
+              <div class="folder"><span class="mono">⭐ Starred</span><span class="qcard star" style="--d:.5s"><b>Q2</b> Reverse the words…</span></div>
+            </div>
+            <div class="thumbs">
+              <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/notes.webp" srcset="media/notes-640.webp 640w, media/notes.webp 2400w" sizes="170px" alt="A note titled Two pointers with Markdown preview, tags arrays and patterns, and a Java template that ran and printed 4 + 6 = 10" loading="lazy"><figcaption>Notes</figcaption></figure>
+              <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/nb-practice.webp" srcset="media/nb-practice-640.webp 640w, media/nb-practice.webp 2400w" sizes="170px" alt="A notebook question, Two Sum, opened in the Playground: the question is shown above the editor, the solution ran and printed 0 1, and it was saved back to Q1" loading="lazy"><figcaption>Practise</figcaption></figure>
+              <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/nb-link.webp" srcset="media/nb-link-640.webp 640w, media/nb-link.webp 2400w" sizes="170px" alt="Linking a note to notebook question Q2: a list of your notes with tags, ready to pick" loading="lazy"><figcaption>Link a note</figcaption></figure>
+              <figure class="shot" data-zoom><img width="2400" height="1500" decoding="async" src="media/pack-share.webp" srcset="media/pack-share-640.webp 640w, media/pack-share.webp 2400w" sizes="170px" alt="Share a question pack: a pack named Array basics with three questions from the Arrays folder selected" loading="lazy"><figcaption>Share packs</figcaption></figure>
+            </div>
+          </div>
+        </div>
+        <div class="ex-panel" id="progress" role="tabpanel" aria-labelledby="t-progress" data-shape="tree">
+          <div class="ex-media fan" data-fan>
+            <figure class="shot" data-zoom style="--i:0"><img width="2400" height="1500" decoding="async" src="media/progress-overview.webp" srcset="media/progress-overview-1200.webp 1200w, media/progress-overview.webp 2400w" sizes="(max-width: 900px) 92vw, 520px" alt="Progress overview: level 1, 65 XP, a 1-day streak, daily goal complete, 2 of 3 quests done" loading="lazy"></figure>
+            <figure class="shot" data-zoom style="--i:1"><img width="2400" height="1500" decoding="async" src="media/progress-skills.webp" srcset="media/progress-skills-1200.webp 1200w, media/progress-skills.webp 2400w" sizes="(max-width: 900px) 92vw, 520px" alt="The skill tree: Variables and Types, If/Else, Loops, Strings, Arrays and Lists, Functions" loading="lazy"></figure>
+            <figure class="shot" data-zoom style="--i:2"><img width="2400" height="1500" decoding="async" src="media/progress-achievements.webp" srcset="media/progress-achievements-1200.webp 1200w, media/progress-achievements.webp 2400w" sizes="(max-width: 900px) 92vw, 520px" alt="Achievements: First Program and Bug Hunter unlocked, 5 of 23 unlocked" loading="lazy"></figure>
+          </div>
+          <div class="ex-info">
+            <div class="xp" data-xp>
+              <div class="xp-num"><span data-count="65">65</span><span class="mono">XP earned while recording this page</span></div>
+              <div class="xp-bar"><i style="--to:.65"></i></div>
+            </div>
+            <p>XP comes only from real practice and is capped per day. Streaks forgive a missed day. Skills grow as you use them, with 23 achievements to unlock.</p>
+            <ul class="badges" aria-label="Achievements unlocked while recording this page">
+              <li class="badge" style="--d:0s">🏆<b>First Program</b></li>
+              <li class="badge" style="--d:.25s">🐛<b>Bug Hunter</b></li>
+              <li class="badge" style="--d:.5s">🧭<b>Explorer</b></li>
+              <li class="badge locked" style="--d:.75s">✨<b>3 Day Streak</b></li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </div>
-    <figure class="shot lang-shot" data-zoom><img width="2400" height="1500" decoding="async" id="lang-img" src="media/playground-run.webp" alt="Java: a Fibonacci program printing 0 1 1 2 3 5 8 13 21 34 55 89" loading="lazy"></figure>
   </section>
 
-  <!-- WHY -->
-  <section class="chapter ch-why" id="why" data-scene="field">
-    <h2 class="why-title" data-split>Why it feels different.</h2>
-    <ol class="why">
-      <li data-reveal><span class="why-k">Your computer does the work.</span><span class="why-v mono">Code compiles and runs locally, so there's no queue and no server waking up.</span></li>
-      <li data-reveal><span class="why-k">No connection needed.</span><span class="why-v mono">Run, save and practice anywhere. Java is already inside.</span></li>
-      <li data-reveal><span class="why-k">Feedback in a blink.</span><span class="why-v mono">Output, error lines and crash notes the moment a run ends.</span></li>
-      <li data-reveal><span class="why-k">AI when you want it.</span><span class="why-v mono">Solutions, hints and analysis with your own free Gemini key.</span></li>
-      <li data-reveal><span class="why-k">Practice with structure.</span><span class="why-v mono">Questions, hidden tests, scores and a notebook that keeps it all.</span></li>
-      <li data-reveal><span class="why-k">Progress you can see.</span><span class="why-v mono">XP, streaks, a skill tree and 23 achievements.</span></li>
-    </ol>
+  <!-- 7. BUILT FOR DEVELOPERS -->
+  <section class="chapter ch-dev" id="dev" data-scene="globe" data-scene-x="4.6" data-scene-y="1" data-scene-scale="0.85">
+    <div class="ch-head" id="offline">
+      <p class="prompt mono" data-type>$ wifi off</p>
+      <h2 data-split>Wi-Fi off. Still compiling.</h2>
+      <p class="lede" data-reveal>Built like a developer tool: your code compiles on your computer, your files stay in a folder you own, and there is no account, no sign-up and no analytics in the app.</p>
+    </div>
+    <div class="bento" id="tools">
+      <figure class="frame frame-video b-themes">
+        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Themes</span></div>
+        <video class="feature-video" src="media/themes.mp4" data-poster="media/themes-poster-1200.webp" muted loop playsinline preload="none" aria-label="Recording: in Settings, choosing Slate, Nord, Sage, Paper and Mist recolours the whole app; back in the Playground the code editor and output follow the theme."></video>
+        <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
+        <figcaption><b>Seven calm themes.</b> Dark, Light, Slate, Nord, Sage, Paper and Mist, editor included.</figcaption>
+      </figure>
+      <figure class="shot b-git" id="git" data-zoom><img width="2400" height="1500" decoding="async" src="media/git.webp" srcset="media/git-640.webp 640w, media/git-1200.webp 1200w, media/git.webp 2400w" sizes="(max-width: 900px) 92vw, 480px" alt="The Git panel under a Python project: branch main, three new files ready to commit, and the diff of main.py" loading="lazy">
+        <figcaption><b>Git, built in.</b> Commit, branch, diff, push and pull with your own GitHub sign-in.</figcaption></figure>
+      <figure class="shot b-backup" id="backup" data-zoom><img width="2400" height="1500" decoding="async" src="media/backup.webp" srcset="media/backup-640.webp 640w, media/backup-1200.webp 1200w, media/backup.webp 2400w" sizes="(max-width: 900px) 92vw, 480px" alt="Settings, Backup and restore: download one backup file, restore from a file, and a list of automatic daily backups" loading="lazy">
+        <figcaption><b>Backup and restore.</b> One file with everything (never your key), plus a week of daily backups.</figcaption></figure>
+    </div>
+    <ul class="facts">
+      <li><b>Sandboxed terminal</b><span>Runs in the project folder. On a Mac: no network, and only that project’s files.</span><button type="button" class="view mono" data-image="media/terminal.webp" data-alt="The sandboxed terminal under the Word stats project: python3 main.py prints the three most common words">view</button></li>
+      <li><b>Keyboard shortcuts</b><span>Press <kbd>?</kbd> for all of them: run, format, save, switch tabs, multi-cursor.</span><button type="button" class="view mono" data-image="media/shortcuts.webp" data-alt="The keyboard shortcuts panel: run, format, save, switch tabs, find, multi-cursor and more">view</button></li>
+      <li><b>Focus timer</b><span>Focus, then a short break. It chimes and counts your sessions for the day.</span><button type="button" class="view mono" data-image="media/focus-header.webp" data-alt="The focus timer in the top bar, counting down from 25 minutes">view</button></li>
+      <li><b>Update check</b><span>A small banner when a new version is out. Switch it off any time.</span><button type="button" class="view mono" data-image="media/update-check.webp" data-alt="The Updates card in Settings: You have ByteRush v1.0.3, check for updates automatically, Check now, You're on the latest version">view</button></li>
+    </ul>
+    <details class="fold" id="privacy">
+      <summary>What stays on your computer, and what goes online</summary>
+      <div class="priv">
+        <div class="priv-col">
+          <h3><span class="dot dot-local"></span>Stays on your computer</h3>
+          <dl>
+            <div><dt>Your code, and running it</dt><dd>Programs compile and run on your own computer, not on a server.</dd></div>
+            <div><dt>Questions, notebook, notes and settings</dt><dd>Saved as files in the <code>ByteRush-Data</code> folder in your home folder.</dd></div>
+            <div><dt>XP, streaks and achievements</dt><dd>Kept in the app's own storage on your computer, with a copy in <code>ByteRush-Data</code> from version 1.1.</dd></div>
+            <div><dt>Projects, code history and backups</dt><dd>Projects are folders in <code>ByteRush-Data/projects</code>; checkpoints and daily backups stay in <code>ByteRush-Data</code> too.</dd></div>
+            <div><dt>Your Gemini key</dt><dd>Saved in <code>ByteRush-Data/settings.json</code> and sent only to Google with AI requests.</dd></div>
+          </dl>
+        </div>
+        <div class="priv-col">
+          <h3><span class="dot dot-online"></span>Goes online</h3>
+          <dl>
+            <div><dt>AI requests, when you make them</dt><dd>The question text or photo, and the code and error message you ask about, go straight from your computer to Google's Gemini API with your key. For Practice scores, your code. Google handles it under the <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API terms</a>. ByteRush doesn't save photos.</dd></div>
+            <div><dt>Update check</dt><dd>When the app starts, it asks GitHub for the latest version number. Nothing about you is sent, and you can turn it off in Settings.</dd></div>
+            <div><dt>Git push and pull</dt><dd>Only when you press them, straight to the repository you chose, with your own git sign-in.</dd></div>
+            <div><dt>Nothing else</dt><dd>No account, no sign-up and no analytics in the app.</dd></div>
+          </dl>
+        </div>
+      </div>
+      <p class="note">Two exceptions to know about: this website loads its fonts from Google Fonts and its release details from GitHub. And in the online demo, your code runs on the demo server and anything saved there is temporary. Limits and sandboxing are covered in <a href="docs.html#safety">how your code is run</a>.</p>
+    </details>
   </section>
 
-  <!-- LIVE DEMO -->
-  <section class="chapter ch-demo" id="demo" data-scene="glyph:>_" data-scene-x="5.6" data-scene-y="3" data-scene-scale="0.45">
+  <!-- 8. TRY BYTERUSH -->
+  <section class="chapter ch-demo" id="demo" data-scene="glyph:>_" data-scene-x="5.6" data-scene-y="1.6" data-scene-scale="0.45">
     <div class="ch-head">
       <p class="prompt mono" data-type>$ byterush --try</p>
       <h2 data-split>Try it right here.</h2>
-      <p class="lede" data-reveal>This is the real ByteRush, running on a small free server. It's slower than the app, and it can take up to a minute to wake up the first time. Add your own free Gemini key in its Settings to try the AI features.</p>
+      <p class="lede" data-reveal>The real ByteRush, in this page. It runs on a small free server, so it’s slower than the app and can take up to a minute to wake up.</p>
     </div>
     <div class="demo-frame" data-demo>
       <div class="frame-bar"><i></i><i></i><i></i><span class="mono">byterush.onrender.com</span><a class="demo-newtab mono" href="https://byterush.onrender.com" target="_blank" rel="noopener">open in a new tab</a></div>
@@ -698,152 +619,95 @@
         </div>
       </div>
     </div>
+    <ol class="flow mono demo-flow">
+      <li><span>start the demo</span></li>
+      <li><span>press Run</span></li>
+      <li><span>break a line, meet the Error Coach</span></li>
+      <li><span>add your Gemini key in Settings for AI</span></li>
+    </ol>
   </section>
 
-  <!-- WHAT'S NEW -->
-  <section class="chapter ch-new" id="new" data-scene="field">
-    <div class="ch-head">
-      <p class="prompt mono" data-type>$ byterush --whats-new 1.1</p>
-      <h2 data-split>New in version&nbsp;1.1.</h2>
-      <p class="lede" data-reveal>Projects with many files, a real debugger, AI that shows its work, and new ways to learn and practise. Everything below was recorded from the real app.</p>
-    </div>
-    <ul class="new-grid">
-      <li><a class="new-card" href="#projects"><span class="new-thumb"><img width="1600" height="1000" src="media/projects-poster.jpg" style="--z:1.9;--o:0% 12%" alt="" loading="lazy" decoding="async"><i class="new-play" aria-hidden="true">▶</i></span><b>Projects with many files</b><span>An explorer, tabs and one button to run the whole project. Git and a sandboxed terminal included.</span></a></li>
-      <li><a class="new-card" href="#debugger"><span class="new-thumb"><img width="1600" height="1000" src="media/debugger-poster.jpg" style="--z:2;--o:100% 45%" alt="" loading="lazy" decoding="async"><i class="new-play" aria-hidden="true">▶</i></span><b>A real debugger</b><span>Breakpoints, stepping, variables and the call stack in Python, JavaScript, Java, C and C++.</span></a></li>
-      <li><a class="new-card" href="#assist"><span class="new-thumb"><img width="1600" height="1000" src="media/ai-ask-poster.jpg" style="--z:2;--o:100% 40%" alt="" loading="lazy" decoding="async"><i class="new-play" aria-hidden="true">▶</i></span><b>AI that shows its work</b><span>Ask, review and generate tests. Every change is a diff you approve first.</span></a></li>
-      <li><a class="new-card" href="#coach"><span class="new-thumb"><img width="2400" height="1500" src="media/coach-kind.webp" style="--z:2.1;--o:100% 66%" alt="" loading="lazy" decoding="async"></span><b>A smarter Error Coach</b><span>The kind of error, the exact line and the idea behind it, before you ask the AI.</span></a></li>
-      <li><a class="new-card" href="#learn"><span class="new-thumb"><img width="1600" height="1000" src="media/visualiser-poster.jpg" style="--z:1.7;--o:18% 42%" alt="" loading="lazy" decoding="async"><i class="new-play" aria-hidden="true">▶</i></span><b>Algorithm visualiser</b><span>Watch sorts, searches, trees and graphs run, with the real code beside them.</span></a></li>
-      <li><a class="new-card" href="#practice"><span class="new-thumb"><img width="2400" height="1500" src="media/practice-hub.webp" style="--z:1.55;--o:30% 62%" alt="" loading="lazy" decoding="async"></span><b>Daily challenge and interviews</b><span>A problem a day, timed mock interviews, revision reminders and your weak topics.</span></a></li>
-      <li><a class="new-card" href="#undo"><span class="new-thumb"><img width="2400" height="1500" src="media/history.webp" style="--z:1.6;--o:62% 55%" alt="" loading="lazy" decoding="async"></span><b>Code history and backups</b><span>Checkpoints with a diff and restore, daily backups, and recovery after a crash.</span></a></li>
-      <li><a class="new-card" href="#debugger"><span class="new-thumb"><img width="2400" height="1500" src="media/dryrun.webp" style="--z:2.1;--o:100% 72%" alt="" loading="lazy" decoding="async"></span><b>Dry-run tables</b><span>Every line, variable and call of a run, recorded by the debugger.</span></a></li>
-    </ul>
-    <p class="note">Running code, projects, the debugger, the visualiser, practice and backups all work offline. The AI features need internet and your own Gemini key. <a href="docs.html">Read the docs</a> for details.</p>
-    <a class="next mono" href="#download"><span class="dim">next</span> install()</a>
-  </section>
-
-  <!-- DOWNLOAD -->
-  <section class="chapter ch-download" id="download" data-scene="funnel" data-scene-x="6.4" data-scene-y="3.1" data-scene-scale="0.55">
+  <!-- 9. DOWNLOAD & FAQ -->
+  <section class="chapter ch-download" id="download" data-scene="logo" data-scene-x="5.2" data-scene-y="1.4" data-scene-scale="0.6">
     <div class="ch-head">
       <p class="prompt mono" data-type>$ byterush install</p>
-      <h2 data-split>Download ByteRush.</h2>
+      <h2 data-split>Your next program is one download away.</h2>
       <p class="lede" data-reveal id="dl-ver">Version 1.1.0. Free.</p>
+      <p class="dl-main" data-reveal><a class="btn btn-big" data-magnetic data-dl="primary" href="#platforms"><span data-dl-label>Download ByteRush</span></a></p>
     </div>
-    <div class="platforms">
-      <a class="platform" id="dl-mac-arm64" href="#" data-magnetic-soft>
+    <div class="platforms" id="platforms">
+      <a class="platform" id="dl-mac-arm64" href="https://github.com/bondyhitesh03/byteRush/releases/latest/download/ByteRush-mac-arm64.dmg" data-magnetic-soft>
         <span class="pf-os">macOS</span><span class="pf-chip">Apple Silicon</span><span class="pf-note mono">M1 and newer (arm64)<br>macOS 12 Monterey or later</span>
         <span class="pf-file mono" data-file="ByteRush-mac-arm64.dmg">.dmg</span><span class="pf-tag mono">your computer</span>
       </a>
-      <a class="platform" id="dl-mac-x64" href="#" data-magnetic-soft>
+      <a class="platform" id="dl-mac-x64" href="https://github.com/bondyhitesh03/byteRush/releases/latest/download/ByteRush-mac-x64.dmg" data-magnetic-soft>
         <span class="pf-os">macOS</span><span class="pf-chip">Intel</span><span class="pf-note mono">Intel Macs (x64)<br>macOS 12 Monterey or later</span>
         <span class="pf-file mono" data-file="ByteRush-mac-x64.dmg">.dmg</span><span class="pf-tag mono">your computer</span>
       </a>
-      <a class="platform" id="dl-win" href="#" data-magnetic-soft>
+      <a class="platform" id="dl-win" href="https://github.com/bondyhitesh03/byteRush/releases/latest/download/ByteRush-windows-x64.exe" data-magnetic-soft>
         <span class="pf-os">Windows</span><span class="pf-chip">10 and 11</span><span class="pf-note mono">64-bit (x64)<br>Installer, no admin needed</span>
         <span class="pf-file mono" data-file="ByteRush-windows-x64.exe">.exe</span><span class="pf-tag mono">your computer</span>
       </a>
     </div>
     <p class="note">Not sure which Mac you have? Open the Apple menu and choose <b>About This Mac</b>. If it says “Chip: Apple M…”, choose Apple Silicon.</p>
-    <div class="facts-block" data-scene="field">
-      <div class="rel-facts">
-        <div><span class="dim mono">version</span><b id="rf-version">1.1.0</b></div>
-        <div><span class="dim mono">released</span><b id="rf-date">see GitHub</b></div>
-        <div><span class="dim mono">price</span><b>Free</b></div>
-        <div><span class="dim mono">source code</span><b><a href="https://github.com/bondyhitesh03/byteRush" target="_blank" rel="noopener">Public on GitHub</a></b></div>
+
+    <div class="dl-split">
+      <div class="faq dl-help">
+        <h3>Before you install</h3>
+        <details id="install"><summary>Install steps for Mac and Windows</summary>
+          <div class="tabs" role="tablist" aria-label="Your computer">
+            <button role="tab" id="t-mac" aria-selected="true" aria-controls="p-mac">Mac</button>
+            <button role="tab" id="t-win" aria-selected="false" aria-controls="p-win">Windows</button>
+          </div>
+          <div class="steps" id="p-mac" role="tabpanel" aria-labelledby="t-mac">
+            <ol>
+              <li>Open the downloaded <code>ByteRush-mac-….dmg</code> and drag <b>ByteRush</b> into <b>Applications</b>.</li>
+              <li>Open ByteRush from Applications. macOS says Apple “could not verify” it, because it isn't notarized. Click <b>Done</b>.</li>
+              <li>Open <b>System Settings → Privacy &amp; Security</b>, scroll down to the message about ByteRush and click <b>Open Anyway</b>, then confirm with your password or Touch ID.</li>
+              <li>That's it. From now on ByteRush opens with a normal double-click. You never need to change other security settings.</li>
+            </ol>
+            <p class="dim">Python, C and C++ use Apple's free developer tools. If ByteRush says they're missing, open Terminal and run <code>xcode-select --install</code>. Java is already included.</p>
+          </div>
+          <div class="steps" id="p-win" role="tabpanel" aria-labelledby="t-win" hidden>
+            <ol>
+              <li>Run the downloaded <code>ByteRush-windows-x64.exe</code>.</li>
+              <li>Windows SmartScreen may say “Windows protected your PC”, because the installer isn't code-signed. Click <b>More info</b>, check the app name says ByteRush, then click <b>Run anyway</b>.</li>
+              <li>Follow the installer. ByteRush appears on your Desktop and in the Start menu.</li>
+            </ol>
+            <p class="dim">Java is already included. For Python, install it from <a href="https://www.python.org/downloads/">python.org</a> (tick “Add to PATH”). For C and C++, install <a href="https://winlibs.com/">WinLibs (gcc)</a>. Restart ByteRush afterwards.</p>
+          </div>
+        </details>
+        <details><summary>Why you'll see a warning the first time</summary><p>ByteRush is a free project. It isn't signed with an Apple Developer ID or notarized by Apple, and the Windows installer isn't code-signed, because those certificates are paid. So the first time you open it, macOS or Windows asks you to confirm. The install steps approve ByteRush only; they don't turn off any security protection. Download ByteRush only from this page or its GitHub releases page.</p></details>
+        <details><summary>System requirements</summary><p>macOS 12 Monterey or later (Apple Silicon or Intel), or Windows 10 and 11 (64-bit). Java and JavaScript need nothing else. Python, C and C++ use the tools on your computer, and the AI features need internet and a free Gemini key. <a href="docs.html#requirements">The full table</a> is in the docs.</p></details>
+        <details class="sums-in"><summary>Check your download (SHA-256)</summary>
+          <p>GitHub publishes a fingerprint for every file. If the one you calculate matches, your file is exactly the one released here.</p>
+          <ul class="sum-list mono" id="sum-list"><li class="dim">Loading from GitHub…</li></ul>
+          <p>On a Mac, open Terminal and run <code>shasum -a 256 ~/Downloads/ByteRush-mac-arm64.dmg</code>. On Windows, open PowerShell and run <code>Get-FileHash $HOME\Downloads\ByteRush-windows-x64.exe</code>.</p>
+        </details>
+        <p class="dl-links"><a class="link-quiet" href="https://github.com/bondyhitesh03/byteRush" target="_blank" rel="noopener">Source on GitHub</a><a class="link-quiet" href="https://github.com/bondyhitesh03/byteRush/releases" target="_blank" rel="noopener">Release history</a><a class="link-quiet" href="docs.html">Docs</a></p>
       </div>
-      <details class="sums">
-        <summary>Check your download (SHA-256)</summary>
-        <p class="dim">GitHub publishes a fingerprint for every file. If the one you calculate matches, your file is exactly the one released here.</p>
-        <ul class="sum-list mono" id="sum-list"><li class="dim">Loading from GitHub…</li></ul>
-        <p class="dim">On a Mac, open Terminal and run <code>shasum -a 256 ~/Downloads/ByteRush-mac-arm64.dmg</code>. On Windows, open PowerShell and run <code>Get-FileHash $HOME\Downloads\ByteRush-windows-x64.exe</code>.</p>
-      </details>
-      <div class="changelog">
-        <h3>What's new</h3>
-        <ol class="log" id="changelog">
-          <li class="log-new"><b>1.1.0</b><span>Projects with several files (explorer, tabs, project run, ZIP, Git and a sandboxed terminal), a real debugger for Python, JavaScript, Java, C and C++ with dry-run tables, AI that reviews, explains, fixes and writes tests (always as a diff you approve), a smarter Error Coach, an algorithm visualiser and roadmaps, daily challenges, mock interviews, revision reminders, analytics, code history, backups, a Stop button, and fixes: C and C++ compile again on busy Macs, the Java playground keeps its code.</span></li>
-          <li><b>1.0.3</b><span>Smart suggestions (with an on/off switch), a code formatter, translating code between languages, question packs, practising notebook questions in the Playground, linking notes, five calm themes, a focus timer, a keyboard shortcuts panel and an update check.</span></li>
-          <li><b>1.0.2</b><span>AI requests no longer stall when Google's main model is overloaded: a request that hangs is skipped after 45 seconds and ByteRush tries newer backup models. Removed backup models Google no longer offers to new users.</span></li>
-          <li><b>1.0.1</b><span>The code editor is now built into the app, so it works fully offline. Before, it loaded from the internet.</span></li>
-          <li><b>1.0.0</b><span>First desktop release for macOS (Apple Silicon and Intel) and Windows, in its own window, with Java built in.</span></li>
-        </ol>
-        <a class="link-quiet" href="https://github.com/bondyhitesh03/byteRush/releases" target="_blank" rel="noopener">All releases on GitHub</a>
+      <div class="faq" id="faq">
+        <h3>Questions, answered</h3>
+        <details><summary>Is ByteRush free?</summary><p>Yes. The app is free to download and use, with no account. The AI features use your own free Gemini key from Google, which has daily limits on Google's free tier.</p></details>
+        <details><summary>Does it work offline?</summary><p>Yes: running code, projects, the debugger, the visualiser, practice, the notebook, backups and your progress all work offline. Java is built in. Python, C and C++ use the tools installed on your computer. Only the AI features need internet.</p></details>
+        <details><summary>Why do I need a Gemini API key?</summary><p>Only for the AI features. They are answered by Google's Gemini, and ByteRush doesn't run an AI server of its own, so each person uses their own free key. <a href="#key">How to get one</a>.</p></details>
+        <details><summary>Where is my code stored, and is it uploaded?</summary><p>It's stored in the <code>ByteRush-Data</code> folder in your home folder, and programs run on your computer. When you use an AI feature, the question, the code and the error you ask about are sent to Google's Gemini API with your key. <a href="#privacy">What's sent, and when</a>.</p></details>
+        <details><summary>How do I update or uninstall it?</summary><p>Download the new version from this page and install it over the old one; your work is kept. To uninstall, drag ByteRush to the Trash on a Mac, or use Settings → Apps on Windows. <a href="docs.html#faq">Removing your saved work too</a>.</p></details>
+        <details><summary>Something isn't working. Where do I get help?</summary><p>The <a href="docs.html#troubleshooting">troubleshooting guide</a> covers the common problems. To report a bug or ask for a feature, <a href="https://github.com/bondyhitesh03/byteRush/issues/new" target="_blank" rel="noopener">open an issue on GitHub</a>.</p></details>
+        <p class="dl-links"><a class="link-quiet" href="docs.html#faq">More questions</a></p>
       </div>
     </div>
-  </section>
-
-  <!-- INSTALL -->
-  <section class="chapter ch-install" id="install" data-scene="field">
-    <h2 data-split>Install in a minute.</h2>
-    <div class="why-warn" data-reveal>
-      <h3>Why you'll see a warning</h3>
-      <p>ByteRush is a free project. It isn't signed with an Apple Developer ID or notarized by Apple, and the Windows installer isn't code-signed, because those certificates are paid. So the first time you open it, macOS or Windows asks you to confirm. The steps below approve ByteRush only; they don't turn off any security protection. Download ByteRush only from this page or its GitHub releases page, and check the fingerprint above if you want to be sure.</p>
-    </div>
-    <div class="tabs" role="tablist" aria-label="Your computer">
-      <button role="tab" id="t-mac" aria-selected="true" aria-controls="p-mac">Mac</button>
-      <button role="tab" id="t-win" aria-selected="false" aria-controls="p-win">Windows</button>
-    </div>
-    <div class="steps" id="p-mac" role="tabpanel" aria-labelledby="t-mac">
-      <ol>
-        <li>Open the downloaded <code>ByteRush-mac-….dmg</code> and drag <b>ByteRush</b> into <b>Applications</b>.</li>
-        <li>Open ByteRush from Applications. macOS says Apple “could not verify” it, because it isn't notarized. Click <b>Done</b>.</li>
-        <li>Open <b>System Settings → Privacy &amp; Security</b>, scroll down to the message about ByteRush and click <b>Open Anyway</b>, then confirm with your password or Touch ID.</li>
-        <li>That's it. From now on ByteRush opens with a normal double-click. You never need to change other security settings.</li>
-      </ol>
-      <p class="note">Python, C and C++ use Apple's free developer tools. If ByteRush says they're missing, open Terminal and run <code>xcode-select --install</code>. Java is already included.</p>
-    </div>
-    <div class="steps" id="p-win" role="tabpanel" aria-labelledby="t-win" hidden>
-      <ol>
-        <li>Run the downloaded <code>ByteRush-windows-x64.exe</code>.</li>
-        <li>Windows SmartScreen may say “Windows protected your PC”, because the installer isn't code-signed. Click <b>More info</b>, check the app name says ByteRush, then click <b>Run anyway</b>.</li>
-        <li>Follow the installer. ByteRush appears on your Desktop and in the Start menu.</li>
-      </ol>
-      <p class="note">Java is already included. For Python, install it from <a href="https://www.python.org/downloads/">python.org</a> (tick “Add to PATH”). For C and C++, install <a href="https://winlibs.com/">WinLibs (gcc)</a>. Restart ByteRush afterwards.</p>
-    </div>
-    <div class="demo">
-      <h3>Just want a quick look?</h3>
-      <p>Try ByteRush in your browser first. It's slower than the app because it runs on a small free server, and it may take up to a minute to wake up.</p>
-      <a class="link-quiet" href="#demo">Try the live demo on this page</a>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="chapter ch-faq" id="faq" data-scene="field">
-    <div class="ch-head">
-      <p class="prompt mono" data-type>$ byterush --help</p>
-      <h2 data-split>Questions, answered.</h2>
-    </div>
-    <div class="faq">
-      <details><summary>Is ByteRush free?</summary><p>Yes. The app is free to download and use, with no account. The AI features use your own free Gemini key from Google, which has daily limits on Google's free tier.</p></details>
-      <details><summary>Does it work offline?</summary><p>Yes, for running code, smart suggestions, formatting, the notebook, notes and your progress. Java is built in. Python, C and C++ use the tools installed on your computer (on a Mac, Apple's free developer tools). The AI features need internet.</p></details>
-      <details><summary>Why do I need a Gemini API key?</summary><p>The AI features (solutions, photo reading, the Error Coach, analysis and scores) are answered by Google's Gemini, and ByteRush doesn't run an AI server of its own. Each person uses their own free key. <a href="#ai">How to get one</a>.</p></details>
-      <details><summary>Where is my code stored?</summary><p>On your computer. Questions, the notebook, notes and settings are files in the <code>ByteRush-Data</code> folder in your home folder. XP and streaks are in the app's own storage on your computer.</p></details>
-      <details><summary>Does ByteRush upload my code?</summary><p>Not to run it: programs run on your computer. When you use an AI feature, the question, the code and the error you ask about are sent to Google's Gemini API with your key. <a href="#privacy">What's sent, and when</a>.</p></details>
-      <details><summary>Which programming languages are supported?</summary><p>Java, Python, C, C++, JavaScript, and HTML with CSS and JavaScript (with a live preview).</p></details>
-      <details><summary>Does it support Windows and macOS?</summary><p>Yes: Windows 10 and 11 (64-bit), and macOS 12 Monterey or later on both Apple Silicon and Intel Macs.</p></details>
-      <details><summary>How do I install ByteRush?</summary><p>Download the file for your computer above and follow the <a href="#install">install steps</a>. Because the app isn't signed yet, you confirm it once the first time.</p></details>
-      <details><summary>How do I uninstall it?</summary><p>On a Mac, drag ByteRush from Applications to the Trash. On Windows, open Settings → Apps → Installed apps, find ByteRush and choose Uninstall. Your saved work stays in the <code>ByteRush-Data</code> folder in your home folder, and XP and streaks stay in the app's storage (<code>~/Library/Application Support/ByteRush</code> on a Mac, <code>%APPDATA%\ByteRush</code> on Windows). Delete those too if you want to remove everything.</p></details>
-      <details><summary>How often is it updated?</summary><p>There's no fixed schedule. From version 1.0.3 the app checks GitHub when it starts and shows a banner when a new version is out (you can turn this off in Settings). It doesn't install anything by itself: download the new version from this page and install it over the old one. Your work in <code>ByteRush-Data</code> is kept.</p></details>
-      <details><summary>Can I debug my code step by step?</summary><p>Yes, from version 1.1. Open the <b>Debug</b> tab next to Output, click beside a line number to set a breakpoint and press Debug. It works offline for Python, JavaScript and Java; C and C++ use lldb (Apple's Command Line Tools) or gdb 14 or newer.</p></details>
-      <details><summary>Can I work on projects with several files, and use Git?</summary><p>Yes, from version 1.1. Click the 📁 rail on the left of the editor to open or create a project. Projects are real folders on your computer, with a Git panel and a sandboxed terminal. Push and pull use your own GitHub sign-in.</p></details>
-      <details><summary>How do I back up my work?</summary><p>From version 1.1, Settings → Backup &amp; restore downloads one file with everything except your API key, and ByteRush also keeps a week of automatic daily backups in <code>ByteRush-Data/backups</code>.</p></details>
-      <details><summary>Something isn't working. Where do I get help?</summary><p>The <a href="docs.html#troubleshooting">troubleshooting guide</a> covers the common problems (missing compilers, time limits, input, API keys). To report a bug or ask for a feature, <a href="https://github.com/bondyhitesh03/byteRush/issues/new" target="_blank" rel="noopener">open an issue on GitHub</a>.</p></details>
-      <details><summary>Does ByteRush autocomplete my code?</summary><p>Yes. Smart suggestions offer snippets such as <code>sout</code> and <code>fori</code>, and list a library's functions after a dot, in Java, Python, C, C++ and JavaScript. They're built into the app, so they work offline. Switch them off in the Playground or in Settings if you want to practise from memory.</p></details>
-    </div>
-  </section>
-
-  <!-- FINAL -->
-  <section class="final" data-scene="logo" data-scene-x="0" data-scene-y="1.4" data-scene-scale="0.9">
-    <h2 class="final-title" data-split>Your next program is one download away.</h2>
-    <a class="btn btn-big" data-magnetic data-dl="primary" href="#download"><span data-dl-label>Download ByteRush</span></a>
   </section>
 </main>
 
 <footer class="foot">
   <span>Made by Hitesh</span>
-  <span>Your work is saved on your computer in <code>ByteRush-Data</code>. AI features send your request to Google. <a href="#privacy">Privacy details</a> · <a href="docs.html">Docs &amp; troubleshooting</a></span>
+  <span>Your work is saved on your computer in <code>ByteRush-Data</code>. <a href="#privacy">Privacy details</a> · <a href="docs.html">Docs &amp; troubleshooting</a> · <a href="https://github.com/bondyhitesh03/byteRush" target="_blank" rel="noopener">GitHub</a></span>
 </footer>
 
-<dialog class="lightbox" id="lightbox" aria-label="Screenshot preview">
+<dialog class="lightbox" id="lightbox" aria-label="Preview">
   <img alt="">
+  <video controls muted loop playsinline preload="none" hidden></video>
   <button type="button" class="lb-close mono" aria-label="Close preview">close</button>
 </dialog>
 

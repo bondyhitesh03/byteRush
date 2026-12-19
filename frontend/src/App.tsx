@@ -435,7 +435,7 @@ export default function App() {
           onFinish={practice.localTests ? (r) => onPracticeFinish(practice, r) : undefined}
           extraPanel={practice.source === 'mock' && mockResult ? <MockFeedback result={mockResult} lang={qlang} onOpenSettings={() => setView('settings')} /> : null} />
       )}
-      {view === 'learn' && <LearnPage lang={qlang} onPractice={startPractice} />}
+      {view === 'learn' && <LearnPage lang={qlang} onPractice={startPractice} onLearn={(algo) => record({ type: 'learn', key: algo, lang: qlang })} />}
       {view === 'progress' && <ProgressPage progress={progress} today={today} level={level} streak={streak} streakState={streakState} dayXp={dayXp} quests={quests} onPracticeSkill={practiceSkill} onStart={() => setView('solver')} onReset={reset}
         onPractice={startPractice} onOpenNotebook={(id) => { setNbTarget({ id, n: ++targetSeq.current }); setView('notebook'); }} />}
       {view === 'settings' && <SettingsPage theme={theme} onTheme={setTheme} onChanged={() => setKeyTick((t) => t + 1)} onShowShortcuts={() => setShowKeys(true)} />}

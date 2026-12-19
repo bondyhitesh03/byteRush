@@ -27,3 +27,9 @@ with Chromium's recorder, re-encoded to standard H.264 MP4 with macOS `avconvert
 - `ai-ask.mp4`, `ai-review.webp`, `ai-tests.webp`: real Gemini answers, fetched with a Gemini key while recording
 - photos: `projects`, `git`, `terminal`, `debugger`, `dryrun`, `coach-kind`, `ai-review`, `ai-tests`, `practice-hub`,
   `mock-interview`, `visualiser`, `roadmap`, `history`, `backup` (`.webp`)
+
+## Smaller copies
+
+The page never sends a 2400 px picture to a small slot. Each screenshot used on the page has a 1200 px copy (`-1200.webp`)
+and, where it appears as a thumbnail, a 640 px one (`-640.webp`); video posters are `-poster-1200.webp`. The full-size file
+opens when a picture is enlarged. If you replace a screenshot, regenerate its copies too.

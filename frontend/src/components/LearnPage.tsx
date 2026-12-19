@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ALGOS, GRAPH, parseCode, type CodeLang, type Frame, type Mark } from '../utils/visualiser';
 import { ROADMAPS } from '../data/roadmaps';
 import { challengeById, challengeToPractice, roadmapDone, toggleRoadmapStep } from '../utils/learning';
 import type { PracticeProblem } from '../types/question';
 import type { QLang } from '../utils/languages';
+import { DAILY_LESSONS, loadLearn, quizAt, quizPlan, recordLesson, starsFor, type LearnLog } from '../utils/learnQuiz';
+import { getPref, setPref } from '../utils/prefs';
+import { todayKey } from '../utils/dates';
 
 const DEFAULT_LANG: Record<QLang, CodeLang> = { java: 'java', python: 'python', c: 'c', cpp: 'c', js: 'java' };
 const CODE_NAMES: Record<CodeLang, string> = { python: 'Python', java: 'Java', c: 'C / C++' };
@@ -14,7 +17,7 @@ function ArrayView({ f }: { f: Frame }) {
   const a = f.array!; const max = Math.max(1, ...a.map(Math.abs));
   const ptrAt = (i: number) => Object.entries(f.ptrs ?? {}).filter(([, v]) => v === i).map(([k]) => k).join(' ');
   return <div className="vz-bars">{a.map((v, i) => (
-    <div key={i} className={`vz-bar ${f.marks?.[i] ?? ''}`}><span style={{ '--h': `${Math.max(6, (Math.abs(v) / max) * 100)}%` } as CSSProperties}>{v}</span><small>{i}</small><em>{ptrAt(i)}</em></div>
+    <div key={i} className={`vz-bar ${f.marks?.[i] ?? ''}`}><span style={{ '--h': `${Math.max(6, (Math.abs(v) / max) * 100)}%` } as CSSProperties}>{v}</span><small>{i}</small><em>{ptrAt(i) && <b>{ptrAt(i)}</b>}</em></div>
   ))}</div>;
 }
 function ListView({ f }: { f: Frame }) {
@@ -58,53 +61,259 @@ function BoardView({ f }: { f: Frame }) {
 }
 
 // ---------- the visualiser ----------
-function Visualiser({ lang, initial }: { lang: QLang; initial?: string | null }) {
-  const [id, setId] = useState(initial && ALGOS.some((a) => a.id === initial) ? initial : 'bubble');
+const GROUP_ICON: Record<string, string> = { Sorting: '📊', Searching: '🔎', 'Data structures': '🧱', Trees: '🌳', Graphs: '🕸️', 'Recursion & backtracking': '🌀' };
+const LEVEL: Record<string, 1 | 2 | 3> = { bubble: 1, selection: 1, insertion: 1, linear: 1, stack: 1, queue: 1, binary: 2, linked: 2, merge: 2, bst: 2, bfs: 2, dfs: 2, fib: 2, quick: 3, queens: 3 };
+const LEVEL_NAME = ['', 'Beginner', 'Intermediate', 'Advanced'];
+const MAX_STARS = ALGOS.length * 3;
+const randomValues = () => Array.from({ length: 7 + Math.floor(Math.random() * 3) }, () => 1 + Math.floor(Math.random() * 99)).join(', ');
+const nextUp = (log: LearnLog) => ALGOS.find((a) => (log.stars[a.id] ?? 0) < 3) ?? ALGOS[0];
+
+function Stars({ n, big = false }: { n: number; big?: boolean }) {
+  return <span className={`lr-stars ${big ? 'big' : ''}`} aria-label={`${n} of 3 stars`}>{[1, 2, 3].map((k) => <span key={k} className={k <= n ? 'on' : ''} style={{ '--d': `${k * 0.18}s` } as CSSProperties}>★</span>)}</span>;
+}
+
+// Your progress across all algorithms, and the one to do next.
+function LearnHero({ log, onPick }: { log: LearnLog; onPick: (id: string) => void }) {
+  const stars = ALGOS.reduce((s, a) => s + (log.stars[a.id] ?? 0), 0);
+  const mastered = ALGOS.filter((a) => (log.stars[a.id] ?? 0) >= 3).length;
+  const today = log.days[todayKey()] ?? 0;
+  const ring = Math.min(1, today / DAILY_LESSONS);
+  const next = nextUp(log);
+  return (
+    <div className="lr-hero">
+      <div className="lr-ring" style={{ '--p': ring } as CSSProperties} title={`${today} of ${DAILY_LESSONS} lessons today`}>
+        <span><b>{Math.min(today, DAILY_LESSONS)}/{DAILY_LESSONS}</b><small>today</small></span>
+      </div>
+      <div className="lr-hero-main">
+        <h3>{today >= DAILY_LESSONS ? 'Daily goal done. Keep the run going?' : today ? `${DAILY_LESSONS - today} more lesson${DAILY_LESSONS - today === 1 ? '' : 's'} for today's goal` : 'Watch it, then predict it'}</h3>
+        <p className="muted small">Each lesson plays an algorithm step by step and stops to ask what happens next. Predict right to build a combo and earn up to ★★★.</p>
+        <div className="lr-stats">
+          <span><b>★ {stars}</b><small>/ {MAX_STARS} stars</small></span>
+          <span><b>🏆 {mastered}</b><small>/ {ALGOS.length} mastered</small></span>
+          <span><b>🔥 {log.bestCombo}</b><small>best combo</small></span>
+        </div>
+      </div>
+      <button className="primary lr-continue" onClick={() => onPick(next.id)}>
+        <small>{(log.stars[next.id] ?? 0) ? 'Improve' : 'Up next'}</small>{GROUP_ICON[next.group]} {next.name} →
+      </button>
+    </div>
+  );
+}
+
+// Every algorithm as a card, with its stars.
+function Gallery({ id, log, onPick }: { id: string; log: LearnLog; onPick: (id: string) => void }) {
+  const groups = [...new Set(ALGOS.map((a) => a.group))];
+  // Opens on the current algorithm's topic (one short row), so the lesson stays near the top of the page.
+  const [group, setGroup] = useState<string>(() => ALGOS.find((a) => a.id === id)?.group ?? 'all');
+  const list = ALGOS.filter((a) => group === 'all' || a.group === group);
+  return (
+    <div className="lr-gallery">
+      <div className="lr-filters" role="tablist" aria-label="Topics">
+        <button role="tab" aria-selected={group === 'all'} className={group === 'all' ? 'on' : ''} onClick={() => setGroup('all')}>All</button>
+        {groups.map((g) => { const done = ALGOS.filter((a) => a.group === g && (log.stars[a.id] ?? 0) >= 3).length; const total = ALGOS.filter((a) => a.group === g).length;
+          return <button key={g} role="tab" aria-selected={group === g} className={group === g ? 'on' : ''} onClick={() => setGroup(g)}>{GROUP_ICON[g]} {g} <small>{done}/{total}</small></button>; })}
+      </div>
+      <div className="lr-cards">
+        {list.map((a) => { const s = log.stars[a.id] ?? 0; return (
+          <button key={a.id} className={`lr-card ${a.id === id ? 'on' : ''} ${s >= 3 ? 'mastered' : ''}`} onClick={() => onPick(a.id)} aria-pressed={a.id === id}>
+            <span className="lr-card-top"><span className="lr-card-icon" aria-hidden>{GROUP_ICON[a.group]}</span>{s === 0 ? <span className="lr-new">NEW</span> : <Stars n={s} />}</span>
+            <b>{a.name}</b>
+            <small className="muted">{a.desc}</small>
+            <span className="lr-level" title={LEVEL_NAME[LEVEL[a.id] ?? 1]}>{[1, 2, 3].map((k) => <i key={k} className={k <= (LEVEL[a.id] ?? 1) ? 'on' : ''} />)}<small>{LEVEL_NAME[LEVEL[a.id] ?? 1]}</small></span>
+          </button>); })}
+      </div>
+    </div>
+  );
+}
+
+type Result = { stars: number; right: number; asked: number; improved: boolean; combo: number };
+function Visualiser({ lang, id, log, onPick, onFinish }: { lang: QLang; id: string; log: LearnLog; onPick: (id: string) => void; onFinish: (id: string, stars: number, combo: number) => boolean }) {
   const algo = ALGOS.find((a) => a.id === id)!;
   const [input, setInput] = useState('38, 27, 43, 3, 9, 82, 10');
   const [target, setTarget] = useState(43);
   const [num, setNum] = useState(4);
   const [codeLang, setCodeLang] = useState<CodeLang>(DEFAULT_LANG[lang]);
+  const [mode, setMode] = useState<'predict' | 'watch'>(() => getPref('byterush-learn-mode', 'predict'));
   const [step, setStep] = useState(0);
+  const [reached, setReached] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(700);
+  const [speed, setSpeed] = useState(800);
+  const [answers, setAnswers] = useState<Record<number, { choice: number; right: boolean }>>({});
+  const [asking, setAsking] = useState<number | null>(null);
+  const [resume, setResume] = useState(false);
+  const [combo, setCombo] = useState(0);
+  const [maxCombo, setMaxCombo] = useState(0);
+  const [result, setResult] = useState<Result | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const src = useRef<HTMLPreElement>(null);
+
   const frames = useMemo(() => { const nums = parseNums(input); return algo.gen(nums.length ? nums : [5, 3, 8, 1], algo.input === 'number' ? num : target); }, [algo, input, target, num]);
-  useEffect(() => { setStep(0); setPlaying(false); }, [frames]);
-  useEffect(() => { if (!playing) return; if (step >= frames.length - 1) { setPlaying(false); return; } const t = setTimeout(() => setStep((s) => s + 1), speed); return () => clearTimeout(t); }, [playing, step, speed, frames.length]);
-  const f = frames[Math.min(step, frames.length - 1)];
+  const plan = useMemo(() => (mode === 'predict' ? quizPlan(algo.id, frames, target) : []), [mode, algo.id, frames, target]);
+  const last = frames.length - 1;
+  const restart = () => { setStep(0); setReached(0); setPlaying(false); setAnswers({}); setAsking(null); setCombo(0); setMaxCombo(0); setResult(null); };
+  useEffect(restart, [frames, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => setPref('byterush-learn-mode', mode), [mode]);
+
+  const goTo = (s: number) => { setStep(s); setReached((r) => Math.max(r, s)); };
+  // Moving forward stops at a question the learner has not answered yet.
+  const forward = () => {
+    if (step >= last) return;
+    if (plan.includes(step) && !answers[step]) { setResume(playing); setPlaying(false); setAsking(step); return; }
+    goTo(step + 1);
+  };
+  useEffect(() => {
+    if (!playing || asking !== null) return;
+    if (step >= last) { setPlaying(false); return; }
+    const t = setTimeout(forward, speed);
+    return () => clearTimeout(t);
+  }); // re-armed after every render while playing
+  // The end of a run: work out the stars once.
+  useEffect(() => {
+    if (step !== last || result || reached !== last || last === 0) return;
+    const asked = plan.length; const right = plan.filter((i) => answers[i]?.right).length;
+    const stars = mode === 'watch' ? 1 : starsFor(right, asked);
+    setResult({ stars, right, asked, combo: maxCombo, improved: onFinish(algo.id, stars, maxCombo) });
+  }, [step, last, reached]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const quiz = asking !== null ? quizAt(algo.id, frames, asking, target) : null;
+  const picked = asking !== null ? answers[asking] : undefined;
+  const answer = (choice: number) => {
+    if (asking === null || !quiz || picked) return;
+    const right = choice === quiz.answer;
+    setAnswers((a) => ({ ...a, [asking]: { choice, right } }));
+    const c = right ? combo + 1 : 0; setCombo(c); setMaxCombo((m) => Math.max(m, c));
+  };
+  const carryOn = () => { if (asking === null) return; const at = asking; setAsking(null); goTo(at + 1); if (resume) setPlaying(true); };
+  // A right answer carries on by itself after a moment.
+  useEffect(() => { if (!picked?.right) return; const t = setTimeout(carryOn, 1100); return () => clearTimeout(t); }, [picked]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Keyboard: Space plays or pauses, ← and → step, 1–4 answer a question, Enter continues.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) || t.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (quiz && !picked && /^[1-4]$/.test(e.key) && Number(e.key) <= quiz.options.length) { e.preventDefault(); answer(Number(e.key) - 1); return; }
+      if (quiz && picked && e.key === 'Enter') { e.preventDefault(); carryOn(); return; }
+      if (asking !== null) return;
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); setPlaying(false); forward(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); setPlaying(false); setStep((s) => Math.max(0, s - 1)); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+  const togglePlay = () => { if (result || step >= last) { restart(); setPlaying(true); return; } setPlaying((p) => !p); };
+
+  const f = frames[Math.min(step, last)];
   const code = useMemo(() => parseCode(algo.code[codeLang]), [algo, codeLang]);
   const line = code.lines[f.label];
-  const groups = [...new Set(ALGOS.map((a) => a.group))];
+  // Keep the running line in view inside the code box (without scrolling the page).
+  useEffect(() => {
+    const box = src.current; const el = box?.querySelector<HTMLElement>('.vz-line.on');
+    if (!box || !el) return;
+    if (el.offsetTop < box.scrollTop || el.offsetTop + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = el.offsetTop - box.clientHeight / 2;
+  }, [line, codeLang]);
+
+  const seen = frames.slice(0, step + 1);
+  const isArray = !!f.array;
+  const compares = seen.filter((x) => x.label === 'cmp' || x.label === 'mid').length;
+  const moves = seen.filter((x) => ['swap', 'shift'].includes(x.label)).length;
+  const rightSoFar = plan.filter((i) => answers[i]?.right).length;
+  const answered = plan.filter((i) => answers[i]).length;
+  const nextAlgo = ALGOS[(ALGOS.findIndex((a) => a.id === algo.id) + 1) % ALGOS.length];
+  const tick = (l: string) => (['cmp', 'mid', 'try', 'call', 'key'].includes(l) ? 't-cmp' : ['swap', 'shift', 'pop', 'dequeue', 'back', 'delete'].includes(l) ? 't-swap' : ['done', 'pass', 'merged', 'place', 'found', 'end', 'early', 'insert', 'root', 'base', 'return'].includes(l) ? 't-done' : '');
+
   return (
-    <div className="vz">
+    <div className="vz" ref={stage}>
+      <div className="lr-lesson-head">
+        <div>
+          <h3>{GROUP_ICON[algo.group]} {algo.name} <Stars n={log.stars[algo.id] ?? 0} /></h3>
+          <p className="muted small">{algo.desc} <span className="lr-cx">{algo.complexity}</span></p>
+        </div>
+        <div className="seg lr-mode" role="radiogroup" aria-label="Lesson mode">
+          <button role="radio" aria-checked={mode === 'predict'} className={mode === 'predict' ? 'on' : ''} onClick={() => setMode('predict')} title="The lesson stops to ask what happens next. Earn up to 3 stars.">🎯 Predict</button>
+          <button role="radio" aria-checked={mode === 'watch'} className={mode === 'watch' ? 'on' : ''} onClick={() => setMode('watch')} title="Just watch it play. Earns 1 star.">👀 Watch</button>
+        </div>
+      </div>
+
       <div className="vz-top">
-        <label>Algorithm <select value={id} onChange={(e) => setId(e.target.value)}>{groups.map((g) => <optgroup key={g} label={g}>{ALGOS.filter((a) => a.group === g).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</optgroup>)}</select></label>
         {(algo.input === 'array' || algo.input === 'sorted' || algo.input === 'tree') && <label>Values <input value={input} onChange={(e) => setInput(e.target.value)} aria-label="Values, separated by commas" /></label>}
+        {(algo.input === 'array' || algo.input === 'sorted' || algo.input === 'tree') && <button className="lr-dice" onClick={() => setInput(randomValues())} title="Try it on random values">🎲 Random</button>}
         {(algo.id === 'linear' || algo.id === 'binary') && <label>Find <input type="number" value={target} onChange={(e) => setTarget(Number(e.target.value))} style={{ width: 70 }} /></label>}
         {algo.input === 'number' && <label>n <select value={num} onChange={(e) => setNum(Number(e.target.value))}>{(algo.id === 'queens' ? [4, 5, 6] : [2, 3, 4, 5, 6]).map((n) => <option key={n}>{n}</option>)}</select></label>}
+        <span className="lr-counters">
+          {mode === 'predict' && plan.length > 0 && <span title="Questions answered right"><b>{rightSoFar}/{plan.length}</b> right</span>}
+          {isArray && <span title="Comparisons so far"><b>{compares}</b> compares</span>}
+          {isArray && moves > 0 && <span title="Values moved so far"><b>{moves}</b> moves</span>}
+          {combo > 1 && <span key={combo} className="lr-combo">🔥 ×{combo}</span>}
+        </span>
       </div>
-      <p className="muted small">{algo.desc} <b>{algo.complexity}</b>.</p>
+
       <div className="vz-main">
         <div className="vz-stage">
-          <div className="vz-canvas">
+          <div className={`vz-canvas ${result ? 'dim' : ''}`}>
             {f.array && <ArrayView f={f} />}{f.list && <ListView f={f} />}{f.tree && <TreeView f={f} />}{f.graph && <GraphView f={f} />}{f.calls && <CallView f={f} />}{f.board && <BoardView f={f} />}
+            {result && <div className="lr-result" role="status">
+              <Stars n={result.stars} big />
+              <h3>{result.stars === 3 ? 'Perfect!' : result.stars === 2 ? 'Nice work!' : 'Lesson complete'}</h3>
+              <p className="small">{mode === 'watch' ? 'Switch to 🎯 Predict to earn up to 3 stars.' : result.asked ? <>You predicted <b>{result.right} of {result.asked}</b> moves{result.combo > 1 ? <> · best combo <b>🔥 {result.combo}</b></> : null}.</> : 'No questions in this one: finishing it is mastering it.'}{result.improved ? ' New best!' : ''}</p>
+              <div className="row">
+                {(algo.input === 'array' || algo.input === 'sorted' || algo.input === 'tree') && <button onClick={() => setInput(randomValues())}>🎲 New values</button>}
+                <button onClick={() => { restart(); setPlaying(true); }}>↻ Replay</button>
+                <button className="primary" onClick={() => onPick(result.stars < 3 && mode === 'predict' ? algo.id : nextAlgo.id)}>{result.stars < 3 && mode === 'predict' ? 'Try for ★★★' : `Next: ${nextAlgo.name} →`}</button>
+              </div>
+            </div>}
           </div>
-          <div className="vz-note" aria-live="polite">{f.note}</div>
+
+          {quiz ? (
+            <div className={`lr-quiz ${picked ? (picked.right ? 'right' : 'wrong') : ''}`} role="group" aria-label="Predict the next step">
+              <div className="lr-quiz-q"><span className="lr-quiz-tag">🎯 Predict</span>{quiz.prompt}</div>
+              <div className="lr-quiz-opts">{quiz.options.map((o, k) => (
+                <button key={k} onClick={() => answer(k)} disabled={!!picked}
+                  className={picked ? (k === quiz.answer ? 'correct' : k === picked.choice ? 'picked' : '') : ''}><kbd>{k + 1}</kbd>{o}</button>))}</div>
+              {picked && <div className="lr-quiz-why">{picked.right ? <b>✓ Right!{combo > 1 ? ` 🔥 ×${combo}` : ''}</b> : <b>✗ Not quite.</b>} {quiz.why}
+                {!picked.right && <button className="primary" onClick={carryOn}>Continue ⏎</button>}</div>}
+            </div>
+          ) : <div className="vz-note" aria-live="polite">{f.note}</div>}
+
+          <div className="lr-timeline" aria-hidden>
+            {frames.map((x, i) => <span key={i} className={`${tick(x.label)} ${i <= step ? 'past' : ''} ${i === step ? 'now' : ''} ${mode === 'watch' || i <= reached ? 'go' : ''}`}
+              onClick={() => { if (mode === 'watch' || i <= reached) { setPlaying(false); setAsking(null); setStep(i); } }}>
+              {plan.includes(i) && <i className={answers[i] ? (answers[i].right ? 't-ok' : 't-bad') : ''} />}</span>)}
+          </div>
           <div className="vz-ctl" role="toolbar" aria-label="Playback">
-            <button onClick={() => { setPlaying(false); setStep(0); }} title="Reset">⏮</button>
-            <button onClick={() => { setPlaying(false); setStep((s) => Math.max(0, s - 1)); }} disabled={step === 0} title="Step back">◀</button>
-            <button className="primary" onClick={() => { if (step >= frames.length - 1) setStep(0); setPlaying(!playing); }} title={playing ? 'Pause' : 'Play'}>{playing ? '⏸ Pause' : '▶ Play'}</button>
-            <button onClick={() => { setPlaying(false); setStep((s) => Math.min(frames.length - 1, s + 1)); }} disabled={step >= frames.length - 1} title="Step forward">▶|</button>
-            <span className="muted small">Step {step + 1} / {frames.length}</span>
-            <label className="small">Speed <input type="range" min={150} max={1500} step={50} value={1650 - speed} onChange={(e) => setSpeed(1650 - Number(e.target.value))} aria-label="Speed" /></label>
+            <button onClick={restart} title="Start again">⏮</button>
+            <button onClick={() => { setPlaying(false); setAsking(null); setStep((s) => Math.max(0, s - 1)); }} disabled={step === 0} title="Step back (←)">◀</button>
+            <button className="primary lr-play" onClick={togglePlay} disabled={asking !== null} title="Play or pause (Space)">{playing ? '⏸ Pause' : result || step >= last ? '↻ Again' : step === 0 ? '▶ Start lesson' : '▶ Play'}</button>
+            <button onClick={() => { setPlaying(false); forward(); }} disabled={step >= last || asking !== null} title="Step forward (→)">▶|</button>
+            <span className="muted small">Step {step + 1} / {frames.length}{mode === 'predict' && plan.length ? ` · ${answered}/${plan.length} questions` : ''}</span>
+            <label className="small lr-speed">🐢 <input type="range" min={150} max={1500} step={50} value={1650 - speed} onChange={(e) => setSpeed(1650 - Number(e.target.value))} aria-label="Speed" /> 🐇</label>
           </div>
-          <div className="vz-legend small muted"><span className="lg lg-cmp" /> comparing <span className="lg lg-swap" /> moving <span className="lg lg-mid" /> chosen <span className="lg lg-done" /> done <span className="lg lg-found" /> found</div>
+          <div className="vz-legend small muted"><span className="lg lg-cmp" /> comparing <span className="lg lg-swap" /> moving <span className="lg lg-mid" /> chosen <span className="lg lg-done" /> done <span className="lg lg-found" /> found <span className="lr-keys">Space play · ← → step · 1–4 answer</span></div>
         </div>
         <div className="vz-code">
-          <div className="seg">{(Object.keys(CODE_NAMES) as CodeLang[]).map((l) => <button key={l} className={codeLang === l ? 'on' : ''} onClick={() => setCodeLang(l)}>{CODE_NAMES[l]}</button>)}</div>
-          <pre className="vz-src">{code.text.split('\n').map((l, i) => <div key={i} className={line === i + 1 ? 'vz-line on' : 'vz-line'}><span className="ln">{i + 1}</span>{l || ' '}</div>)}</pre>
+          <div className="lr-code-head"><span className="small muted">The real code · <span className="lr-hl">highlighted</span> = running now</span>
+            <div className="seg">{(Object.keys(CODE_NAMES) as CodeLang[]).map((l) => <button key={l} className={codeLang === l ? 'on' : ''} onClick={() => setCodeLang(l)}>{CODE_NAMES[l]}</button>)}</div></div>
+          <pre className="vz-src" ref={src}>{code.text.split('\n').map((l, i) => <div key={i} className={line === i + 1 ? 'vz-line on' : 'vz-line'}><span className="ln">{i + 1}</span>{l || ' '}</div>)}</pre>
         </div>
       </div>
+    </div>
+  );
+}
+
+// The lesson area: progress, the algorithm cards, and the lesson itself.
+function Lessons({ lang, initial, onLearn }: { lang: QLang; initial?: string | null; onLearn?: (id: string) => void }) {
+  const [log, setLog] = useState<LearnLog>(loadLearn);
+  const [id, setId] = useState(() => (initial && ALGOS.some((a) => a.id === initial) ? initial : nextUp(loadLearn()).id));
+  const [seq, setSeq] = useState(0);
+  const lesson = useRef<HTMLDivElement>(null);
+  const pick = (next: string) => { setId(next); setSeq((n) => n + 1); requestAnimationFrame(() => lesson.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
+  const finish = (algo: string, stars: number, combo: number) => { const r = recordLesson(algo, stars, combo); setLog(r.log); onLearn?.(algo); return r.improved; };
+  return (
+    <div className="lr">
+      <LearnHero log={log} onPick={pick} />
+      <Gallery id={id} log={log} onPick={pick} />
+      <div ref={lesson} className="lr-lesson"><Visualiser key={`${id}-${seq}`} lang={lang} id={id} log={log} onPick={pick} onFinish={finish} /></div>
     </div>
   );
 }
@@ -138,7 +347,7 @@ function Roadmaps({ lang, onPractice, onVisual }: { lang: QLang; onPractice: (p:
 }
 
 // 🎓 Learn: the algorithm visualiser and learning roadmaps. Fully offline.
-export default function LearnPage({ lang, onPractice }: { lang: QLang; onPractice: (p: PracticeProblem) => void }) {
+export default function LearnPage({ lang, onPractice, onLearn }: { lang: QLang; onPractice: (p: PracticeProblem) => void; onLearn?: (algo: string) => void }) {
   const [tab, setTab] = useState<'visual' | 'roadmaps'>('visual');
   const [visualKey, setVisualKey] = useState(0);
   const [visualId, setVisualId] = useState<string | null>(null);
@@ -146,11 +355,11 @@ export default function LearnPage({ lang, onPractice }: { lang: QLang; onPractic
     <div className="scroll"><div className="pg">
       <h2>🎓 Learn</h2>
       <div className="seg tabs" role="tablist">
-        <button role="tab" aria-selected={tab === 'visual'} className={tab === 'visual' ? 'on' : ''} onClick={() => setTab('visual')}>👁 Algorithm visualiser</button>
+        <button role="tab" aria-selected={tab === 'visual'} className={tab === 'visual' ? 'on' : ''} onClick={() => setTab('visual')}>🎮 Algorithm lessons</button>
         <button role="tab" aria-selected={tab === 'roadmaps'} className={tab === 'roadmaps' ? 'on' : ''} onClick={() => setTab('roadmaps')}>🗺 Roadmaps</button>
       </div>
-      <section className="panel">
-        {tab === 'visual' ? <Visualiser key={visualKey} lang={lang} initial={visualId} />
+      <section className={tab === 'visual' ? 'lr-wrap' : 'panel'}>
+        {tab === 'visual' ? <Lessons key={visualKey} lang={lang} initial={visualId} onLearn={onLearn} />
           : <Roadmaps lang={lang} onPractice={onPractice} onVisual={(id) => { setVisualId(id); setVisualKey((k) => k + 1); setTab('visual'); }} />}
       </section>
     </div></div>

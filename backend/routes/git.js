@@ -54,7 +54,7 @@ router.get('/:name/status', async (req, res) => {
   const branch = head.replace(/^No commits yet on /, '').split('...')[0].trim();
   const ahead = Number((/ahead (\d+)/.exec(head) || [])[1] || 0); const behind = Number((/behind (\d+)/.exec(head) || [])[1] || 0);
   const files = lines.map((l) => ({ index: l[0], worktree: l[1], path: l.slice(3).replace(/^"|"$/g, '').split(' -> ').pop() })).filter((f) => f.path !== '.byterush.json');
-  res.json({ status: 'ok', available: true, repo: true, branch, ahead, behind, files,
+  res.json({ status: 'ok', available: true, repo: true, branch, ahead, behind, upstream: head.includes('...'), files,
     branches: br.stdout.split('\n').filter(Boolean),
     log: log.code === 0 ? log.stdout.split('\n').filter(Boolean).map((l) => { const [hash, author, when, ...msg] = l.split('\t'); return { hash, author, when, message: msg.join('\t') }; }) : [],
     remote: (/^origin\s+(\S+)\s+\(push\)/m.exec(rem.stdout) || [])[1] || '', hasIdentity: Boolean(who.stdout.trim()) });

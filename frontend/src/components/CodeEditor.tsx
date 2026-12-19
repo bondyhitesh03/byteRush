@@ -27,6 +27,7 @@ function registerFormatters(monaco: Monaco) {
 }
 
 // AI review notes: shown as blue/yellow squiggles, never as red compiler errors, so a guess is never mistaken for a real error.
+export interface IntelMarker { line: number; message: string; severity: 'error' | 'warning' | 'info' }
 export interface AiMarker { line: number; endLine?: number; message: string; severity: 'info' | 'warning' }
 interface Props {
   language?: string; highlightLine?: number | null; theme: 'dark' | 'light'; value: string; onChange: (v: string) => void; onRun: () => void; errors: CompileError[];
@@ -34,12 +35,13 @@ interface Props {
   breakpoints?: number[]; onToggleBreakpoint?: (line: number) => void; // click the gutter to set a breakpoint
   debugLine?: number | null; // the line the debugger is paused on
   aiMarkers?: AiMarker[];
+  intelMarkers?: IntelMarker[]; // findings of Project Intelligence for this file
   onSave?: () => void; // Ctrl/⌘ + S
   onEditor?: (editor: editor.IStandaloneCodeEditor | null, monaco: Monaco | null) => void;
   readOnly?: boolean;
 }
 
-export default function CodeEditor({ language, highlightLine, theme, value, onChange, onRun, errors, path, breakpoints, onToggleBreakpoint, debugLine, aiMarkers, onSave, onEditor, readOnly }: Props) {
+export default function CodeEditor({ language, highlightLine, theme, value, onChange, onRun, errors, path, breakpoints, onToggleBreakpoint, debugLine, aiMarkers, intelMarkers, onSave, onEditor, readOnly }: Props) {
   const ed = useRef<Parameters<OnMount>[0] | null>(null);
   const mo = useRef<Parameters<OnMount>[1] | null>(null);
   const [suggest] = useSmartSuggest();
@@ -81,6 +83,17 @@ export default function CodeEditor({ language, highlightLine, theme, value, onCh
         message: `AI suggestion (not a verified error): ${m.message}`, severity: m.severity === 'warning' ? monaco.MarkerSeverity.Warning : monaco.MarkerSeverity.Info, source: 'ByteRush AI review' };
     }));
   }, [aiMarkers, ready]);
+
+  useEffect(() => {
+    const model = ed.current?.getModel();
+    const monaco = mo.current;
+    if (!model || !monaco) return;
+    monaco.editor.setModelMarkers(model, 'byterush-intel', (intelMarkers ?? []).map((m) => {
+      const line = Math.min(Math.max(m.line, 1), model.getLineCount());
+      return { startLineNumber: line, endLineNumber: line, startColumn: model.getLineFirstNonWhitespaceColumn(line) || 1, endColumn: model.getLineMaxColumn(line),
+        message: m.message, severity: m.severity === 'error' ? monaco.MarkerSeverity.Error : m.severity === 'warning' ? monaco.MarkerSeverity.Warning : monaco.MarkerSeverity.Info, source: 'Project Intelligence' };
+    }));
+  }, [intelMarkers, ready]);
 
   // Breakpoints (red dots) and the paused line (yellow) from the debugger.
   const bpDecos = useRef<string[]>([]);

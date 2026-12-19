@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { coachError } from '../services/api';
 import type { Coach } from '../types/practice';
 import type { RunResult } from '../types/run';
@@ -11,11 +11,12 @@ const MONACO: Record<string, string> = { java: 'java', python: 'python', c: 'c',
 
 // Progressive help: understand the error first, then a small hint, a stronger hint, and only then the fix.
 // The error type, its exact place and the idea behind it are worked out offline; the AI explanation is one request.
-export default function ErrorCoach({ code, result, language = 'java', onApply, onReveal, theme = 'dark' }: {
+export default function ErrorCoach({ code, result, language = 'java', onApply, onReveal, theme = 'dark', related }: {
   code: string; result: RunResult; language?: string;
   onApply?: (code: string) => void; // apply the fix (after you reviewed the diff)
   onReveal?: (line: number) => void; // jump to the line in the editor
   theme?: 'dark' | 'light';
+  related?: (file: string | undefined, line: number) => ReactNode; // project context (Project Intelligence)
 }) {
   const [coach, setCoach] = useState<Coach | null>(null);
   const [loading, setLoading] = useState(false);
@@ -38,6 +39,7 @@ export default function ErrorCoach({ code, result, language = 'java', onApply, o
       {info.name && <b className="coach-name">{info.name}</b>}
       {info.line && <>{' '}<button className="linkbtn" onClick={() => onReveal?.(info.line!)} disabled={!onReveal} title="Show this line in the editor">{info.file ? `${info.file}, ` : ''}line {info.line}</button></>}
       {info.concept && <p className="muted small coach-concept">📘 {info.concept}</p>}
+      {info.line && related?.(info.file, info.line)}
     </div>
   );
 

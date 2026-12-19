@@ -76,7 +76,7 @@ function sandboxProfile() {
 const exec = async (cmd, args, opts) => execWith(await sandboxProfile(), cmd, args, opts);
 export const localExec = exec; // used by the C, C++ and Python runner (polyglot.js)
 
-function execWith(profile, cmd, args, { cwd, timeoutMs, stdin, limitMemory, signal }) {
+function execWith(profile, cmd, args, { cwd, timeoutMs, stdin, limitMemory, signal, maxOut = MAX_OUT }) {
   return new Promise((resolve) => {
     const [bin, ...rest] = wrap(cmd, args, profile, limitMemory);
     const started = Date.now();
@@ -84,7 +84,7 @@ function execWith(profile, cmd, args, { cwd, timeoutMs, stdin, limitMemory, sign
     try { p = spawn(bin, rest, { cwd, env: SAFE_ENV, detached: !IS_WIN, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, ...DROP }); }
     catch (e) { return resolve({ spawnError: e.message }); }
     let stdout = '', stderr = '', timedOut = false, truncated = false;
-    const add = (cur, d) => { if (cur.length >= MAX_OUT) { truncated = true; return cur; } return cur + d.toString('utf8'); };
+    const add = (cur, d) => { if (cur.length >= maxOut) { truncated = true; return cur; } return cur + d.toString("utf8"); }; // maxOut: bigger for the code analyzers (JSON), 64 KB for programs
     p.stdout.on('data', (d) => (stdout = add(stdout, d)));
     p.stderr.on('data', (d) => (stderr = add(stderr, d)));
     p.stdin.on('error', () => {});
