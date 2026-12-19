@@ -9,13 +9,10 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const fmtDate = (d) => new Date(d).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' });
 
-/* ---------------- downloads (same links as before) ---------------- */
+/* ---------------- downloads ---------------- */
 const REPO = 'bondyhitesh03/byteRush';
 const BASE = `https://github.com/${REPO}/releases/latest/download/`;
 const FILES = { macArm: 'ByteRush-mac-arm64.dmg', macX64: 'ByteRush-mac-x64.dmg', win: 'ByteRush-windows-x64.exe' };
-$('#dl-mac-arm64').href = BASE + FILES.macArm;
-$('#dl-mac-x64').href = BASE + FILES.macX64;
-$('#dl-win').href = BASE + FILES.win;
 
 const ua = navigator.userAgent;
 const isMac = /Macintosh|Mac OS X/.test(ua), isWin = /Windows/.test(ua);
@@ -47,7 +44,6 @@ fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then((r) => (r.ok 
     const el = $(`[data-file="${a.name}"]`);
     if (el) el.textContent = `${Math.round(a.size / 1e6)} MB ${a.name.slice(a.name.lastIndexOf('.'))}`;
   }
-  $('#rf-version').textContent = v; $('#rf-date').textContent = date;
   const list = $('#sum-list'), sums = (r.assets || []).filter((a) => a.digest);
   list.innerHTML = '';
   if (!sums.length) list.innerHTML = '<li class="dim">See the release page on GitHub.</li>';
@@ -58,18 +54,6 @@ fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then((r) => (r.ok 
     list.append(li);
   }
 }).catch(() => { const l = $('#sum-list'); if (l) l.innerHTML = '<li class="dim">Couldn\'t reach GitHub. The checksums are listed on the release page.</li>'; });
-// release dates for the changelog, and notes for any newer release written on GitHub
-fetch(`https://api.github.com/repos/${REPO}/releases?per_page=10`).then((r) => (r.ok ? r.json() : null)).then((rels) => {
-  if (!Array.isArray(rels)) return;
-  const log = $('#changelog');
-  for (const rel of rels) {
-    const v = rel.tag_name.replace(/^v/, ''), date = fmtDate(rel.published_at);
-    let row = [...log.children].find((li) => $('b', li)?.firstChild?.textContent.trim() === v);
-    if (!row && rel.body) { row = document.createElement('li'); row.innerHTML = `<b>${v}</b><span></span>`; $('span', row).textContent = rel.body.trim().split('\n')[0]; log.prepend(row); }
-    if (row && !$('b small', row)) { const sm = document.createElement('small'); sm.textContent = date; $('b', row).append(sm); }
-  }
-}).catch(() => {});
-
 /* ---------------- install tabs ---------------- */
 function tab(which) {
   for (const [id, panel] of [['t-mac', 'p-mac'], ['t-win', 'p-win']]) {
@@ -135,7 +119,6 @@ function countUp(el) {
   requestAnimationFrame(f);
 }
 $$('.ladder li').forEach((li, n) => li.style.setProperty('--n', n));
-$$('.why li').forEach((li, n) => li.style.setProperty('--rd', `${.05 + (n % 3) * .08}s`));
 const revealIO = new IntersectionObserver((entries) => {
   for (const e of entries) {
     if (!e.isIntersecting) continue;
@@ -148,9 +131,9 @@ const revealIO = new IntersectionObserver((entries) => {
     if (el.hasAttribute('data-count')) countUp(el);
     $$('[data-count]', el).forEach(countUp);
   }
-}, { threshold: 0.18, rootMargin: '0px 0px -8% 0px' });
-if (!REDUCED) $$('.shot:not(.lang-shot), .compare, .demo-frame, .tour-frame, .tool > .frame-video, .new-card').forEach((el) => el.classList.add('reveal-media'));
-$$('[data-split], [data-reveal], [data-type]:not(.err-print [data-type]), [data-count], .ladder, .score, .filing, .xp, .badges, .why li, .err-print, .run-log, .reveal-media')
+}, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+if (!REDUCED) $$('.ex, .bench, .demo-frame, .new-card, .bento > *, .fold, .platforms').forEach((el) => el.classList.add('reveal-media'));
+$$('[data-split], [data-reveal], [data-type]:not(.err-print [data-type]), [data-count], .ladder, .score, .filing, .xp, .badges, .err-print, .run-log, .reveal-media')
   .forEach((el) => revealIO.observe(el));
 // the hero headline assembles on load
 requestAnimationFrame(() => { $('.hero-title').classList.add('in'); $$('.hero [data-reveal]').forEach((el) => el.classList.add('in')); });
@@ -159,12 +142,12 @@ setTimeout(() => document.body.classList.remove('is-loading'), 3500);
 /* ---------------- the 3D universe ---------------- */
 let universe = null;
 const canvas = $('#universe');
-const sceneNames = () => [...new Set([...$$('[data-scene]').map((s) => s.dataset.scene), ...$$('.langs [data-glyph]').map((b) => 'glyph:' + b.dataset.glyph), 'shatter'])];
+const sceneNames = () => [...new Set([...$$('[data-scene]').map((s) => s.dataset.scene), ...$$('[data-shape]').map((p) => p.dataset.shape), ...$$('.langs [data-glyph]').map((b) => 'glyph:' + b.dataset.glyph)])];
 function startUniverse(logo) {
   try { universe = createUniverse(canvas, { logo, reducedMotion: REDUCED, small: SMALL() || COARSE }); } catch (e) { universe = null; }
   if (!universe) {
     document.body.classList.add('no-gl');
-    const img = new Image(); img.src = 'logo-mark.png'; img.alt = ''; img.className = 'hero-fallback'; $('.hero').append(img);
+    const img = new Image(); img.src = 'logo-mark-256.png'; img.alt = ''; img.className = 'hero-fallback'; $('.hero').append(img);
     return;
   }
   $('#hud-particles').textContent = `bytes ${universe.count.toLocaleString('en-US')}`;
@@ -180,40 +163,40 @@ function startUniverse(logo) {
 const logoImg = new Image();
 logoImg.onload = () => startUniverse(logoImg);
 logoImg.onerror = () => startUniverse(null);
-logoImg.src = 'logo-mark.png';
+logoImg.src = 'logo-mark-256.png';
 
 let currentScene = $('.hero');
 let lastSceneName = '';
+// Inside a section with a feature explorer, the particles take the shape of the feature that is open.
+const SHAPE_SCALE = { brackets: .7, shatter: .55, folders: .6, lens: .7, bars: .6, tree: .75, globe: .85 };
 function applyScene(sec, force = false) {
   if (!sec) return;
   if (sec === currentScene && !force && universe) return;
   currentScene = sec;
   if (!universe) return;
   const d = sec.dataset;
-  let name = d.scene || 'field';
-  if (sec.id === 'languages') name = 'glyph:' + ($('.langs [aria-selected="true"]')?.dataset.glyph || '{ }');
+  let name = d.scene || 'field', scale = Number(d.sceneScale || 1), ember = Number(d.ember || 0);
+  const panel = $('.ex-panel.on', sec);
+  if (panel?.dataset.shape) {
+    name = panel.dataset.shape; ember = Number(panel.dataset.ember || 0);
+    if (panel.id === 'languages') name = 'glyph:' + ($('.langs [aria-selected="true"]')?.dataset.glyph || '{ }');
+    scale = SHAPE_SCALE[name] || .5;
+  }
   const small = SMALL();
   if (lastSceneName && name !== lastSceneName) sfx.whoosh();
   lastSceneName = name;
   universe.setShape(name, {
     x: small ? 0 : Number(d.sceneX || 0),
     y: small ? (sec.classList.contains('hero') ? 1.6 : 0) : Number(d.sceneY || 0),
-    scale: (small ? 0.62 : 1) * Number(d.sceneScale || 1),
-    ember: Number(d.ember || 0),
+    scale: (small ? 0.62 : 1) * scale,
+    ember,
   });
 }
-// Which scene is showing: the top-level section under the middle of the screen, unless part of it asks for a calmer
-// scene. That calmer scene takes over from where it starts until the section ends, so the particles don't
-// re-form and scatter again in the gaps between its parts.
-const topScenes = [$('.hero'), ...$$('main > section[data-scene]').filter((s) => !s.classList.contains('hero'))];
-const nestedScenes = new Map(topScenes.map((s) => [s, $$('[data-scene]', s)]));
+// Which scene is showing: the section under the middle of the screen.
+const topScenes = $$('main > section[data-scene]');
 function pickScene(mid) {
-  let sec = null;
-  for (const s of topScenes) { const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) { sec = s; break; } }
-  if (!sec) return null;
-  let pick = sec;
-  for (const n of nestedScenes.get(sec)) if (n.getBoundingClientRect().top <= mid) pick = n;
-  return pick;
+  for (const s of topScenes) { const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) return s; }
+  return null;
 }
 
 /* ---------------- pointer: universe, HUD, cursor ---------------- */
@@ -276,8 +259,8 @@ if (!COARSE && !REDUCED) {
 
 /* ---------------- scroll: progress, nav, scrubbed transforms, scene ---------------- */
 const nav = $('#nav');
-const tilts = $$('[data-tilt], .fan, .shot-float').map((el) => ({ el, fan: el.classList.contains('fan'), p: -1 }));
-let lastY = scrollY, travel = 0, navAway = false, navSolid = false, ticking = false;
+const tilts = $$('[data-tilt], .fan').map((el) => ({ el, fan: el.classList.contains('fan'), p: -1 }));
+let navSolid = false, ticking = false;
 function onScroll() {
   ticking = false;
   // Read everything first, then write, so the browser lays the page out once per frame instead of once per element.
@@ -286,14 +269,6 @@ function onScroll() {
   const scene = pickScene(vh / 2);
 
   universe?.setScroll(clamp(y / Math.max(1, max)));
-  // The nav hides after a deliberate scroll down and returns on a deliberate scroll up; tiny or slowing scrolls
-  // don't make it flicker in and out.
-  const dy = y - lastY; lastY = y;
-  if (dy && Math.sign(dy) !== Math.sign(travel)) travel = 0;
-  travel += dy;
-  let away = navAway;
-  if (y < 300) away = false; else if (travel > 40) away = true; else if (travel < -24) away = false;
-  if (away !== navAway) { navAway = away; nav.classList.toggle('away', away); }
   if ((y > 40) !== navSolid) { navSolid = y > 40; nav.classList.toggle('solid', navSolid); }
 
   tilts.forEach((t, i) => {
@@ -313,27 +288,30 @@ addEventListener('resize', () => {
   resizeRaf = requestAnimationFrame(() => {
     const widthChanged = innerWidth !== lastW; lastW = innerWidth;
     onScroll();
-    if (widthChanged) applyScene(currentScene, true);
+    if (widthChanged) { $$('.ex-body').forEach((b) => (b.style.minHeight = '')); applyScene(currentScene, true); }
   });
 });
 onScroll();
 
 // active section in the nav and the call stack
 const navLinks = $$('.nav nav a'), stackLinks = $$('.stack a');
-const FEATURES = ['tour', 'playground', 'projects', 'suggest', 'coach', 'debugger', 'assist', 'photo', 'grading', 'practice', 'notebook', 'learn', 'tools', 'undo', 'progress', 'offline'];
+const GROUP = { practice: 'learn', 'top-hero': '' };
+const navBar = $('.nav nav');
 const sectionIO = new IntersectionObserver((entries) => {
   for (const e of entries) {
     if (!e.isIntersecting) continue;
     const id = e.target.id || 'top';
     stackLinks.forEach((a) => a.classList.toggle('on', a.dataset.stack === id));
     setDemoActive(id === 'demo'); // the rail would sit on top of the live demo
-    const group = FEATURES.includes(id) ? 'playground' : id === 'why' ? '' : id;
-    navLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + group));
+    const group = GROUP[id] ?? id;
+    for (const a of navLinks) {
+      const on = a.getAttribute('href') === '#' + group;
+      a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      if (on && navBar.scrollWidth > navBar.clientWidth) navBar.scrollTo({ left: a.offsetLeft - navBar.clientWidth / 2 + a.offsetWidth / 2, behavior: REDUCED ? 'instant' : 'smooth' });
+    }
   }
 }, { rootMargin: '-48% 0px -48% 0px' });
-[$('.hero'), ...$$('main > section[id]')].forEach((s) => { if (!s.id) s.id = 'top-hero'; sectionIO.observe(s); });
-$('.hero').id = 'top-hero';
-stackLinks[0].dataset.stack = 'top-hero';
+$$('main > section[id]').forEach((s) => sectionIO.observe(s));
 
 /* ---------------- before / after ---------------- */
 for (const box of $$('[data-compare]')) {
@@ -357,14 +335,22 @@ for (const box of $$('[data-compare]')) {
 }
 
 /* ---------------- videos ---------------- */
+// Nothing downloads up front: a poster loads when its video gets near the screen (and its tab is open), and the video
+// itself when it is on screen. Visitors on reduced motion or data saver press play themselves.
+const CALM = REDUCED || Boolean(navigator.connection?.saveData);
+const posterIO = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) { e.target.poster = e.target.dataset.poster; posterIO.unobserve(e.target); }
+}, { rootMargin: '700px 0px' });
+$$('video[data-poster]').forEach((v) => posterIO.observe(v));
+const autoPause = new WeakSet();               // paused by scrolling away, not by the visitor
 const vidIO = new IntersectionObserver((entries) => {
   for (const e of entries) {
     const v = e.target; if (v.dataset.userPaused) continue;
-    if (e.isIntersecting && !REDUCED) v.play().catch(() => {}); else if (!v.paused) v.pause();
+    if (e.isIntersecting && !CALM) v.play().catch(() => {}); else if (!v.paused) { autoPause.add(v); v.pause(); }
   }
 }, { threshold: .35 });
 function wireVideo(v) {
-  if (REDUCED) v.controls = true;
+  if (CALM) v.controls = true;
   vidIO.observe(v);
   const btn = v.parentElement.querySelector('.vid-toggle');
   if (!btn) return;
@@ -374,38 +360,26 @@ function wireVideo(v) {
 }
 $$('video.feature-video').forEach(wireVideo);
 
-// Optional recordings: list a file in media/manifest.json and its slot fills in automatically.
-fetch('media/manifest.json').then((r) => (r.ok ? r.json() : null)).then((m) => {
-  const have = new Set((m && m.recordings) || []);
-  for (const slot of $$('[data-optional-media]')) {
-    const src = slot.dataset.optionalMedia;
-    if (!have.has(src.replace(/^media\//, ''))) continue;
-    const v = document.createElement('video');
-    Object.assign(v, { src, muted: true, loop: true, playsInline: true, preload: 'metadata' });
-    v.className = 'feature-video'; if (slot.dataset.poster) v.poster = slot.dataset.poster;
-    slot.prepend(v); slot.classList.add('filled');
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'vid-toggle mono'; b.textContent = 'pause'; slot.append(b);
-    wireVideo(v);
-  }
-}).catch(() => {});
-
 // Nothing of the particle field shows behind a fullscreen video, so stop drawing it.
 document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) universe?.pause('fullscreen'); else universe?.resume('fullscreen'); });
 
 /* ---------------- lightbox ---------------- */
-const lb = $('#lightbox'), lbImg = $('img', lb);
+const lb = $('#lightbox'), lbImg = $('img', lb), lbVid = $('video', lb);
 let lbScrollY = 0;
-function openLightbox(img) {
-  lbImg.src = img.src; lbImg.alt = img.alt;          // always the full-size picture, even where the page shows a smaller copy
+// { src, alt } for a screenshot (always the full-size one, even where the page shows a smaller copy), or { video, alt }
+function openLightbox({ src, video, alt }) {
+  lbImg.hidden = Boolean(video); lbVid.hidden = !video;
+  if (video) { lbVid.src = video; lbVid.setAttribute('aria-label', alt); } else { lbImg.src = src; lbImg.alt = alt; }
   const show = () => {
     if (lb.open) return;
     lbScrollY = scrollY;
     document.documentElement.classList.add('lb-open');     // the page behind doesn't scroll while the preview is up
     lb.showModal(); sfx.pop();
     universe?.pause('lightbox');                           // hidden behind the backdrop anyway
+    if (video && !CALM) lbVid.play().catch(() => {});
   };
   // decode first so the zoom-in animation runs on a ready picture instead of popping in half way
-  (lbImg.decode ? lbImg.decode() : Promise.resolve()).then(show, show);
+  (!video && lbImg.decode ? lbImg.decode() : Promise.resolve()).then(show, show);
 }
 for (const fig of $$('[data-zoom]')) {
   fig.setAttribute('tabindex', '0'); fig.setAttribute('role', 'button');
@@ -414,8 +388,10 @@ for (const fig of $$('[data-zoom]')) {
   fig.addEventListener('click', () => openLightbox(img));
   fig.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(img); } });
 }
-lb.addEventListener('click', () => lb.close());
+for (const b of $$('button[data-video], button[data-image]')) b.addEventListener('click', () => openLightbox({ src: b.dataset.image, video: b.dataset.video, alt: b.dataset.alt }));
+lb.addEventListener('click', (e) => { if (e.target !== lbVid) lb.close(); });
 lb.addEventListener('close', () => {
+  lbVid.pause(); lbVid.removeAttribute('src'); lbVid.load();
   document.documentElement.classList.remove('lb-open');
   if (Math.abs(scrollY - lbScrollY) > 2) scrollTo({ top: lbScrollY, behavior: 'instant' });
   universe?.resume('lightbox');
@@ -434,13 +410,13 @@ function pickLang(btn, focus = false) {
   const next = new Image();
   const swap = () => {
     if (token !== langToken) return;
-    langImg.src = btn.dataset.shot; langImg.alt = btn.dataset.alt; langFig.setAttribute('aria-label', `Enlarge screenshot: ${btn.dataset.alt}`);
+    langImg.srcset = `${btn.dataset.shot}-1200.webp 1200w, ${btn.dataset.shot}.webp 2400w`; langImg.src = `${btn.dataset.shot}.webp`; langImg.alt = btn.dataset.alt; langFig.setAttribute('aria-label', `Enlarge screenshot: ${btn.dataset.alt}`);
     requestAnimationFrame(() => { if (token === langToken) langFig.classList.remove('swap'); });
   };
   next.onload = next.onerror = () => setTimeout(swap, 120);   // even if the picture fails, never leave it faded out
-  next.src = btn.dataset.shot;
+  next.sizes = langImg.sizes; next.srcset = `${btn.dataset.shot}-1200.webp 1200w, ${btn.dataset.shot}.webp 2400w`;
   sfx.glitch();
-  if (currentScene?.id === 'languages') { applyScene(currentScene, true); if (!REDUCED) universe?.burst(); }
+  if (currentScene?.id === 'code') { applyScene(currentScene, true); if (!REDUCED) universe?.burst(); }
 }
 langTabs.forEach((b, i) => {
   b.tabIndex = i === 0 ? 0 : -1;
@@ -509,7 +485,152 @@ for (const tour of $$('[data-tour]')) {
     if (on !== shown) { shown = on; btns.forEach((b) => b.classList.toggle('on', b === on)); }
   };
   v.addEventListener('timeupdate', mark); v.addEventListener('pause', mark); v.addEventListener('play', mark);
+  v.addEventListener('pause', () => { if (autoPause.has(v)) autoPause.delete(v); else v.dataset.userPaused = '1'; });
+  v.addEventListener('play', () => { delete v.dataset.userPaused; });
+  vidIO.observe(v);
   $('[data-fullscreen]', tour)?.addEventListener('click', () => {
     if (v.requestFullscreen) v.requestFullscreen().catch(() => {}); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
   });
+}
+
+/* ---------------- feature explorers ---------------- */
+// One frame, many features: the tabs switch what it shows. Panels stay in the page (and in the HTML without JavaScript).
+const cmdLine = $('[data-cmd-line]');
+let cmdToken = 0;
+function typeCommand(text) {
+  const token = ++cmdToken;
+  if (REDUCED) { cmdLine.textContent = text; return; }
+  let i = text.startsWith('$ byterush ') ? 11 : 0;
+  cmdLine.classList.add('typing');
+  const tick = () => {
+    if (token !== cmdToken) return;
+    cmdLine.textContent = text.slice(0, ++i); sfx.key();
+    if (i < text.length) setTimeout(tick, 22 + Math.random() * 16); else setTimeout(() => { if (token === cmdToken) cmdLine.classList.remove('typing'); }, 900);
+  };
+  tick();
+}
+function openPanel(panel, { focus = false, quiet = false } = {}) {
+  const ex = panel.closest('[data-explorer]'), tabs = $$(':scope > .ex-tabs [role="tab"]', ex);
+  const btn = tabs.find((t) => t.getAttribute('aria-controls') === panel.id);
+  if (focus) btn.focus({ preventScroll: true });
+  if (panel.classList.contains('on')) return;
+  tabs.forEach((t, n) => { const on = t === btn; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; if (on) ex.style.setProperty('--at', n); });
+  // The window never shrinks when you switch features, so the page under it doesn't jump.
+  const box = $(':scope > .ex-body', ex);
+  box.style.minHeight = `${box.offsetHeight}px`;
+  $$(':scope > .ex-panel', box).forEach((p) => p.classList.toggle('on', p === panel));
+  const bar = $(':scope > .ex-tabs', ex);
+  if (bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: btn.offsetLeft - bar.clientWidth / 2 + btn.offsetWidth / 2, behavior: REDUCED ? 'instant' : 'smooth' });
+  if (btn.dataset.cmd) typeCommand(btn.dataset.cmd);
+  if (currentScene === ex.closest('section')) { applyScene(currentScene, true); if (!REDUCED && !quiet) universe?.burst(); }
+  if (!quiet) sfx.glitch();
+  requestScroll();
+}
+for (const ex of $$('[data-explorer]')) {
+  const tabs = $$(':scope > .ex-tabs [role="tab"]', ex);
+  ex.style.setProperty('--n', tabs.length);
+  tabs.forEach((b, i) => {
+    b.tabIndex = i === 0 ? 0 : -1;
+    const panel = $('#' + b.getAttribute('aria-controls'));
+    b.addEventListener('click', () => openPanel(panel));
+    b.addEventListener('keydown', (e) => {
+      const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault(); openPanel($('#' + tabs[(to + tabs.length) % tabs.length].getAttribute('aria-controls')), { focus: true });
+    });
+  });
+}
+
+/* ---------------- links to any feature ---------------- */
+// Every feature keeps its own address (#projects, #coach, #privacy ...), including the ones from before the page was
+// shortened: the link opens the right tab or fold, then scrolls to it.
+const MOVED = { why: 'tour', final: 'download', roadmap: 'roadmaps', history: 'undo' };
+function goTo(hash, behavior) {
+  const id = decodeURIComponent(hash.replace(/^#/, ''));
+  if (!id || id === 'top') { scrollTo({ top: 0, behavior }); return true; }
+  const el = document.getElementById(MOVED[id] || id);
+  if (!el) return false;
+  const panel = el.closest('.ex-panel');
+  if (panel) openPanel(panel, { quiet: true });
+  for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+  const to = panel ? panel.closest('[data-explorer]') : el;
+  // Measured from the layout, not the screen: blocks that are still sliding in would give the wrong place.
+  let top = 0; for (let n = to; n; n = n.offsetParent) top += n.offsetTop;
+  scrollTo({ top: top - parseFloat(getComputedStyle(to).scrollMarginTop), behavior });
+  return true;
+}
+const SMOOTH = REDUCED ? 'instant' : 'smooth';
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  if (goTo(a.getAttribute('href'), SMOOTH)) { e.preventDefault(); if (location.hash !== a.getAttribute('href')) history.pushState(null, '', a.getAttribute('href')); }
+});
+// Back, forward, or an address typed by hand: go after the browser's own jump, which can't see inside closed tabs.
+for (const ev of ['popstate', 'hashchange']) addEventListener(ev, () => requestAnimationFrame(() => goTo(location.hash, 'instant')));
+if (location.hash) {
+  const land = () => goTo(location.hash, 'instant');
+  land();
+  // fonts and pictures can still move things a little: settle once more, unless the visitor has started scrolling
+  let moved = false; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => addEventListener(ev, () => { moved = true; }, { once: true, passive: true }));
+  addEventListener('load', () => setTimeout(() => { if (!moved) land(); }, 120));
+}
+
+/* ---------------- the debugger bench ---------------- */
+// A real run of the bubble sort on the page: every line it executes is recorded with the variables, exactly the way a
+// debugger would pause on it. Step, continue to a breakpoint, or restart.
+for (const bench of $$('[data-bench]')) {
+  const START = [5, 2, 8, 1, 4], N = START.length;
+  const trace = (() => {
+    const t = []; let xs = null, i = null, j = null;
+    const at = (line, swap = false) => t.push({ line, xs: xs && [...xs], i, j, swap });
+    at(1); xs = [...START];
+    for (let a = 0; ; a++) {
+      at(2); if (a >= N - 1) break; i = a;
+      for (let b = 0; ; b++) {
+        at(3); if (b >= N - 1 - i) break; j = b;
+        at(4); if (xs[j] > xs[j + 1]) { at(5); [xs[j], xs[j + 1]] = [xs[j + 1], xs[j]]; }
+      }
+    }
+    at(6); at(0);
+    return t;
+  })();
+  const rows = $$('.bench-code li', bench), bars = $('.bench-bars', bench), body = $('tbody', bench), status = $('.bench-status', bench), out = $('[data-out]', bench);
+  const play = $('[data-b="play"]', bench), stepB = $('[data-b="step"]', bench);
+  const els = new Map(START.map((v) => { const d = document.createElement('div'); d.className = 'bar'; d.style.setProperty('--v', v / Math.max(...START)); d.innerHTML = `<i></i><b>${v}</b>`; bars.append(d); return [v, d]; }));
+  const stops = new Set([5]);
+  let k = 1, timer = 0;
+  const show = (v) => (v === null ? '–' : v);
+  function render() {
+    const s = trace[k], ended = s.line === 0;
+    rows.forEach((li, n) => { li.classList.toggle('at', n + 1 === s.line); li.classList.toggle('stop', stops.has(n + 1)); $('button', li).setAttribute('aria-pressed', stops.has(n + 1)); });
+    const looking = s.line === 4 || s.line === 5;
+    const xs = s.xs || START;
+    xs.forEach((v, n) => {
+      const d = els.get(v); d.style.setProperty('--at', n);
+      d.classList.toggle('look', looking && (n === s.j || n === s.j + 1));
+      d.classList.toggle('swap', s.line === 5 && (n === s.j || n === s.j + 1));
+      d.classList.toggle('done', ended || s.line === 6 || (s.i !== null && n > N - 1 - s.i));
+    });
+    body.innerHTML = '';
+    for (let n = Math.max(1, k - 6); n <= k; n++) {
+      const was = trace[n - 1], now = trace[n], tr = document.createElement('tr');
+      const cell = (val, changed) => { const td = document.createElement('td'); td.textContent = val; if (changed) td.className = 'ch'; tr.append(td); };
+      cell(was.line); cell(show(now.i), now.i !== was.i); cell(show(now.j), now.j !== was.j); cell(now.xs ? now.xs.join(' ') : '–', String(now.xs) !== String(was.xs));
+      body.append(tr);
+    }
+    out.textContent = ended ? `[${s.xs.join(', ')}]` : '';
+    play.textContent = timer ? 'Pause' : 'Continue'; stepB.disabled = play.disabled = ended;
+    const { j } = s;
+    status.textContent = ended ? `Finished: ${trace.length - 1} lines ran.` : timer ? 'Running…'
+      : s.line === 4 ? `Paused on line 4: is ${s.xs[j]} bigger than ${s.xs[j + 1]}?`
+        : s.line === 5 ? `Paused on line 5: swapping ${s.xs[j]} and ${s.xs[j + 1]}.` : `Paused on line ${s.line}. Click a line number to set a breakpoint.`;
+  }
+  const halt = () => { clearTimeout(timer); timer = 0; };
+  const advance = () => { if (k < trace.length - 1) k++; };
+  const run = () => { advance(); if (trace[k].line === 0 || stops.has(trace[k].line)) { halt(); if (trace[k].line === 0) sfx.success(); } else timer = setTimeout(run, REDUCED ? 0 : 170); render(); };
+  stepB.addEventListener('click', () => { halt(); advance(); render(); });
+  play.addEventListener('click', () => { if (timer) { halt(); render(); } else { timer = 1; run(); } });
+  $('[data-b="reset"]', bench).addEventListener('click', () => { halt(); k = 1; render(); });
+  rows.forEach((li, n) => $('button', li).addEventListener('click', () => { if (stops.has(n + 1)) stops.delete(n + 1); else stops.add(n + 1); render(); }));
+  render();
 }

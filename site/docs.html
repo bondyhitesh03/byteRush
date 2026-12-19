@@ -21,6 +21,8 @@
   .docs .feat-tag { font-size: .8em; opacity: .8; }
   .docs table { border-collapse: collapse; width: 100%; max-width: 980px; }
   .docs td, .docs th { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  .docs .log { max-width: 980px; }
+  .docs section[id] { scroll-margin-top: 0; }
   .docs code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .92em; }
 </style>
 </head>
@@ -28,10 +30,10 @@
 <a class="skip" href="#main">Skip to the docs</a>
 <div class="vignette" aria-hidden="true"></div>
 
-<header class="nav" id="nav">
-  <a class="nav-brand" href="index.html" aria-label="ByteRush home"><img src="logo-mark.png" alt="" width="28" height="28"><span>ByteRush</span></a>
+<header class="nav solid" id="nav">
+  <a class="nav-brand" href="index.html" aria-label="ByteRush home"><img src="logo-mark-256.png" alt="" width="28" height="28"><span>ByteRush</span></a>
   <nav aria-label="Main">
-    <a href="index.html#playground">Features</a>
+    <a href="index.html#code">Features</a>
     <a href="#requirements">Requirements</a>
     <a href="#troubleshooting">Troubleshooting</a>
     <a href="#safety">Safety</a>
@@ -47,7 +49,7 @@
       <h2>ByteRush docs</h2>
       <p class="lede">Everything you need to install ByteRush, know what it needs, keep your work safe, and fix things when they go wrong.</p>
       <div class="toc mono">
-        <a href="#next">New in 1.1</a><a href="#offline">What needs what</a><a href="#requirements">Requirements</a><a href="#safety">How code is run</a><a href="#data">Your data and backups</a><a href="#troubleshooting">Troubleshooting</a><a href="#history">Version history</a><a href="#report">Report a bug</a>
+        <a href="#next">New in 1.1</a><a href="#offline">What needs what</a><a href="#requirements">Requirements</a><a href="#safety">How code is run</a><a href="#data">Your data and backups</a><a href="#troubleshooting">Troubleshooting</a><a href="#faq">More questions</a><a href="#history">Version history</a><a href="#report">Report a bug</a>
       </div>
     </div>
   </section>
@@ -176,12 +178,37 @@
     </div>
   </section>
 
+  <section class="chapter" id="faq">
+    <div class="ch-head">
+      <p class="prompt mono">$ byterush --help</p>
+      <h2>More questions</h2>
+      <p class="lede">The short answers are on the <a href="index.html#faq">home page</a>. These go a little further.</p>
+    </div>
+    <div class="faq">
+      <details><summary>Which programming languages are supported?</summary><p>Java, Python, C, C++, JavaScript, and HTML with CSS and JavaScript (with a live preview).</p></details>
+      <details><summary>Does it support Windows and macOS?</summary><p>Yes: Windows 10 and 11 (64-bit), and macOS 12 Monterey or later on both Apple Silicon and Intel Macs.</p></details>
+      <details><summary>Does ByteRush autocomplete my code?</summary><p>Yes. Smart suggestions offer snippets such as <code>sout</code> and <code>fori</code>, and list a library's functions after a dot, in Java, Python, C, C++ and JavaScript. They're built into the app, so they work offline. Switch them off in the Playground or in Settings if you want to practise from memory.</p></details>
+      <details><summary>Can I debug my code step by step?</summary><p>Yes, from version 1.1. Open the <b>Debug</b> tab next to Output, click beside a line number to set a breakpoint and press Debug. It works offline for Python, JavaScript and Java; C and C++ use lldb (Apple's Command Line Tools) or gdb 14 or newer.</p></details>
+      <details><summary>Can I work on projects with several files, and use Git?</summary><p>Yes, from version 1.1. Click the 📁 rail on the left of the editor to open or create a project. Projects are real folders on your computer, with a Git panel and a sandboxed terminal. Push and pull use your own GitHub sign-in.</p></details>
+      <details><summary>How do I back up my work?</summary><p>From version 1.1, Settings → Backup &amp; restore downloads one file with everything except your API key, and ByteRush also keeps a week of automatic daily backups in <code>ByteRush-Data/backups</code>.</p></details>
+      <details><summary>How often is it updated?</summary><p>There's no fixed schedule. From version 1.0.3 the app checks GitHub when it starts and shows a banner when a new version is out (you can turn this off in Settings). It doesn't install anything by itself: download the new version from this page and install it over the old one. Your work in <code>ByteRush-Data</code> is kept.</p></details>
+      <details><summary>How do I uninstall it?</summary><p>On a Mac, drag ByteRush from Applications to the Trash. On Windows, open Settings → Apps → Installed apps, find ByteRush and choose Uninstall. Your saved work stays in the <code>ByteRush-Data</code> folder in your home folder, and XP and streaks stay in the app's storage (<code>~/Library/Application Support/ByteRush</code> on a Mac, <code>%APPDATA%\ByteRush</code> on Windows). Delete those too if you want to remove everything.</p></details>
+    </div>
+  </section>
+
   <section class="chapter" id="history">
     <div class="ch-head">
       <p class="prompt mono">$ git tag</p>
       <h2>Version history</h2>
       <p class="lede">Every release, with its downloads and notes, is on <a href="https://github.com/bondyhitesh03/byteRush/releases" target="_blank" rel="noopener">GitHub Releases</a>. The <a href="index.html#download">download section</a> shows the latest one, and from version 1.0.3 the app tells you when a new version is out.</p>
     </div>
+    <ol class="log">
+          <li><b>1.1.0</b><span>Projects with several files (explorer, tabs, project run, ZIP, Git and a sandboxed terminal), a real debugger for Python, JavaScript, Java, C and C++ with dry-run tables, AI that reviews, explains, fixes and writes tests (always as a diff you approve), a smarter Error Coach, an algorithm visualiser and roadmaps, daily challenges, mock interviews, revision reminders, analytics, code history, backups, a Stop button, and fixes: C and C++ compile again on busy Macs, the Java playground keeps its code.</span></li>
+          <li><b>1.0.3</b><span>Smart suggestions (with an on/off switch), a code formatter, translating code between languages, question packs, practising notebook questions in the Playground, linking notes, five calm themes, a focus timer, a keyboard shortcuts panel and an update check.</span></li>
+          <li><b>1.0.2</b><span>AI requests no longer stall when Google's main model is overloaded: a request that hangs is skipped after 45 seconds and ByteRush tries newer backup models. Removed backup models Google no longer offers to new users.</span></li>
+          <li><b>1.0.1</b><span>The code editor is now built into the app, so it works fully offline. Before, it loaded from the internet.</span></li>
+          <li><b>1.0.0</b><span>First desktop release for macOS (Apple Silicon and Intel) and Windows, in its own window, with Java built in.</span></li>
+    </ol>
   </section>
 
   <section class="chapter" id="report">
