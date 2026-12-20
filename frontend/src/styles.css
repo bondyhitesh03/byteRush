@@ -1231,10 +1231,10 @@ nav .tab { flex: none; }
 .ix-maptools { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 2; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; pointer-events: none; }
 .ix-maptools button { pointer-events: auto; min-height: 0; padding: 5px 10px; font-size: 12px; border-radius: 9px; background: color-mix(in srgb, var(--surface) 85%, transparent); backdrop-filter: blur(8px); }
 .ix-maptools button.on { border-color: var(--accent); color: var(--accent); } .ix-sep { width: 1px; height: 18px; background: var(--line); }
-.ix-legend { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted); padding: 5px 10px; border-radius: 9px; background: color-mix(in srgb, var(--surface) 80%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--line); pointer-events: none; }
+.ix-legend { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted); padding: 5px 10px; border-radius: 9px; background: color-mix(in srgb, var(--surface) 80%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--line); pointer-events: none; }
 .ix-legend span { display: inline-flex; align-items: center; gap: 5px; } .ix-legend i { width: 18px; height: 0; border-top: 2px solid; display: inline-block; }
 .l-dep { color: var(--accent); } .l-user { color: var(--ix-teal); } .l-call { color: #f5c542; } .l-inf { color: var(--muted); border-top-style: dashed !important; }
-.ix-zoom { position: absolute; right: 12px; bottom: 12px; pointer-events: none; }
+.ix-legend .ix-zoom { margin-left: auto; opacity: .8; }
 .ix-empty-map { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .ix-showfn { position: absolute; right: 12px; top: 52px; z-index: 2; min-height: 0; padding: 6px 12px; font-size: 12px; border-color: var(--accent); }
 .ix-box rect { fill: color-mix(in srgb, var(--surface) 55%, transparent); stroke: color-mix(in srgb, var(--accent) 30%, var(--line)); stroke-dasharray: 5 5; }

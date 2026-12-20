@@ -75,7 +75,8 @@ export function impactOf(m: IntelModel, ix: IntelIndex, target: { file: string }
       const item = { file: c.file, line: c.line, label: symbolLabel(ix, c.from), reason: `${c.kind === 'creates' ? 'creates' : 'calls'} it at line ${c.line}` };
       if (c.confidence === 'confirmed') confirmed.set(key, item); else possible.set(key, { ...item, reason: `${item.reason} (inferred)` });
     }
-    if (hit) for (const [p, line] of m.refIndex[hit.sym.name] ?? []) {
+    const named = hit && Object.prototype.hasOwnProperty.call(m.refIndex, hit.sym.name) ? m.refIndex[hit.sym.name] : []; // not Object's own "constructor"
+    if (hit) for (const [p, line] of named) {
       if (p === origin && line >= hit.sym.line && line <= (hit.sym.endLine ?? hit.sym.line)) continue;
       const key = `${p}:${line}`;
       if (confirmed.has(key) || possible.has(key)) continue;

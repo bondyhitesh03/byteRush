@@ -62,6 +62,22 @@ test('JavaScript: imports, call graph, cycles, missing modules, unused code, inc
   assert.ok(!m4.files.some((f) => f.path.startsWith('ui/')));
 });
 
+test('Names that every object already has (constructor, toString) are ordinary names', { skip: !hasClang && 'clang missing' }, async () => {
+  const js = [
+    { path: 'main.js', content: "import { Cart, toString } from './cart.js';\nconst c = new Cart();\nc.add(2);\nconsole.log(toString(c));\n" },
+    { path: 'cart.js', content: 'export class Cart {\n  constructor() { this.items = []; }\n  add(n) { this.items.push(n); }\n}\nexport function toString(c) { return String(c.items); }\nfunction valueOf() { return 1; }\nfunction hasOwnProperty() { return 2; }\n' },
+  ];
+  assert.equal((await srv.call('POST', '/api/projects', { name: 'Names JS', main: 'main.js', files: js }, { 'x-language': 'js' })).status, 'ok');
+  const m = await analyse('Names JS', 'js');
+  assert.ok(m.files.find((f) => f.path === 'cart.js').symbols.some((s) => s.name === 'constructor'));
+  assert.ok(m.calls.some((c) => c.from === 'file:main.js' && c.to === sym(m, 'cart.js', 'toString').id), 'an imported function called toString resolves');
+  assert.ok(m.issues.some((x) => x.rule === 'unused-function' && x.message.includes('valueOf')));
+  const cpp = [{ path: 'main.cpp', content: 'int toString(int x) { return x + 1; }\nint constructor(int x) { return x * 2; }\nint main() { return toString(constructor(1)); }\n' }];
+  assert.equal((await srv.call('POST', '/api/projects', { name: 'Names CPP', main: 'main.cpp', files: cpp }, { 'x-language': 'cpp' })).status, 'ok');
+  const c = await analyse('Names CPP', 'cpp');
+  assert.ok(!c.issues.some((x) => x.rule === 'security'), 'a function called toString is not a security risk');
+});
+
 test('Python: symtable facts, relative imports, recursion, security, duplicates', { skip: !hasPy && 'python3 missing' }, async () => {
   const H = { 'x-language': 'python' };
   const body = '    total = 0\n    for x in xs:\n        total += x\n    print(total)\n    return total\n';

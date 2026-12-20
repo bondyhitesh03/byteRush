@@ -64,7 +64,9 @@ cd frontend && npm install && npm run dev     # :5173
 - **■ Stop** for every run and a time limit in Settings. **🕘 Code history**: automatic and named checkpoints, diff and restore.
 - **✨ AI tab** (your Gemini key): Ask ByteRush, line-anchored review, test-case generator, complexity; optional inline completion.
   Changes are always shown as a diff before they are applied.
-- **🎓 Learn**: algorithm visualiser (sorts, searches, stack, queue, linked list, BST, BFS/DFS, recursion, N-Queens) and roadmaps.
+- **🧠 Project Intelligence** (desktop/local mode, offline): a map of the whole project from each language's own parser, problems with reasons and fixes,
+  search, and change impact for any file or function. *Explain* is optional and uses your Gemini key.
+- **🎓 Learn**: 15 algorithm lessons that pause to ask what happens next (sorts, searches, stack, queue, linked list, BST, BFS/DFS, recursion, N-Queens), and roadmaps.
 - **Progress → Daily & interviews / Analytics**: daily challenge, timed mock interviews, spaced-repetition revision for Notebook
   questions (🔁 Revise), weak topics from your own results, weekly and monthly numbers. 33 built-in problems whose tests come from
   reference solutions (`frontend/scripts/challenges/build.py`).
