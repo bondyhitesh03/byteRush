@@ -49,16 +49,43 @@
       <h2>ByteRush docs</h2>
       <p class="lede">Everything you need to install ByteRush, know what it needs, keep your work safe, and fix things when they go wrong.</p>
       <div class="toc mono">
-        <a href="#next">New in 1.1</a><a href="#offline">What needs what</a><a href="#requirements">Requirements</a><a href="#safety">How code is run</a><a href="#data">Your data and backups</a><a href="#troubleshooting">Troubleshooting</a><a href="#faq">More questions</a><a href="#history">Version history</a><a href="#report">Report a bug</a>
+        <a href="#next">New in 1.2</a><a href="#v11">New in 1.1</a><a href="#offline">What needs what</a><a href="#requirements">Requirements</a><a href="#safety">How code is run</a><a href="#data">Your data and backups</a><a href="#troubleshooting">Troubleshooting</a><a href="#faq">More questions</a><a href="#history">Version history</a><a href="#report">Report a bug</a>
       </div>
     </div>
   </section>
 
   <section class="chapter" id="next">
     <div class="ch-head">
+      <p class="prompt mono">$ byterush --whats-new 1.2</p>
+      <h2>New in version 1.2</h2>
+      <p class="lede">What arrived in version 1.2, in short. The <a href="index.html#new">home page</a> shows it recorded from the real app.</p>
+    </div>
+    <div class="priv">
+      <div class="priv-col">
+        <h3><span class="dot dot-local"></span>Understand a project</h3>
+        <dl>
+          <div><dt>Project Intelligence</dt><dd>Open a project and press 🧠 Project Intelligence for a map of every file and how they connect, what each function calls, and search across it all. It uses each language's own parser (Python's ast, acorn, javac and clang), runs on your computer, and reads your code without running it.</dd></div>
+          <div><dt>Problems, with reasons</dt><dd>Missing files, circular imports, unused code, duplicates, compiler errors and risky calls, each with why it matters, how to fix it and how sure the analysis is.</dd></div>
+          <div><dt>Change impact</dt><dd>For any file or function: what depends on it, what might be affected, and which tests to run.</dd></div>
+          <div><dt>Explain <span class="feat-tag">(your Gemini key)</span></dt><dd>Plain-language answers built only from the analysis. The window says what will be sent before you press anything.</dd></div>
+        </dl>
+      </div>
+      <div class="priv-col">
+        <h3><span class="dot dot-online"></span>Learn and save your work</h3>
+        <dl>
+          <div><dt>Algorithm lessons</dt><dd>The visualiser is now 15 lessons. Each one pauses to ask what happens next; right answers build a combo and earn up to three stars, with a goal of three lessons a day. Prefer to just watch? Switch to Watch. Offline.</dd></div>
+          <div><dt>Git, step by step</dt><dd>The Git panel walks through Review, Save and Upload in plain words, with a guide that explains commits, push and pull. It is still normal Git underneath.</dd></div>
+          <div><dt>Project tools</dt><dd>Every button in the project sidebar now has a label and a group.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="v11">
+    <div class="ch-head">
       <p class="prompt mono">$ byterush --whats-new 1.1</p>
       <h2>New in version 1.1</h2>
-      <p class="lede">What arrived in version 1.1, in short. The <a href="index.html#new">home page</a> shows each one recorded from the real app.</p>
+      <p class="lede">What arrived in version 1.1, in short.</p>
     </div>
     <div class="priv">
       <div class="priv-col">
@@ -94,9 +121,9 @@
       <p class="lede">ByteRush runs on your computer. Most of it works with no internet.</p>
     </div>
     <table>
-      <tr><th>Works offline</th><td>Running code in every language, Stop, projects, the debugger and dry-run tables, code history, backups, the Notebook, Notes, question packs, revision, built-in problems, the daily challenge, mock interview tests, the visualiser, roadmaps, progress (XP, streaks, achievements, skill tree, analytics), the Error Coach's error type and line, the formatter, smart suggestions, themes, the focus timer, the terminal and Git commits.</td></tr>
+      <tr><th>Works offline</th><td>Running code in every language, Stop, projects, Project Intelligence (the map, problems and change impact), the debugger and dry-run tables, code history, backups, the Notebook, Notes, question packs, revision, built-in problems, the daily challenge, mock interview tests, the algorithm lessons, roadmaps, progress (XP, streaks, achievements, skill tree, analytics), the Error Coach's error type and line, the formatter, smart suggestions, themes, the focus timer, the terminal and Git commits.</td></tr>
       <tr><th>Needs internet</th><td>Git push and pull; the update check; downloading ByteRush.</td></tr>
-      <tr><th>Needs your Gemini key (and internet)</th><td>Solutions, similar questions, the photo scanner, translation, Analyze and Visualize, Error Coach explanations and fixes, Ask ByteRush, AI review, the test generator, complexity estimates, inline completion and interview feedback.</td></tr>
+      <tr><th>Needs your Gemini key (and internet)</th><td>Solutions, similar questions, the photo scanner, translation, Analyze and Visualize, Error Coach explanations and fixes, Ask ByteRush, AI review, the test generator, complexity estimates, inline completion, interview feedback and Project Intelligence explanations.</td></tr>
     </table>
   </section>
 
@@ -203,6 +230,7 @@
       <p class="lede">Every release, with its downloads and notes, is on <a href="https://github.com/bondyhitesh03/byteRush/releases" target="_blank" rel="noopener">GitHub Releases</a>. The <a href="index.html#download">download section</a> shows the latest one, and from version 1.0.3 the app tells you when a new version is out.</p>
     </div>
     <ol class="log">
+          <li><b>1.2.0</b><span>Project Intelligence: a map of your whole project, problems with reasons, change impact and optional AI explanations, for Python, JavaScript, Java, C and C++. The algorithm visualiser becomes 15 lessons that ask you to predict the next step. A Git panel that goes step by step in plain words, and labelled project tools.</span></li>
           <li><b>1.1.0</b><span>Projects with several files (explorer, tabs, project run, ZIP, Git and a sandboxed terminal), a real debugger for Python, JavaScript, Java, C and C++ with dry-run tables, AI that reviews, explains, fixes and writes tests (always as a diff you approve), a smarter Error Coach, an algorithm visualiser and roadmaps, daily challenges, mock interviews, revision reminders, analytics, code history, backups, a Stop button, and fixes: C and C++ compile again on busy Macs, the Java playground keeps its code.</span></li>
           <li><b>1.0.3</b><span>Smart suggestions (with an on/off switch), a code formatter, translating code between languages, question packs, practising notebook questions in the Playground, linking notes, five calm themes, a focus timer, a keyboard shortcuts panel and an update check.</span></li>
           <li><b>1.0.2</b><span>AI requests no longer stall when Google's main model is overloaded: a request that hangs is skipped after 45 seconds and ByteRush tries newer backup models. Removed backup models Google no longer offers to new users.</span></li>
