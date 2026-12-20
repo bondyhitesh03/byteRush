@@ -65,7 +65,7 @@
     </div>
     <div class="hud hud-tr" aria-hidden="true"><span id="hud-pointer">x 0.00  y 0.00</span><span id="hud-particles"></span></div>
     <div class="hero-inner">
-      <a class="hero-pill mono" href="#new" data-reveal><span class="new-tag">new</span>1.1: projects, a real debugger, AI that shows its work<i aria-hidden="true">→</i></a>
+      <a class="hero-pill mono" href="#new" data-reveal><span class="new-tag">new</span>1.2: a map of your whole project, and lessons you play<i aria-hidden="true">→</i></a>
       <h1 class="hero-title" data-split aria-label="Learn. Code. Debug. Level Up.">
         <span class="line">Learn. Code.</span>
         <span class="line">Debug. Level Up.</span>
@@ -76,7 +76,7 @@
           <a class="btn" data-magnetic data-dl="primary" href="#download"><span data-dl-label>Download ByteRush</span></a>
           <a class="link-quiet" href="#code">Explore features</a>
         </div>
-        <p class="hero-meta mono" data-reveal><span id="hero-meta">Version 1.1.0, free for Mac and Windows</span><span class="hero-key">AI features use your own free Gemini key. <a href="#key">How that works</a></span></p>
+        <p class="hero-meta mono" data-reveal><span id="hero-meta">Version 1.2.0, free for Mac and Windows</span><span class="hero-key">AI features use your own free Gemini key. <a href="#key">How that works</a></span></p>
       </div>
     </div>
   </section>
@@ -106,16 +106,12 @@
       </div>
     </div>
     <div class="new-strip" id="new">
-      <p class="mono"><span class="new-tag">new in 1.1</span></p>
+      <p class="mono"><span class="new-tag">new in 1.2</span></p>
       <ul>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#debugger">Debugger</a></li>
-        <li><a href="#assist">AI with diffs</a></li>
-        <li><a href="#coach">Smarter Error Coach</a></li>
-        <li><a href="#visualiser">Algorithm visualiser</a></li>
-        <li><a href="#daily">Daily challenge</a></li>
-        <li><a href="#undo">Code history</a></li>
-        <li><a href="#dryrun">Dry-run tables</a></li>
+        <li><a href="#intelligence">Project Intelligence</a></li>
+        <li><a href="#visualiser">Algorithm lessons</a></li>
+        <li><a href="#git">Step-by-step Git</a></li>
+        <li><a href="#projects">Clearer project tools</a></li>
       </ul>
     </div>
   </section>
@@ -131,6 +127,7 @@
       <div class="ex-tabs" role="tablist" aria-label="Coding features">
         <button role="tab" id="t-playground" aria-controls="playground" aria-selected="true"><b>run()</b><span>Playground</span></button>
         <button role="tab" id="t-projects" aria-controls="projects" aria-selected="false"><b>files()</b><span>Projects</span></button>
+        <button role="tab" id="t-intelligence" aria-controls="intelligence" aria-selected="false"><b>map()</b><span>Project Intelligence</span></button>
         <button role="tab" id="t-suggest" aria-controls="suggest" aria-selected="false"><b>suggest()</b><span>Smart suggestions</span></button>
         <button role="tab" id="t-coach" aria-controls="coach" aria-selected="false"><b>debug()</b><span>Error Coach</span></button>
         <button role="tab" id="t-format" aria-controls="format" aria-selected="false"><b>format()</b><span>Formatter</span></button>
@@ -173,6 +170,25 @@
               <li>Real folders on your computer</li>
               <li><a href="#git">Git and a sandboxed terminal</a> built in</li>
               <li>Search across files, rename, move, delete</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ex-panel" id="intelligence" role="tabpanel" aria-labelledby="t-intelligence" data-shape="globe">
+          <figure class="frame frame-video ex-media">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">ByteRush · Project Intelligence</span></div>
+            <video class="feature-video" src="media/intel.mp4" data-poster="media/intel-poster-1200.webp" muted loop playsinline preload="none" aria-label="Recording: analysing a small Python shop project. A map shows six files and the links between them, the problem list explains a missing module, and Change impact for pricing.py lists the three files that depend on it and the test to run."></video>
+            <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
+          </figure>
+          <div class="ex-info">
+            <div>
+              <h3>See your whole project at once</h3>
+              <p>ByteRush reads every file and draws how they connect: what uses what, what each function calls, and where problems hide. It works offline in Python, JavaScript, Java, C and C++, and never runs your code to do it.</p>
+            </div>
+            <ul class="mini">
+              <li><b>Problems</b> with the reason and the fix <button type="button" class="view mono" data-image="media/intel-problems.webp" data-alt="The problem list: a missing module in report.py with why it matters and how to fix it, then a circular dependency and unused code">view</button></li>
+              <li><b>Change impact</b>: what to check before you edit <button type="button" class="view mono" data-image="media/intel-impact.webp" data-alt="Change impact for pricing.py: three confirmed dependents, no indirect ones, and one test to run">view</button></li>
+              <li><b>Explain</b> it in plain words, with your Gemini key <button type="button" class="view mono" data-image="media/intel-explain.webp" data-alt="The Explain window answering How does the application start? for the demo project, naming main.py and the functions it calls">view</button></li>
             </ul>
           </div>
         </div>
@@ -396,7 +412,7 @@
           <h3>Works without a key</h3>
           <ul class="ticks">
             <li>Running code in all six languages, and projects</li>
-            <li>The debugger, dry-run tables and the visualiser</li>
+            <li>Project Intelligence, the debugger and algorithm lessons</li>
             <li>Compile errors on the exact line, and crash output</li>
             <li>Daily challenges, mock interviews and their tests</li>
             <li>Notebook, notes, code history and backups</li>
@@ -446,7 +462,7 @@
     <ul class="new-grid">
       <li id="debugger"><button type="button" class="new-card" data-video="media/debugger.mp4" data-alt="Recording: a Python program paused at a breakpoint on line 4. The variables xs, s and x are shown, the list xs is expanded, two steps over update s and x, then Continue runs to the next stop."><span class="new-thumb"><img width="640" height="400" src="media/debugger-poster-640.webp" style="--z:1.7;--o:100% 45%" alt="" loading="lazy" decoding="async"><i class="new-play" aria-hidden="true">▶</i></span><b>A real debugger</b><span>Breakpoints, step over, into and out, variables and the call stack in Python, JavaScript, Java, C and C++. It uses each language’s own debugger.</span></button></li>
       <li id="dryrun"><button type="button" class="new-card" data-image="media/dryrun.webp" data-alt="A dry-run table for a recursive factorial in Python: each row shows the line, the code indented by call depth, the variables n and x, and the output fact 4 = 24"><span class="new-thumb"><img width="640" height="400" src="media/dryrun-640.webp" style="--z:1.9;--o:100% 72%" alt="" loading="lazy" decoding="async"></span><b>Dry-run tables</b><span>One click records every line your program runs: each variable, call depth and what was printed. Made for loops and recursion.</span></button></li>
-      <li id="visualiser"><button type="button" class="new-card" data-video="media/visualiser.mp4" data-alt="Recording: the algorithm visualiser playing quick sort on 38, 27, 43, 3, 9, 82, 10. Bars are compared and swapped around a pivot while the matching line of Python code is highlighted."><span class="new-thumb"><img width="640" height="400" src="media/visualiser-poster-640.webp" style="--z:1.6;--o:18% 42%" alt="" loading="lazy" decoding="async"><i class="new-play" aria-hidden="true">▶</i></span><b>Algorithm visualiser</b><span>Sorting, searching, stacks, queues, trees, BFS, DFS and backtracking on your own numbers, with the real code beside them.</span></button></li>
+      <li id="visualiser"><button type="button" class="new-card" data-video="media/lesson.mp4" data-alt="Recording: a bubble sort lesson on 5, 2, 8, 1, 4. The bars pause and ask what happens to each pair; every answer is right, the combo grows to 7, and the lesson ends with three stars."><span class="new-thumb"><img width="640" height="400" src="media/lesson-poster-640.webp" style="--z:1.5;--o:18% 52%" alt="" loading="lazy" decoding="async"><i class="new-play" aria-hidden="true">▶</i></span><b>Algorithm lessons</b><span>Fifteen algorithms that stop and ask what happens next. Predict right to build a combo and earn three stars, on your own numbers, with the real code beside them.</span></button></li>
       <li id="roadmaps"><button type="button" class="new-card" data-image="media/roadmap.webp" data-alt="The data structures and algorithms roadmap: numbered steps such as Big-O, searching and sorting, each with a practice problem or a visualise button"><span class="new-thumb"><img width="640" height="400" src="media/roadmap-640.webp" style="--z:1.35;--o:30% 30%" alt="" loading="lazy" decoding="async"></span><b>Learning roadmaps</b><span>Paths for five languages, data structures and algorithms, and the web. Tick off a step, practise it, or open it in the visualiser.</span></button></li>
     </ul>
   </section>
@@ -565,8 +581,8 @@
         <button class="vid-toggle mono" type="button" aria-label="Pause video">pause</button>
         <figcaption><b>Seven calm themes.</b> Dark, Light, Slate, Nord, Sage, Paper and Mist, editor included.</figcaption>
       </figure>
-      <figure class="shot b-git" id="git" data-zoom><img width="2400" height="1500" decoding="async" src="media/git.webp" srcset="media/git-640.webp 640w, media/git-1200.webp 1200w, media/git.webp 2400w" sizes="(max-width: 900px) 92vw, 480px" alt="The Git panel under a Python project: branch main, three new files ready to commit, and the diff of main.py" loading="lazy">
-        <figcaption><b>Git, built in.</b> Commit, branch, diff, push and pull with your own GitHub sign-in.</figcaption></figure>
+      <figure class="shot b-git" id="git" data-zoom><img width="2400" height="1500" decoding="async" src="media/git.webp" srcset="media/git-640.webp 640w, media/git-1200.webp 1200w, media/git.webp 2400w" sizes="(max-width: 900px) 92vw, 480px" alt="The Git panel under a Python project, on step 1 of 3, Review what changed: text_tools.py is marked Edited, with a note that the change could affect one other file" loading="lazy">
+        <figcaption><b>Git, one step at a time.</b> Review, save a snapshot, upload. Plain words first, real Git underneath, with your own GitHub sign-in.</figcaption></figure>
       <figure class="shot b-backup" id="backup" data-zoom><img width="2400" height="1500" decoding="async" src="media/backup.webp" srcset="media/backup-640.webp 640w, media/backup-1200.webp 1200w, media/backup.webp 2400w" sizes="(max-width: 900px) 92vw, 480px" alt="Settings, Backup and restore: download one backup file, restore from a file, and a list of automatic daily backups" loading="lazy">
         <figcaption><b>Backup and restore.</b> One file with everything (never your key), plus a week of daily backups.</figcaption></figure>
     </div>
@@ -592,7 +608,7 @@
         <div class="priv-col">
           <h3><span class="dot dot-online"></span>Goes online</h3>
           <dl>
-            <div><dt>AI requests, when you make them</dt><dd>The question text or photo, and the code and error message you ask about, go straight from your computer to Google's Gemini API with your key. For Practice scores, your code. Google handles it under the <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API terms</a>. ByteRush doesn't save photos.</dd></div>
+            <div><dt>AI requests, when you make them</dt><dd>The question text or photo, and the code and error message you ask about, go straight from your computer to Google's Gemini API with your key. For Practice scores, your code. For Project Intelligence’s Explain button, the file, function and import names it found, plus one file’s text when you ask about that file. Google handles it under the <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API terms</a>. ByteRush doesn't save photos.</dd></div>
             <div><dt>Update check</dt><dd>When the app starts, it asks GitHub for the latest version number. Nothing about you is sent, and you can turn it off in Settings.</dd></div>
             <div><dt>Git push and pull</dt><dd>Only when you press them, straight to the repository you chose, with your own git sign-in.</dd></div>
             <div><dt>Nothing else</dt><dd>No account, no sign-up and no analytics in the app.</dd></div>
@@ -632,7 +648,7 @@
     <div class="ch-head">
       <p class="prompt mono" data-type>$ byterush install</p>
       <h2 data-split>Your next program is one download away.</h2>
-      <p class="lede" data-reveal id="dl-ver">Version 1.1.0. Free.</p>
+      <p class="lede" data-reveal id="dl-ver">Version 1.2.0. Free.</p>
       <p class="dl-main" data-reveal><a class="btn btn-big" data-magnetic data-dl="primary" href="#platforms"><span data-dl-label>Download ByteRush</span></a></p>
     </div>
     <div class="platforms" id="platforms">
@@ -689,7 +705,7 @@
       <div class="faq" id="faq">
         <h3>Questions, answered</h3>
         <details><summary>Is ByteRush free?</summary><p>Yes. The app is free to download and use, with no account. The AI features use your own free Gemini key from Google, which has daily limits on Google's free tier.</p></details>
-        <details><summary>Does it work offline?</summary><p>Yes: running code, projects, the debugger, the visualiser, practice, the notebook, backups and your progress all work offline. Java is built in. Python, C and C++ use the tools installed on your computer. Only the AI features need internet.</p></details>
+        <details><summary>Does it work offline?</summary><p>Yes: running code, projects and their map, the debugger, the algorithm lessons, practice, the notebook, backups and your progress all work offline. Java is built in. Python, C and C++ use the tools installed on your computer. Only the AI features need internet.</p></details>
         <details><summary>Why do I need a Gemini API key?</summary><p>Only for the AI features. They are answered by Google's Gemini, and ByteRush doesn't run an AI server of its own, so each person uses their own free key. <a href="#key">How to get one</a>.</p></details>
         <details><summary>Where is my code stored, and is it uploaded?</summary><p>It's stored in the <code>ByteRush-Data</code> folder in your home folder, and programs run on your computer. When you use an AI feature, the question, the code and the error you ask about are sent to Google's Gemini API with your key. <a href="#privacy">What's sent, and when</a>.</p></details>
         <details><summary>How do I update or uninstall it?</summary><p>Download the new version from this page and install it over the old one; your work is kept. To uninstall, drag ByteRush to the Trash on a Mac, or use Settings → Apps on Windows. <a href="docs.html#faq">Removing your saved work too</a>.</p></details>

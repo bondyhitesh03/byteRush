@@ -27,6 +27,12 @@ test('change impact separates confirmed dependents, possible ones and tests', ()
   assert.equal(s.confirmed[0].line, 4);
 });
 
+test('change impact of a class constructor does not trip over built-in names', () => {
+  const m: IntelModel = { ...model, files: [file('cart.js', [{ name: 'constructor', kind: 'method', line: 2, endLine: 3 }])], edges: [], calls: [], refIndex: {} };
+  const r = impactOf(m, indexModel(m), { symbol: 'cart.js#constructor#2' });
+  assert.equal(r.confirmed.length + r.possible.length, 0);
+});
+
 test('search, enclosing function and map layout use the real model', () => {
   assert.equal(searchModel(model, 'chec', 'functions')[0].symbol, 'auth.js#check#2');
   assert.equal(searchModel(model, 'login', 'files')[0].file, 'login.js');

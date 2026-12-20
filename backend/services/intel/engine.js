@@ -84,9 +84,12 @@ async function runPython(root, rels) {
 let javaIntelDir = null;
 async function javaIntel() {
   if (!javaIntelDir) javaIntelDir = (async () => {
-    const out = path.join(os.tmpdir(), 'byterush-javaintel-v2');
-    const cls = path.join(out, 'JavaIntel.class'); const src = path.join(HERE, 'JavaIntel.java');
-    try { if ((await fs.stat(cls)).mtimeMs >= (await fs.stat(src)).mtimeMs) return out; } catch { /* build it */ }
+    const src = path.join(HERE, 'JavaIntel.java');
+    // One folder per analyser source and Java version: a class built by a newer Java does not load in an older one.
+    const [java, javac] = await Promise.all(['java', 'javac'].map((c) => sandboxedExec(c, ['-version'], { cwd: os.tmpdir(), timeoutMs: 20_000, stdin: '' })));
+    const key = createHash('sha256').update(await fs.readFile(src)).update(`${java.stdout}${java.stderr}${javac.stdout}${javac.stderr}`).digest('hex').slice(0, 16);
+    const out = path.join(os.tmpdir(), `byterush-javaintel-${key}`);
+    try { if ((await fs.stat(path.join(out, 'JavaIntel.class'))).size) return out; } catch { /* build it */ }
     await fs.mkdir(out, { recursive: true });
     const r = await sandboxedExec('javac', ['-J-Xmx256m', '-nowarn', '-d', out, src], { cwd: out, timeoutMs: 90_000, stdin: '' });
     if (r.spawnError) throw new Error('Java (javac) is not installed, so Java files could not be analysed.');
@@ -239,7 +242,7 @@ function buildCalls(files, byPath) {
   for (const f of files) {
     const imports = new Map(); // local name -> { file, name }
     for (const imp of f.imports) {
-      if (imp.resolved) for (const b of imp.bound ?? []) imports.set(b, { file: imp.resolved, name: imp.aliases?.[b] ?? b, module: !imp.names?.length || imp.names.includes('default') || imp.names.includes('*') });
+      if (imp.resolved) for (const b of imp.bound ?? []) imports.set(b, { file: imp.resolved, name: (imp.aliases && Object.hasOwn(imp.aliases, b) ? imp.aliases[b] : null) ?? b, module: !imp.names?.length || imp.names.includes('default') || imp.names.includes('*') });
       // Python: from pkg import submodule -> the name stands for that module file
       for (const [n, file] of Object.entries(imp.sub ?? {})) { const local = Object.entries(imp.aliases ?? {}).find(([, v]) => v === n)?.[0] ?? n; imports.set(local, { file, name: local, module: true }); }
     }
@@ -334,7 +337,7 @@ function buildModel(meta, entries, stdlib, javaDiags, capabilities, main, pkgDep
   const incoming = new Map(); for (const c of calls) (incoming.get(c.to) ?? incoming.set(c.to, []).get(c.to)).push(c);
   // Where each project name appears (for Find references): only names that a project file defines.
   const projectNames = new Set(); for (const f of files) for (const s of f.symbols) if (s.kind !== 'local') projectNames.add(s.name);
-  const refIndex = {};
+  const refIndex = Object.create(null); // keyed by names from the code: "constructor" or "toString" must not find Object's own
   for (const f of files) for (const [name, line] of f.raw.refs) if (projectNames.has(name)) { const a = (refIndex[name] ??= []); if (a.length < 300 && !a.some((x) => x[0] === f.path && x[1] === line)) a.push([f.path, line]); }
   for (const f of files) for (const c of f.raw.calls) if (projectNames.has(c.name)) { const a = (refIndex[c.name] ??= []); if (a.length < 300 && !a.some((x) => x[0] === f.path && x[1] === c.line)) a.push([f.path, c.line]); }
 

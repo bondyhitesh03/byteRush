@@ -112,7 +112,7 @@ function analyseAst(json, relFile, mirrorRoot) {
         const c = calleeName(n);
         if (c?.name) {
           calls.push({ name: c.name, recv: c.recv, full: c.recv ? `${c.recv}.${c.name}` : c.name, line, from: ctx.fn });
-          if (RISKY_C[c.name] && !c.recv) diags.push({ line, severity: RISKY_C[c.name][0], rule: 'security', source: 'analysis', message: `Potential security risk: ${c.name}(). ${RISKY_C[c.name][1]}` });
+          if (Object.hasOwn(RISKY_C, c.name) && !c.recv) diags.push({ line, severity: RISKY_C[c.name][0], rule: 'security', source: 'analysis', message: `Potential security risk: ${c.name}(). ${RISKY_C[c.name][1]}` });
         }
         return ctx;
       }

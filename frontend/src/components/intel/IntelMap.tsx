@@ -204,9 +204,9 @@ export default function IntelMap({ model, ix, selection, matches, scanning, redu
       <div className="ix-legend" aria-hidden>
         <span><i className="l-dep" /> uses</span><span><i className="l-user" /> used by</span><span><i className="l-call" /> calls</span><span><i className="l-inf" /> inferred</span>
         <span>▶ entry</span><span>🧪 test</span><span>↻ recursive</span><span>{SEVERITY_ICON.high} problems</span>
+        <span className="ix-zoom">{Math.round(view.k * 100)}% · {codeFiles.length} code files{expanded.size ? ` · functions shown for ${expanded.size}` : ''}</span>
       </div>
       {scanning && <div className="ix-scan" aria-hidden><span /></div>}
-      <div className="ix-zoom small muted" aria-hidden>{Math.round(view.k * 100)}% · {codeFiles.length} code files{expanded.size ? ` · functions shown for ${expanded.size}` : ''}</div>
       {selection?.type === 'symbol' && CALLABLE.has(ix.symbols.get(selection.id)?.sym.kind ?? '') && !rowOf.has(selection.id) && (
         <button className="ix-showfn" onPointerDown={(e) => e.stopPropagation()} onClick={() => toggleExpand(selection.id.split('#')[0])}>Show its calls on the map</button>)}
     </div>
